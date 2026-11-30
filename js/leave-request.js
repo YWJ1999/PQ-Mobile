@@ -177,5 +177,5 @@ const LeaveRequest = (() => {
     updateCategoryTabCounts();
   }
 
-  return { storageKey, review, reviewField, submit, setStatus, history, syncQueue, medical, files };
+  return { employee, storageKey, review, reviewField, submit, setStatus, history, syncQueue, medical, files };
 })();

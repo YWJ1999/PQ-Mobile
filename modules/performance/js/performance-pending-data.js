@@ -14,6 +14,7 @@
     section: ['Employee Services', 'Product Design', 'Financial Reporting'][index],
     appraisalType: 'Annual Appraisal', submittedAt: `2026-10-${12 + index}`,
     startDate: '2026-01-01', endDate: '2026-12-31', reportingTo: 'Farhan Rahmat',
+    reportingEmployee: { name: 'Farhan Rahmat', empNo: 'EBB12' },
     goals: [
       { title: ['Improve employee onboarding', 'Improve product usability', 'Improve financial reporting accuracy'][index], weight: 60, target: ['95% onboarding satisfaction', '90% task completion rate', '99% reporting accuracy'][index] },
       { title: ['Complete people operations projects', 'Deliver design system updates', 'Complete monthly financial closing'][index], weight: 40, target: 'Complete all agreed milestones' }

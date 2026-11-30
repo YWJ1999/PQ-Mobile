@@ -12,10 +12,12 @@
   <link rel="stylesheet" href="../../../css/theme.css">
   <link rel="stylesheet" href="../../../css/app.css">
   <link rel="stylesheet" href="../css/training-competency.css">
+  <link rel="stylesheet" href="../../../css/history-record-page.css">
   <link rel="stylesheet" href="../css/training-clocking.css">
   <script src="../../../js/components.js"></script>
   <script src="../../../js/app.js" defer></script>
   <script src="../js/training-competency-data.js" defer></script>
+  <script src="../../../js/history-record-page.js" defer></script>
   <script src="../js/training-clocking.js" defer></script>
 </head>
 <body class="training-competency-page training-clocking-page">
@@ -67,6 +69,7 @@
                 <th scope="col">Date</th>
                 <th scope="col">Type</th>
                 <th scope="col">Time</th>
+                <th scope="col" aria-label="Record options"></th>
               </tr>
             </thead>
             <tbody id="trainingClockingRows"></tbody>
@@ -78,6 +81,25 @@
           </div>
         </div>
       </section>
+    </main>
+
+    <main id="trainingClockingDetail" class="approval-record-page" data-history-page aria-labelledby="clockingDetailTitle" hidden>
+      <header class="approval-page-header">
+        <phone-status-bar time="9:41"></phone-status-bar>
+        <div class="approval-page-heading">
+          <button type="button" data-history-back aria-label="Back to Clocking History"></button>
+          <h1 id="clockingDetailTitle" tabindex="-1">Training Clocking Details</h1>
+        </div>
+      </header>
+      <div class="history-record-content">
+        <h2 id="clockingDetailEmployee"></h2>
+        <dl class="training-clocking-detail-fields">
+          <div><dt>Date</dt><dd id="clockingDetailDate"></dd></div>
+          <div><dt>Type</dt><dd id="clockingDetailType"></dd></div>
+          <div><dt>Time</dt><dd id="clockingDetailTime"></dd></div>
+        </dl>
+        <p id="clockingDetailSample" class="training-clocking-sample-note" hidden>Sample clocking record</p>
+      </div>
     </main>
 
     <phone-bottom-nav active="apps"></phone-bottom-nav>

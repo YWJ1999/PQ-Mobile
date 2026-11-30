@@ -44,15 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
     copy.append(node('strong', 'employee-name', employeeCardHeading.text(empNo, name)));
     return copy;
   }
-  function fieldGrid(rows) {
-    const grid = node('div', 'payroll-approval-field-grid');
-    rows.forEach(([label, value]) => {
-      const field = node('div', 'payroll-approval-field');
-      field.append(node('small', '', label), node('strong', '', value));
-      grid.append(field);
-    });
-    return grid;
-  }
   function detailActionButtons() {
     const grid = node('div', 'pending-action-grid');
     for (const [action, label, symbol] of actions) {
@@ -112,7 +103,6 @@ document.addEventListener('DOMContentLoaded', () => {
     menu.append(icon('fa-ellipsis-vertical'));
     menu.addEventListener('click', () => {
       currentId = item.id;
-      message('workplaceApprovalMenuFeedback', '');
       openSheet('workplaceApprovalMenu', menu);
     });
     header.append(checkbox, identity(item.employeeName, item.empNo), menu);
@@ -126,7 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const reference = node('p', 'workplace-approval-reference', 'Ref: ' + item.reference);
     const rows = item.kind === 'inventory-request'
       ? [['Quantity', String(item.quantity)], ['Request Item', item.requestItem], ['Reason', item.reason]]
-      : [['Visit Date', date(item.visitDate)], ['Visit Time', `${item.startTime} – ${item.endTime}`], ['Total Guest', String(item.totalGuest)]];
+      : [
+          ['Visit Date', date(item.visitDate)], ['Visit Time', `${item.startTime} – ${item.endTime}`],
+          ['Total Guest', String(item.totalGuest)], ['Location', item.location]
+        ];
     header.querySelector('.payroll-employee-copy').append(reference);
     review.append(createApprovalCardDetails([['Submit Date', date(item.submitDate)], ...rows]));
     body.append(review, createApprovalCardActions('approvalAction'));
@@ -183,24 +176,56 @@ document.addEventListener('DOMContentLoaded', () => {
     sheet.classList.add('active');
     sheet.querySelector('button').focus({ preventScroll: true });
   }
-  function table(parent, rows) {
-    const table = node('table', 'payroll-approval-table');
-    const tbody = table.createTBody();
-    rows.forEach(([label, value]) => {
-      const row = tbody.insertRow();
-      const th = node('th');
-      th.scope = 'row';
-      th.textContent = label;
-      const td = node('td');
-      td.append(value instanceof HTMLElement ? value : document.createTextNode(value === '' || value == null ? '—' : String(value)));
-      row.append(th, td);
-    });
-    const container = node('div', 'claim-detail-table-grid');
-    container.append(table);
-    parent.append(container);
+  function inventoryField(label, value) {
+    const field = node('div', 'claim-field');
+    field.append(
+      node('span', 'claim-field-label', label),
+      node('div', 'claim-control workplace-inventory-value', value === '' || value == null ? '—' : value)
+    );
+    return field;
   }
-  function sectionTitle(section, title) {
-    section.replaceChildren(node('h4', 'claim-detail-section-title', title));
+  function renderInventoryDetails(target, item) {
+    const summary = identity(item.employeeName, item.empNo);
+    summary.classList.add('workplace-inventory-summary');
+    summary.append(recordDetailStatus.create(item.status === 'submitted' ? 'Pending' : item.status));
+
+    const card = node('div', 'claim-form-card');
+    const request = node('section', 'inventory-request-section');
+    const fields = node('div', 'claim-form-stack');
+    const submitted = recordSubmitDate.format(item.submitDate || item.requestDate, true);
+    if (submitted) fields.append(inventoryField('Submit Date', submitted));
+    if (item.reference) fields.append(inventoryField('Reference No.', item.reference));
+    fields.append(
+      inventoryField('Request Item', item.requestItem),
+      inventoryField('Quantity', item.quantity),
+      inventoryField('Required By', date(item.requiredBy)),
+      inventoryField('Reason', item.reason),
+      inventoryField('Remarks', item.remarks)
+    );
+
+    const attachments = node('div', 'inventory-upload-fieldset');
+    const names = item.attachments.map(file => typeof file === 'string' ? file : file?.name).filter(Boolean);
+    attachments.append(
+      node('h3', 'form-section-heading workplace-inventory-attachment-title', 'Attachments'),
+      node('div', 'claim-control workplace-inventory-value', names.join('\n') || 'No attachments')
+    );
+    fields.append(attachments);
+    request.append(node('h2', 'form-section-heading', 'Request Details'), fields);
+
+    const additional = node('section', 'inventory-request-section');
+    const additionalFields = node('div', 'claim-form-stack');
+    additionalFields.append(
+      inventoryField('Position', item.position),
+      inventoryField('Department', item.department),
+      inventoryField('Item Group', item.itemGroup),
+      inventoryField('Item Type', item.itemType),
+      inventoryField('Survey', item.survey ? 'Yes' : 'No'),
+      inventoryField('Checklist', item.checklist),
+      inventoryField('Unit of Measure', item.unitOfMeasure)
+    );
+    additional.append(node('h2', 'form-section-heading', 'Additional Details'), additionalFields);
+    card.append(request, additional);
+    target.replaceChildren(summary, card);
   }
   function renderDetails(item) {
     guestRevision = item.guestRevision;
@@ -213,25 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
     visit.hidden = inventory;
     visit.replaceChildren();
     if (inventory) {
-      sectionTitle(general, 'Request Details');
-      table(general, [
-        ['Employee No.', formatEmployeeNumber(item.empNo)],
-        ['Name', item.employeeName],
-        ['Position', item.position],
-        ['Department', item.department],
-        ['Item Group', item.itemGroup],
-        ['Item', item.requestItem],
-        ['Item Type', item.itemType],
-        ['Required By', date(item.requiredBy)],
-        ['Survey', item.survey ? 'Yes' : 'No'],
-        ['Checklist', item.checklist],
-        ['Unit of Measure', item.unitOfMeasure],
-        ['Reason', item.reason],
-        ['Quantity', item.quantity],
-        ['Remarks', item.remarks],
-        ['Attachment', item.attachments.length ? item.attachments.join(', ') : 'None']
-      ]);
-      recordSubmitDate.prepend(general.querySelector('tbody'), item.submitDate);
+      renderInventoryDetails(general, item);
     } else {
       const fields = document.createElement('guest-visit-fields');
       visit.append(fields);
@@ -251,27 +258,13 @@ document.addEventListener('DOMContentLoaded', () => {
     general.parentElement.scrollTop = 0;
   }
   function renderWorkflow(item) {
-    const body = $('workplaceApprovalWorkflowBody');
-    const request = node('section', 'payroll-approval-workflow-request');
-    const employee = identity(item.employeeName, item.empNo);
-    employee.classList.add('payroll-approval-workflow-person');
-    const config = item.kind === 'inventory-request' ? tabConfig.inventory : tabConfig['guest-visit'];
-    request.append(node('p', 'workplace-approval-reference', item.reference), employee, recordSubmitDate.create(item.submitDate), fieldGrid([['Request', config.requestName]]));
-    const steps = node('section', 'payroll-approval-workflow-step is-active');
-    steps.append(node('h3', '', 'Approval Steps'), recordDetailStatus.workflowStep('Submitted'), document.createTextNode(' '), recordDetailStatus.create('Awaiting Approval'));
-    const backup = PendingApprovalBackup.assigned('workplace', item.id);
-    if (backup) steps.append(fieldGrid([['Backup Approver', backup.name]]));
-    const audit = node('section', 'payroll-approval-workflow-audit');
-    audit.append(node('h3', '', 'Audit History'));
-    item.audit.forEach(event => audit.append(node('p', 'workplace-approval-comment-label', `${event.action === 'submitted' ? 'Submitted' : event.action} · ${date(event.at)}`)));
-    body.replaceChildren(request, steps, audit);
+    window.PQWorkflow.render($('workplaceApprovalWorkflowBody'), store.workflowModel(item));
   }
   function act(button) {
     const action = button.dataset.approvalAction;
     const inDetails = Boolean(button.closest('#workplaceApprovalDetails'));
-    const inMenu = Boolean(button.closest('#workplaceApprovalMenu'));
     const card = button.closest('[data-item-id]');
-    const ids = inDetails || inMenu ? [currentId] : card ? [card.dataset.itemId] : [...selected];
+    const ids = inDetails ? [currentId] : card ? [card.dataset.itemId] : [...selected];
     if (!ids.length) return;
     if (action === 'approve' && !inDetails && ids.length === 1) { PendingApprovalPage.open('details', ids[0], button); return; }
     const options = {};
@@ -285,11 +278,11 @@ document.addEventListener('DOMContentLoaded', () => {
       closeSheet(false);
       selected.clear();
       render();
-      message('workplacePendingFeedback', `${count} request${count === 1 ? '' : 's'} ${ { approve: 'approved', resubmit: 'sent for resubmission', reject: 'rejected', cancel: 'cancelled' }[action] }.`);
+      message('workplacePendingFeedback', `${count} request${count === 1 ? '' : 's'} ${ { approve: 'approved', resubmit: 'sent for resubmission', reject: 'rejected' }[action] }.`);
       $('workplacePendingFilterTrigger').focus({ preventScroll: true });
     } catch (error) {
       const text = /^(Please|End Time|Total Guest|This request)/.test(error.message) ? error.message : 'Unable to update this request. Please try again.';
-      const feedback = inDetails ? 'workplaceApprovalDetailFeedback' : inMenu ? 'workplaceApprovalMenuFeedback' : 'workplacePendingFeedback';
+      const feedback = inDetails ? 'workplaceApprovalDetailFeedback' : 'workplacePendingFeedback';
       message(feedback, text);
       if (inDetails) $('workplaceApprovalDetailFeedback').scrollIntoView({ block: 'nearest' });
     }

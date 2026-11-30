@@ -26,11 +26,6 @@
     if (position) element.append(node('div', 'career-pending-note', position));
     return element;
   }
-  function field(label, value) {
-    const element = node('div', 'payroll-approval-field');
-    element.append(node('small', '', label), value instanceof Node ? value : node('strong', '', value == null || value === '' ? '—' : value));
-    return element;
-  }
   function detailActionButtons(engagementDetails) {
     const grid = node('div', 'pending-action-grid');
     const entries = engagementDetails ? [['approve', 'Approve'], ['resubmit', 'Resubmit'], ['cancel', 'Cancel'], ['reject', 'Reject']] : actions;
@@ -262,22 +257,7 @@
     body.querySelector('.cv-history-detail-scroll')?.scrollTo(0, 0);
   }
   function renderWorkflow(item) {
-    $('careerPendingWorkflowRequest').replaceChildren(field('Document Reference', item.reference || item.id), identity(employeeCardHeading.text(item.empNo, item.employeeName)), field('Request Type', item.type));
-    $('careerPendingWorkflowSteps').replaceChildren(...(item.workflow || []).map(step => {
-      const entry = node('li', 'payroll-approval-workflow-step');
-      entry.append(field(step.title || 'Approval Step', recordDetailStatus.workflowStep(step.status || 'Pending')));
-      if (step.name) entry.append(identity(employeeCardHeading.text(step.empNo, step.name), null, step.role));
-      if (step.date) entry.append(field('Date', date(step.date)));
-      return entry;
-    }));
-    if (!item.workflow?.length) $('careerPendingWorkflowSteps').append(node('li', 'career-pending-note', 'No approval steps available.'));
-    $('careerPendingWorkflowAudit').replaceChildren(...(item.audit || []).map(event => {
-      const entry = node('li');
-      entry.append(field(event.title || 'Activity', date(event.date)));
-      if (event.description) entry.append(node('span', '', event.description));
-      return entry;
-    }));
-    if (!item.audit?.length) $('careerPendingWorkflowAudit').append(node('li', 'career-pending-note', 'No audit history available.'));
+    window.PQWorkflow.render($('careerPendingWorkflowBody'), EmployeeCareerApprovalWorkflow.model(item, item.type, 'Awaiting Approval'));
   }
   function decide(action, ids) {
     const items = records.filter(item => item.status === 'pending' && ids.includes(item.id));

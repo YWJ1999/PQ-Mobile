@@ -219,7 +219,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(submissionsKey) || '[]');
       if (!Array.isArray(saved)) throw new Error('Invalid submissions');
-      saved.push({ ...collect(), id: crypto.randomUUID(), status: 'Submitted', submittedAt: new Date().toISOString() });
+      saved.push({ ...collect(), id: crypto.randomUUID(), status: 'Submitted', submittedAt: new Date().toISOString(), approver: employee.supervisor });
       localStorage.setItem(submissionsKey, JSON.stringify(saved));
       localStorage.removeItem(draftKey);
       notify('Training Need submitted successfully');

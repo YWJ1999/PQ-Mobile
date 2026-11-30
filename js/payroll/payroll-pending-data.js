@@ -32,6 +32,7 @@
       const id = reference('RBT', number);
       const detail = taxDetails.get(id);
       return {
+        ...detail, previewPayrollRoute: true,
         id, category: 'tax', empNo, employeeName, position: 'HUMAN RESOURCE', rebateCode, rebateItem, description, transactionDate, amount, submitDate,
         process: false, status: 'Submitted', receiptNo: detail?.receiptNo || '', remarks: detail?.remarks || '', period: detail?.period || '', cycle: detail?.cycle || '',
         approvalDate: detail?.approvalDate || '', approvalDateLabel: detail?.approvalDateLabel || '', approverRemarks: detail?.approverRemarks || '',
@@ -42,6 +43,7 @@
       const id = reference('PDR', number);
       const detail = deductionDetails.get(id);
       return {
+        ...detail, previewPayrollRoute: true,
         id, category: 'deduction', empNo: 'EBB12', employeeName: 'Farhan binti rahmat', department: 'HUMAN RESOURCE',
         deductionType, requestType: 'Start Allowance', dateFrom, dateTo, days, amount, period, cycle: 'MONTH END', requestDate, status: 'Submitted',
         stopPeriod: detail?.stopPeriod || '', stopDate: detail?.stopDate || '', stopCycle: detail?.stopCycle || '',
@@ -93,7 +95,7 @@
     const byId = new Map(decisions().map(item => [item.id, item]));
     return records.map(item => {
       const decision = byId.get(item.id);
-      return decision ? { ...item, status: actionStatus[decision.action], approverActionComments: decision.approverActionComments } : item;
+      return decision ? { ...item, status: actionStatus[decision.action], decidedAt: decision.decidedAt, approverActionComments: decision.approverActionComments } : item;
     });
   }
   window.PayrollPendingStore = { getPending, act, refresh, applyDecisions, storageKey };

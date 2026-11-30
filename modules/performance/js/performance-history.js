@@ -53,8 +53,12 @@
       identity.append(element('strong', 'incident-history-name', employeeCardHeading.text(record.empNo, record.name)));
       const trigger = element('a', 'incident-history-details-trigger');
       trigger.href = HistoryRecordPage.href('incident', record.reference); trigger.dataset.historyLink = '';
-      trigger.setAttribute('aria-label', `View incident details for ${text(record.name)} ${employeeId(record)}, ${dateText(record.incidentDate)}, ${text(record.incidentType)}`);
-      trigger.append(identity); header.append(trigger);
+      trigger.setAttribute('aria-label', `Request options for ${text(record.name)} ${employeeId(record)}, ${dateText(record.incidentDate)}, ${text(record.incidentType)}`);
+      HistoryRecordPage.bindOptions(trigger, {});
+      trigger.append(identity);
+      header.append(trigger, HistoryRecordPage.menuButton({
+        details: () => HistoryRecordPage.open('incident', record.reference, trigger)
+      }));
       const details = element('dl', 'incident-history-details');
       [['Date', dateText(record.incidentDate)], ['Incident Type', record.incidentType], ['Action', record.incidentAction], ['Remarks', record.remarks]].forEach(([label, value]) => {
         const tile = element('div', 'incident-history-detail'); tile.append(element('dt', '', label), element('dd', '', text(value))); details.append(tile);
@@ -203,7 +207,7 @@
     }
     const card = event.target.closest('.incident-history-card'); if (!card) return;
     const record = records.find(record => record.reference === card.dataset.reference);
-    if (record && !event.target.closest('[data-history-link]')) HistoryRecordPage.open('incident', record.reference, card.querySelector('.incident-history-details-trigger'));
+    if (record && !event.target.closest('a, button')) card.querySelector('.incident-history-details-trigger').click();
   });
   $('incidentHistoryDeleteConfirm').addEventListener('click', () => {
     if (!deleting) return;

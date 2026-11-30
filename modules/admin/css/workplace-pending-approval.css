@@ -6,21 +6,14 @@
 .workplace-approval-notice.is-error { color: #f87171; }
 [data-theme="light"] .workplace-approval-notice.is-error { color: #b91c1c; }
 #workplaceApprovalDetails .payroll-approval-details-body { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 24px; }
-#workplaceApprovalDetails .claim-detail-section { flex-shrink: 0; }
-#workplaceApprovalDetails .claim-detail-section-title { display: flex; align-items: center; gap: 8px; margin: 2px 2px 7px; color: var(--text-primary); font-size: 12px; font-weight: 800; letter-spacing: -.1px; }
-#workplaceApprovalDetails .claim-detail-section-title::before { content: ''; width: 3px; height: 15px; flex-shrink: 0; border-radius: 999px; background: var(--purple-primary); box-shadow: 0 0 8px rgba(124, 58, 237, .35); }
-#workplaceApprovalDetails .claim-detail-table-grid { margin-bottom: 10px; overflow: hidden; border: 1px solid var(--border-subtle); background: var(--bg-card); }
-#workplaceApprovalDetails .claim-detail-table-grid:last-child { margin-bottom: 0; }
-#workplaceApprovalDetails .payroll-approval-table { table-layout: auto; font-size: 11.5px; }
-#workplaceApprovalDetails .payroll-approval-table :is(th, td) { padding: 6px 10px; border: 0; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; line-height: 1.4; }
-#workplaceApprovalDetails .payroll-approval-table th { width: 40%; border-right: 1px solid var(--border-subtle); background: var(--bg-input); }
-#workplaceApprovalDetails .payroll-approval-table td { width: 60%; background: transparent; color: var(--text-primary); }
-#workplaceApprovalDetails .payroll-approval-table .employee-name { font-size: 11.5px; font-weight: 700; }
-#workplaceApprovalDetails .payroll-approval-table tr:last-child :is(th, td) { border-bottom: 0; }
+#workplaceApprovalDetails .inventory-request-page { flex-shrink: 0; }
+#workplaceApprovalDetails .inventory-request-page .claim-form-card { margin-bottom: 0; }
+.workplace-inventory-summary { display: grid; justify-items: start; gap: 6px; margin: 0 2px 14px; }
+.workplace-inventory-value { white-space: pre-wrap; overflow-wrap: anywhere; }
+.workplace-inventory-attachment-title { margin-bottom: 12px; font-size: 13px; }
 #workplaceApprovalDetails .claim-detail-approver-comments { flex-shrink: 0; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--bg-card); }
 #workplaceApprovalDetails .claim-detail-approver-comments label { margin: 0 0 8px; color: var(--text-secondary); font-size: 11.5px; font-weight: 800; }
 #workplaceApprovalDetails .workplace-approval-comment-input { box-sizing: border-box; height: 34px; min-height: 34px; max-height: 34px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; line-height: 16px; resize: none; }
-.workplace-pending-page .payroll-approval-table td { white-space: pre-wrap; }
 .workplace-approval-comment-label { display: block; margin: 16px 0 8px; color: var(--text-muted); font-size: 12px; font-weight: 700; }
 .workplace-pending-page .pending-action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .workplace-pending-page .pending-action-grid > button > i { display: none; }

@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PeopleHCM - Payslip &amp; Salary</title>
+  <link rel="stylesheet" href="css/history-record-page.css">
+  <script src="js/history-record-page.js"></script>
   <script src="js/components.js"></script>
   <script src="js/app.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,8 +275,12 @@
 
     .history-info {
       display: flex;
+      flex: 1;
+      min-width: 0;
       align-items: center;
       gap: 12px;
+      justify-content: space-between;
+      margin-right: 10px;
     }
 
     .history-month {
@@ -449,39 +455,58 @@
 
       <div style="display: flex; flex-direction: column; gap: 4px;">
         
-        <div class="history-card">
-          <div class="history-info">
+        <div class="history-card" data-payslip="2026-07">
+          <a class="history-info" data-history-link href="#history/payslip/2026-07" aria-label="Options for July 2026 payslip">
             <div>
               <div class="history-month">July 2026</div>
-              <div class="history-meta">Net Pay: RM 6,240.00 • Paid 28 Jul</div>
+              <div class="history-meta">Net Pay: <span data-net-pay>RM 6,240.00</span> • Paid <time datetime="2026-07-28">28 Jul</time></div>
             </div>
-          </div>
+          </a>
           <button class="btn-download-sm" onclick="if(typeof showToast==='function') showToast('Downloading July Payslip...');">Download</button>
         </div>
 
-        <div class="history-card">
-          <div class="history-info">
+        <div class="history-card" data-payslip="2026-06">
+          <a class="history-info" data-history-link href="#history/payslip/2026-06" aria-label="Options for June 2026 payslip">
             <div>
               <div class="history-month">June 2026</div>
-              <div class="history-meta">Net Pay: RM 6,240.00 • Paid 28 Jun</div>
+              <div class="history-meta">Net Pay: <span data-net-pay>RM 6,240.00</span> • Paid <time datetime="2026-06-28">28 Jun</time></div>
             </div>
-          </div>
+          </a>
           <button class="btn-download-sm" onclick="if(typeof showToast==='function') showToast('Downloading June Payslip...');">Download</button>
         </div>
 
-        <div class="history-card">
-          <div class="history-info">
+        <div class="history-card" data-payslip="2026-05">
+          <a class="history-info" data-history-link href="#history/payslip/2026-05" aria-label="Options for May 2026 payslip">
             <div>
               <div class="history-month">May 2026</div>
-              <div class="history-meta">Net Pay: RM 6,450.00 • Paid 28 May</div>
+              <div class="history-meta">Net Pay: <span data-net-pay>RM 6,450.00</span> • Paid <time datetime="2026-05-28">28 May</time></div>
             </div>
-          </div>
+          </a>
           <button class="btn-download-sm" onclick="if(typeof showToast==='function') showToast('Downloading May Payslip...');">Download</button>
         </div>
 
       </div>
 
     </div>
+
+    <main id="archivePayslipDetail" class="approval-record-page" data-history-page aria-labelledby="archivePayslipTitle" hidden>
+      <section class="approval-record-layout">
+        <header class="approval-page-header">
+          <phone-status-bar time="09:41"></phone-status-bar>
+          <div class="approval-page-heading">
+            <button type="button" data-history-back aria-label="Back to payslip archive"></button>
+            <h1 id="archivePayslipTitle" tabindex="-1">Payslip Details</h1>
+          </div>
+        </header>
+        <div class="history-record-content">
+          <dl class="breakdown-card">
+            <div class="line-item"><dt class="label">Pay Period</dt><dd class="val" id="archivePayslipPeriod"></dd></div>
+            <div class="line-item"><dt class="label">Net Pay</dt><dd class="val" id="archivePayslipNet"></dd></div>
+            <div class="line-item"><dt class="label">Payment Date</dt><dd class="val" id="archivePayslipDate"></dd></div>
+          </dl>
+        </div>
+      </section>
+    </main>
 
     <!-- Bottom Navigation Bar (5 tabs + Home Bar) -->
     <phone-bottom-nav active="apps"></phone-bottom-nav>
@@ -497,6 +522,22 @@
   </div>
 
   <script>
+    const archiveCards = Array.from(document.querySelectorAll('[data-payslip]'));
+    for (const card of archiveCards) {
+      const link = card.querySelector('[data-history-link]');
+      link.append(HistoryRecordPage.menuIcon());
+      HistoryRecordPage.bindOptions(link, {});
+      card.addEventListener('click', event => { if (event.target === card) link.click(); });
+    }
+    HistoryRecordPage.register((kind, id) => {
+      const card = kind === 'payslip' && archiveCards.find(row => row.dataset.payslip === id);
+      if (!card) return;
+      document.getElementById('archivePayslipPeriod').textContent = card.querySelector('.history-month').textContent;
+      document.getElementById('archivePayslipNet').textContent = card.querySelector('[data-net-pay]').textContent;
+      document.getElementById('archivePayslipDate').textContent = card.querySelector('time').dateTime.split('-').reverse().join('/');
+      return document.getElementById('archivePayslipDetail');
+    });
+
     let isSalaryHidden = false;
     function toggleSalaryPrivacy() {
       const display = document.getElementById('netPayDisplay');

@@ -7,6 +7,7 @@
   <title>PeopleHCM - Overtime</title>
   <link rel="stylesheet" href="../../../css/history-record-page.css">
   <script src="../../../js/history-record-page.js"></script>
+  <script src="../../../js/attendance/approval-workflow.js"></script>
   <script src="../../../js/attendance/date-display.js"></script>
   <script src="../../../js/components.js"></script>
   <script src="../../../js/app.js" defer></script>
@@ -397,6 +398,29 @@
       return form;
     }
 
+    for (const card of document.querySelectorAll('.ot-record-card[data-history-link]')) {
+      const id = card.querySelector('.ot-record-date time').dateTime;
+      const request = JSON.parse(card.dataset.otRequest || '{}');
+      card.setAttribute('aria-label', 'Request options for overtime on ' + id);
+      card.setAttribute('aria-haspopup', 'dialog');
+      card.querySelector('.history-card-header').append(HistoryRecordPage.menuIcon());
+      HistoryRecordPage.bindOptions(card, {
+        details: () => HistoryRecordPage.open('overtime', id, card),
+        workflow: () => {
+          const status = card.querySelector('.ot-record-status').textContent.trim();
+          const model = attendanceApprovalWorkflow({ ...request, status, submittedAt: request.submitDate }, true);
+          if (!workflowRecordedLevels(request) && request.planStatus && request.finalStatus) {
+            const assigned = workflowAssignedApprovers(request);
+            const approvers = assigned.length ? assigned : workflowApprovers(request.supervisor);
+            model.levels = [
+              { label: 'OT Plan', status: request.planStatus === 'Approved' ? 'complete' : request.planStatus, approvers },
+              { label: 'Final OT', status: request.finalStatus, approvers }
+            ];
+          }
+          return model;
+        }
+      });
+    }
     HistoryRecordPage.register((kind, id) => {
       const card = [...document.querySelectorAll('.ot-record-card')].find(node => node.hash === HistoryRecordPage.href(kind, id));
       if (!card) return;

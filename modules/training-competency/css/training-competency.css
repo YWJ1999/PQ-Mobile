@@ -118,6 +118,7 @@
 }
 
 .training-competency-status-card {
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   align-items: center;

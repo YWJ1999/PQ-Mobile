@@ -250,10 +250,11 @@
     .staff-history-summary-row + .staff-history-summary-row { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border-subtle); }
     .staff-history-summary-label { color: var(--text-muted); font-size: 11px; font-weight: 700; }
     .staff-history-summary-value { color: var(--purple-primary); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .staff-history-grid { grid-template-columns: 1.35fr 0.8fr 0.7fr; }
-    .staff-history-row { display: grid; grid-template-columns: 1.35fr 0.8fr 0.7fr; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 12px; font-weight: 700; }
+    .summary-table-hdr.staff-history-grid, .staff-history-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, .8fr) 32px; gap: 8px; }
+    .staff-history-row { display: grid; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 12px; font-weight: 700; }
     .staff-history-row:last-child { border-bottom: 0; }
     .staff-history-hours { text-align: right; color: var(--purple-primary); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .staff-history-record-heading { margin: 0 0 12px; font-size: 16px; overflow-wrap: anywhere; }
 
     /* Sticky Bottom Action Bar */
     .sticky-bottom-bar {
@@ -858,6 +859,26 @@
       </section>
     </main>
 
+    <main id="staffOtRecordPage" class="approval-record-page" data-history-page aria-labelledby="staffOtRecordTitle" hidden>
+      <section class="approval-record-layout">
+        <header class="approval-page-header">
+          <phone-status-bar time="9:41"></phone-status-bar>
+          <div class="approval-page-heading">
+            <button type="button" data-history-back aria-label="Back to Staff OT History"></button>
+            <h1 id="staffOtRecordTitle" tabindex="-1">Staff OT Details</h1>
+          </div>
+        </header>
+        <div class="history-record-content sheet-body">
+          <h2 id="staffOtRecordEmployee" class="staff-history-record-heading"></h2>
+          <dl class="staff-history-summary">
+            <div class="staff-history-summary-row"><dt class="staff-history-summary-label">Date</dt><dd id="staffOtRecordDate"></dd></div>
+            <div class="staff-history-summary-row"><dt class="staff-history-summary-label">Shift</dt><dd id="staffOtRecordShift"></dd></div>
+            <div class="staff-history-summary-row"><dt class="staff-history-summary-label">Hours</dt><dd id="staffOtRecordHours" class="staff-history-hours"></dd></div>
+          </dl>
+        </div>
+      </section>
+    </main>
+
     <!-- ================= BOTTOM SHEET 1: EDIT OT DETAILS ================= -->
   <div class="modal-overlay" id="editOtDetailsModal" onclick="closeModalOnBackdrop(event, 'editOtDetailsModal')">
     <form class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="editOtDetailsTitle" onsubmit="event.preventDefault(); saveOtDetails()" onclick="event.stopPropagation()">
@@ -1139,6 +1160,7 @@
         if (kind === 'headcount') return renderOtHeadcountDetails(id);
         if (kind === 'ot-hours') return renderOtHoursDetail(id);
         if (kind === 'staff-ot') return renderStaffOtHistory(id);
+        if (kind === 'staff-ot-record') return renderStaffOtRecord(id);
       }, () => {
         const filter = document.getElementById('filterModal');
         if (filter.dataset.scope === 'ot-hours' && filter.style.display === 'flex' && !filter.inert) closeModal('filterModal');
@@ -1308,19 +1330,37 @@
       const records = getStaffOtHistory(id);
       const totalHours = getStaffMtdOtHours(id);
 
-      document.getElementById('staffHistoryEmployeeName').textContent = employee.name;
+      document.getElementById('staffHistoryEmployeeName').textContent = employeeCardHeading.text(employee.id, employee.name);
       document.getElementById('staffHistoryTotalRecords').textContent = String(records.length);
       document.getElementById('staffHistoryTotalHours').textContent = `${totalHours.toFixed(2)} h`;
       document.getElementById('staffHistoryTableRows').innerHTML = records.length
         ? records.map(record => `
-          <div class="staff-history-row">
+          <a class="staff-history-row" data-history-link href="${HistoryRecordPage.href('staff-ot-record', [employee.id, record.date, record.shift].join('/'))}" aria-label="Request options for ${record.date}, shift ${record.shift}, ${record.hours} hours">
             <span>${record.date}</span>
             <span>${record.shift}</span>
             <span class="staff-history-hours">${Number(record.hours).toFixed(2)} h</span>
-          </div>
+          </a>
         `).join('')
         : '<div style="padding: 24px 14px; text-align: center; color: var(--text-muted); font-size: 12px; font-weight: 700;">No OT records available.</div>';
+      for (const link of document.querySelectorAll('#staffHistoryTableRows [data-history-link]')) {
+        link.append(HistoryRecordPage.menuIcon());
+        HistoryRecordPage.bindOptions(link, {});
+      }
       return document.getElementById('staffOtHistoryModal');
+    }
+
+    function renderStaffOtRecord(key) {
+      const [id, date, shift] = key.split('/');
+      const employee = staffDatabase.find(row => row.id === id);
+      const record = getStaffOtHistory(id).find(row => row.date === date && row.shift === shift);
+      if (!employee || !record) return;
+      const page = document.getElementById('staffOtRecordPage');
+      page.dataset.historyParent = HistoryRecordPage.href('staff-ot', id);
+      document.getElementById('staffOtRecordEmployee').textContent = employeeCardHeading.text(id, employee.name);
+      document.getElementById('staffOtRecordDate').textContent = record.date;
+      document.getElementById('staffOtRecordShift').textContent = record.shift;
+      document.getElementById('staffOtRecordHours').textContent = `${Number(record.hours).toFixed(2)} h`;
+      return page;
     }
 
     function handleSelectAllCheckbox(checked) {

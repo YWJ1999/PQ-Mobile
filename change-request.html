@@ -772,7 +772,7 @@ DAMANSARA KOTA</textarea>
         <div id="changeRequestHistoryList" style="padding: 14px; display: flex; flex-direction: column; gap: 12px;" class="history-record-content">
           
           <!-- Submission 1 (Pending) -->
-          <a class="change-history-item" data-history-link href="#history/change/REQ-2026-0891">
+          <a class="change-history-item" data-history-link data-status="Pending HR Approval" data-submitted="2026-09-05" data-approver="HR Operations" href="#history/change/REQ-2026-0891">
             <div class="change-history-top">
               <span class="change-history-id">REQ-2026-0891</span>
               <span class="change-history-status pending">⏳ Pending HR Approval</span>
@@ -785,7 +785,7 @@ DAMANSARA KOTA</textarea>
           </a>
 
           <!-- Submission 2 (Approved) -->
-          <a class="change-history-item" data-history-link href="#history/change/REQ-2025-0412">
+          <a class="change-history-item" data-history-link data-status="Approved" data-decision-date="2025-01-15" data-approver="Admin" href="#history/change/REQ-2025-0412">
             <div class="change-history-top">
               <span class="change-history-id">REQ-2025-0412</span>
               <span class="change-history-status approved">✓ Approved by HR</span>
@@ -798,7 +798,7 @@ DAMANSARA KOTA</textarea>
           </a>
 
           <!-- Submission 3 (Approved) -->
-          <a class="change-history-item" data-history-link href="#history/change/REQ-2024-0109">
+          <a class="change-history-item" data-history-link data-status="Approved" data-decision-date="2024-06-12" data-approver="HR Operations" href="#history/change/REQ-2024-0109">
             <div class="change-history-top">
               <span class="change-history-id">REQ-2024-0109</span>
               <span class="change-history-status approved">✓ Approved by HR</span>
@@ -1712,6 +1712,18 @@ DAMANSARA KOTA</textarea>
       else HistoryRecordPage.back();
     }
 
+    document.querySelectorAll('.change-history-item[data-history-link]').forEach(link => {
+      link.querySelector('.change-history-top').append(HistoryRecordPage.menuIcon());
+      HistoryRecordPage.bindOptions(link, {
+        workflow: {
+          history: workflowHistoryResponse(link.dataset),
+          status: link.dataset.status, submittedAt: link.dataset.submitted,
+          actionDate: link.dataset.decisionDate,
+          approvedBy: link.dataset.decisionDate ? link.dataset.approver : undefined,
+          approvers: [{ role: link.dataset.approver }], reviewLabel: 'HR approval'
+        }
+      });
+    });
     HistoryRecordPage.register((kind, id) => {
       if (kind === 'requests' && id === 'all') return document.getElementById('historyOverlay');
       if (kind !== 'change') return;

@@ -1,4 +1,20 @@
 /* Project & Task module navigation. Option content is implemented separately. */
+function projectApprovers(record) {
+  const assigned = workflowAssignedApprovers(record);
+  return assigned.length ? assigned : workflowApprovers(record.supervisor);
+}
+
+function projectApprovalLevels(record, kind, status, approvers) {
+  const saved = workflowRecordedLevels(record);
+  if (saved) return saved;
+  const timesheet = kind === 'timesheet';
+  return [{
+    label: timesheet ? 'Supervisor Approval' : 'Work Plan Review', status,
+    rule: timesheet ? 'Timesheet processing starts after approval.' : '',
+    approvers
+  }];
+}
+
 (function () {
   const individualCalendarEvents = new Map([
     ['2026-10-02', { badge: 'TS', type: 'timesheet', title: 'Draft timesheet' }],
@@ -413,13 +429,21 @@
           document.getElementById('projectApprovalApproverComments').value = '';
           details.dataset.reference = id;
         } else {
-          recordSubmitDate.set(document.getElementById('projectWorkflowSubmitDate'), record.submittedAt);
-          document.getElementById('projectApprovalWorkflowReference').textContent = id;
-          document.getElementById('projectApprovalWorkflowName').textContent = employeeCardHeading.text(record.employeeId, record.employeeName);
-          const backup = PendingApprovalBackup.assigned('timesheet', id);
-          const assignment = document.getElementById('projectApprovalWorkflowBackup');
-          assignment.hidden = !backup;
-          assignment.textContent = backup ? 'Backup approver · ' + backup.name : '';
+          const recorded = record.workflow;
+          const approvers = projectApprovers(record);
+          window.PQWorkflow.render(document.getElementById('projectApprovalWorkflowContent'), {
+            submitted: true,
+            status: recorded?.status || 'Awaiting Approval',
+            history: workflowHistoryResponse(record),
+            backup: PendingApprovalBackup.assigned('timesheet', id) || recorded?.backup,
+            levels: projectApprovalLevels(record, 'timesheet', 'active', approvers), approvers,
+            events: Array.isArray(recorded?.events) && recorded.events.length ? recorded.events : [{
+              action: 'Submitted',
+              actor: record.submittedBy || employeeCardHeading.text(record.employeeId, record.employeeName),
+              date: record.submittedAt,
+              reference: id
+            }]
+          });
         }
         return true;
       }

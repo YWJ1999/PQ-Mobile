@@ -180,5 +180,33 @@ const ClaimReview = (() => {
     return form;
   }
 
-  return { create };
+  function approvalLevels(record, status) {
+    const recorded = workflowRecordedLevels(record);
+    if (recorded) return recorded;
+    const final = /^final approval$/i.test(status);
+    const approved = /^approved$/i.test(status);
+    const pending = /^(pending(?: approval)?|submitted|awaiting approval|resubmitted)$/i.test(status);
+    const draft = /^draft$/i.test(status);
+    const assigned = workflowAssignedApprovers(record);
+    if (assigned.length || record.savedClaim) {
+      return [{
+        label: 'Claim approval', status: approved ? 'complete' : pending || final ? 'active' : draft ? 'upcoming' : status,
+        approvers: assigned
+      }];
+    }
+    return [
+      {
+        label: 'Line Manager Approval',
+        status: approved || final ? 'complete' : pending ? 'active' : draft ? 'upcoming' : '',
+        approvers: [{ name: 'Sarah Jenkins', id: 'EBB01', role: 'Line Manager' }, { name: 'Farhan Rahmat', id: 'EBB12', role: 'Line Manager' }]
+      },
+      {
+        label: 'Finance & Accounting Head',
+        status: approved ? 'complete' : final ? 'active' : pending || draft ? 'upcoming' : '',
+        approvers: [{ name: 'Marcus Vance', id: 'HOD01', role: 'Finance Controller' }]
+      }
+    ];
+  }
+
+  return { create, approvalLevels };
 })();

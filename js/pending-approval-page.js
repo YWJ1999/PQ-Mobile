@@ -28,7 +28,7 @@ const PendingApprovalPage = (() => {
     document.dispatchEvent(new Event('approval-list-return'));
     const target = opener?.isConnected && opener.getClientRects().length
       ? opener
-      : [...document.querySelectorAll('.approval-record-link, .filter-pill.active')].find(element => element.getClientRects().length);
+      : [...document.querySelectorAll('.approval-record-link, .filter-pill.active, .claim-history-tabs .me-jump-pill.active')].find(element => element.getClientRects().length);
     target?.focus({ preventScroll: true });
   }
 

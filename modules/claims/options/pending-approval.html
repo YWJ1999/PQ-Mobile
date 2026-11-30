@@ -15,8 +15,10 @@
   <link rel="stylesheet" href="../../../css/form-section-headings.css">
   <script src="../../../js/claims/benefit-claim-form.js"></script>
   <script src="../../../js/claims/claims-config.js"></script>
+  <script src="../../../js/claims/claim-category-picker.js"></script>
   <script src="../../../js/pending-approval-selection.js" defer></script>
   <script src="../../../js/pending-approval-backup.js" defer></script>
+  <script src="../../../js/workflow-view.js" defer></script>
   <script src="../../../js/claims/claims-app.js" defer></script>
   <script src="../../../js/app.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,6 +27,7 @@
   <link rel="stylesheet" href="../../../assets/vendor/fontawesome-6.7.2/css/all.min.css">
   <link rel="stylesheet" href="../../../css/theme.css">
   <link rel="stylesheet" href="../../../css/app.css">
+  <link rel="stylesheet" href="../../../css/claim-category-picker.css">
   <style>
     * {
       margin: 0;
@@ -67,49 +70,6 @@
     }
     .main-content::-webkit-scrollbar {
       display: none;
-    }
-
-    /* Filter Pill Tabs (Exact Attendance Design) */
-    .filter-pill {
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-      font-family: inherit;
-    }
-
-    .filter-pill:hover {
-      color: var(--text-primary);
-      border-color: rgba(124, 58, 237, 0.4);
-    }
-
-    .filter-pill.active {
-      background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
-      color: #ffffff !important;
-      border-color: transparent !important;
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35) !important;
-    }
-
-    [data-theme="light"] .filter-pill {
-      background: #ffffff;
-      border-color: #e2e8f0;
-      color: #64748b;
-    }
-
-    [data-theme="light"] .filter-pill.active {
-      background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
-      color: #ffffff !important;
     }
 
     /* Matching purple actions for claim cards and approval details. */
@@ -160,6 +120,7 @@
   <link rel="stylesheet" href="../../../css/approval-actions.css">
   <script src="../../../js/pending-approval-filter.js"></script>
   <link rel="stylesheet" href="../../../css/pending-approval-filter.css">
+  <link rel="stylesheet" href="../../../css/workflow-view.css">
 </head>
 <body class="unified-approval-actions">
   <preview-top-bar></preview-top-bar>
@@ -185,18 +146,15 @@
     </div>
 
     <div class="main-content">
-      <!-- CATEGORY TABS (Exact Attendance Design) -->
-      <div style="display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; white-space: nowrap;">
-        <button type="button" class="filter-pill active" onclick="window.ClaimsEngine.switchPendingTab('all', this)">All</button>
-        <button type="button" class="filter-pill" onclick="window.ClaimsEngine.switchPendingTab('Benefit Claim', this)">Benefit</button>
-        <button type="button" class="filter-pill" onclick="window.ClaimsEngine.switchPendingTab('Medical Claim', this)">Medical</button>
-        <button type="button" class="filter-pill" onclick="window.ClaimsEngine.switchPendingTab('OT Claim', this)">OT</button>
-        <button type="button" class="filter-pill" onclick="window.ClaimsEngine.switchPendingTab('Travel Claim', this)">Travel Mileage</button>
-        <button type="button" class="filter-pill" onclick="window.ClaimsEngine.switchPendingTab('Travel Request', this)">Travel Request</button>
-        <button type="button" class="filter-pill" onclick="window.ClaimsEngine.switchPendingTab('Entertainment Claim', this)">Entertainment</button>
-        <button type="button" class="filter-pill" onclick="window.ClaimsEngine.switchPendingTab('Advance Claim', this)">Advance</button>
-        <button type="button" class="filter-pill" onclick="window.ClaimsEngine.switchPendingTab('Expense Claim', this)">Expense</button>
-      </div>
+      <nav id="claimPendingCategoryTabs" class="me-jump-bar-container me-jump-bar claim-history-tabs" aria-label="Claim categories">
+        <button type="button" class="me-jump-pill active" data-tab="all" aria-pressed="true">All</button>
+        <button type="button" class="me-jump-pill" data-tab="benefit" aria-pressed="false">Benefit</button>
+        <button type="button" class="me-jump-pill" data-tab="medical" aria-pressed="false">Medical</button>
+        <button type="button" class="me-jump-pill" data-tab="ot" aria-pressed="false">OT</button>
+        <button type="button" class="me-jump-pill" aria-haspopup="dialog" aria-controls="claimPendingMoreSheet" aria-expanded="false">
+          <span>More</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+      </nav>
 
       <!-- Current Filter Bar -->
       <div class="staff-filter-summary-bar" style="border-radius: 18px; padding: 12px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border-subtle);">
@@ -225,6 +183,19 @@
       
       <!-- Queue Container -->
       <div id="teamApprovalsQueue" data-record-colour-view="Claim approval status" data-record-legend='{"Pending":"submitted","Final Approval":"submitted","Approved":"approved","Resubmit":"resubmit","Rejected":"rejected","Cancelled":"cancelled"}'></div>
+    </div>
+
+    <div id="claimPendingMoreSheet" class="claim-category-overlay" aria-hidden="true" inert>
+      <section class="claim-category-sheet" role="dialog" aria-modal="true" aria-labelledby="claimPendingMoreTitle">
+        <div class="claim-filter-handle" aria-hidden="true"></div>
+        <div class="claim-category-sheet-header">
+          <h2 id="claimPendingMoreTitle">More claim categories</h2>
+          <button type="button" class="claim-category-close" aria-label="Close categories">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div data-more-categories></div>
+      </section>
     </div>
 
     <!-- 1. CLAIM THREE DOTS MENU MODAL (INSIDE PHONE CONTAINER) -->
@@ -315,48 +286,8 @@
             <h1 id="claimWorkflowModalOverlayTitle" tabindex="-1">Claim Approval Workflow</h1>
           </div>
         </header>
-        <div class="approval-workflow-content">
-
-        <div style="display: flex; flex-direction: column; gap: 14px;">
-          <!-- Level 1 Step -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-card);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span style="font-size: 12.5px; font-weight: 800; color: var(--text-primary);">Level 1: Line Manager Approval</span>
-              <span style="font-size: 10.5px; font-weight: 800; color: #10b981; background: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 10px;">Active Step</span>
-            </div>
-            <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px;">Assigned Approvers Pool: Sarah Jenkins, Farhan Rahmat, Line Manager</div>
-          </div>
-
-          <!-- Level 2 Step -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-card);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 12.5px; font-weight: 800; color: var(--text-primary);">Level 2: Finance & Accounting Head</span>
-              <span data-record-detail-status>Pending Level 1</span>
-            </div>
-            <div style="font-size: 11.5px; color: var(--text-muted);">Assigned: Marcus Vance (Finance Controller)</div>
-          </div>
-
-          <!-- Audit Log Trail -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-card);">
-            <div style="font-size: 12.5px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">Audit History Trail</div>
-            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 11.5px;">
-              <div style="display: flex; justify-content: space-between; color: var(--text-primary);">
-                <span><i class="fa-solid fa-file-pen" style="color: var(--purple-primary); margin-right: 6px;"></i>Claim Request Submitted by Staff</span>
-                <span style="color: var(--text-muted);">13/09/2026 10:20</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; color: var(--text-primary);">
-                <span><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 6px;"></i>Entitlement & Policy Quota Validated</span>
-                <span style="color: var(--text-muted);">13/09/2026 10:21</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Close Workflow Button -->
-          <button type="button" onclick="window.ClaimsEngine.closeClaimWorkflowModal()" style="width: 100%; padding: 13px; border-radius: 14px; background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: #ffffff; font-weight: 800; font-size: 13.5px; border: none; cursor: pointer; margin-top: 4px; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);">
-            Close Workflow
-          </button>
-        </div>
-              </div>
+        <div id="claimWorkflowContent" class="approval-workflow-content"></div>
+        <footer class="workflow-view-footer"><button type="button" data-approval-back>Close Workflow</button></footer>
       </div>
     </main>
 

@@ -144,6 +144,7 @@
       cells: row => [escapeText(row.name), escapeText(row.relation), dateCell(row.birthDate)]
     },
     'bento-career': {
+      historyKey: row => row.date + '/' + row.movement,
       title: 'Career Progression', headers: ['Date', 'Movement', 'Position'],
       cells: row => [dateCell(row.date), escapeText(row.movement), escapeText(row.position)]
     },
@@ -152,14 +153,17 @@
       cells: row => [escapeText(row.description), '<span class="profile-record-number">' + escapeText(row.level) + '</span>', expiryCell(row.expiry)]
     },
     'bento-performance': {
+      historyKey: row => row.period + '/' + row.position,
       title: 'Performance History', headers: ['Period', 'Position', 'Score'],
       cells: row => [escapeText(row.period), escapeText(row.position), escapeText(row.score)]
     },
     'bento-training': {
+      historyKey: row => row.date + '/' + row.title,
       title: 'Training History', headers: ['Date', 'Course title', 'Days'],
       cells: row => [dateCell(row.date), escapeText(row.title), '<span class="profile-record-number">' + escapeText(numberFormat.format(row.days)) + '</span>']
     },
     'bento-compliance': {
+      historyKey: row => row.date + '/' + row.offence,
       title: 'Disciplinary History', headers: ['Date', 'Offence', 'Action'],
       cells: row => [dateCell(row.date), escapeText(row.offence), escapeText(row.action)],
       empty: 'No disciplinary records.'
@@ -182,10 +186,38 @@
     const container = document.querySelector('[data-profile-records="' + id + '"]');
     const definition = definitions[id];
     if (!container || !definition) return;
-    const heading = '<thead><tr>' + definition.headers.map(label => '<th scope="col">' + escapeText(label) + '</th>').join('') + '</tr></thead>';
-    const body = rows.length ? rows.map(row => '<tr class="profile-reference-row">' + definition.cells(row).map(cell => '<td>' + cell + '</td>').join('') + '</tr>').join('') : '<tr><td class="profile-record-empty" colspan="3"><span role="status">' + escapeText(emptyMessage || definition.empty || 'No records available.') + '</span></td></tr>';
+    const optionHeader = definition.historyKey ? '<th scope="col" class="profile-options-column" aria-label="Record options"></th>' : '';
+    const heading = '<thead><tr>' + definition.headers.map(label => '<th scope="col">' + escapeText(label) + '</th>').join('') + optionHeader + '</tr></thead>';
+    const columns = definition.headers.length + (definition.historyKey ? 1 : 0);
+    const body = rows.length ? rows.map(row => '<tr class="profile-reference-row">' + definition.cells(row).map(cell => '<td>' + cell + '</td>').join('') + '</tr>').join('') : '<tr><td class="profile-record-empty" colspan="' + columns + '"><span role="status">' + escapeText(emptyMessage || definition.empty || 'No records available.') + '</span></td></tr>';
     container.innerHTML = '<table class="profile-reference-table" aria-label="' + escapeText(definition.title + (id === 'bento-assets' ? ' (values in Malaysian ringgit)' : '')) + '">' + heading + '<tbody>' + body + '</tbody></table>';
+    if (!definition.historyKey) return;
+    container.querySelectorAll('.profile-reference-row').forEach((tr, index) => {
+      const link = document.createElement('a');
+      link.href = HistoryRecordPage.href(id, definition.historyKey(rows[index]));
+      link.dataset.historyLink = '';
+      link.setAttribute('aria-label', 'Request options for ' + tr.cells[0].textContent + ', ' + tr.cells[1].textContent);
+      link.append(HistoryRecordPage.menuIcon());
+      HistoryRecordPage.bindOptions(link, {});
+      tr.insertCell().append(link);
+      tr.addEventListener('click', event => { if (!event.target.closest('a')) link.click(); });
+    });
   }
+
+  window.renderProfileHistoryDetail = function (id, key) {
+    const definition = definitions[id];
+    if (!definition?.historyKey) return;
+    const row = records[id].find(record => definition.historyKey(record) === key);
+    if (!row) return;
+    if (document.getElementById(id).hidden) window.openProfileCategory(id);
+    document.getElementById('profileHistoryDetailTitle').textContent = definition.title;
+    document.getElementById('profileHistoryEmployee').textContent = document.querySelector('.me-emp-fullname').textContent;
+    const cells = definition.cells(row);
+    document.getElementById('profileHistoryFields').innerHTML = definition.headers.map((label, i) =>
+      '<div><dt>' + escapeText(label) + '</dt><dd>' + cells[i] + '</dd></div>'
+    ).join('');
+    return document.getElementById('profileHistoryDetail');
+  };
 
   function updateCount(id, visibleCount) {
     const total = window.PROFILE_RECORD_COUNTS[id];

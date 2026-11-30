@@ -9,6 +9,9 @@
     <title>PeopleHCM - Team Attendance</title>
   <link rel="stylesheet" href="../../../css/pending-approval-page.css">
   <script src="../../../js/pending-approval-page.js"></script>
+  <script src="../../../js/attendance/approval-workflow.js"></script>
+  <link rel="stylesheet" href="../../../css/workflow-view.css">
+  <script src="../../../js/workflow-view.js"></script>
   <script src="../../../js/attendance/advice-fields.js"></script>
     <script src="../../../js/components.js"></script>
 <script>
@@ -284,8 +287,14 @@
         openSelectedAttendanceApproval('workflow');
       }
 
-      function closeAttendanceWorkflowModal() {
-        PendingApprovalPage.back();
+      function renderAttendanceApprovalWorkflow(record) {
+        const model = attendanceApprovalWorkflow({
+          ...record,
+          status: record.documentStatus || record.docStatus || record.statusText || record.status,
+          employee: employeeCardHeading.text(record.id, record.name),
+          submittedAt: record.submittedAt || attendanceSubmitDate(record), submittedTime: record.submitTime
+        }, true);
+        PQWorkflow.render(document.getElementById('attendanceWorkflowView'), model);
       }
 
     </script>
@@ -3342,48 +3351,10 @@
             <h1 id="attendanceWorkflowModalOverlayTitle" tabindex="-1">Attendance Workflow</h1>
           </div>
         </header>
-        <div class="approval-workflow-content">
-
-        <div style="display: flex; flex-direction: column; gap: 14px;">
-          <!-- Level 1 Step -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-card);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span style="font-size: 12.5px; font-weight: 800; color: var(--text-primary);">Level 1: Line Manager Approval</span>
-              <span style="font-size: 10.5px; font-weight: 800; color: #10b981; background: rgba(16, 185, 129, 0.12); padding: 2px 8px; border-radius: 10px;">Active Step</span>
-            </div>
-            <div id="attendanceLevel1Approvers" style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px;">Assigned Approvers Pool: Sarah Jenkins, Farhan Rahmat, Benjamin Lee</div>
-          </div>
-
-          <!-- Level 2 Step -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-card);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 12.5px; font-weight: 800; color: var(--text-primary);">Level 2: Operations Head</span>
-              <span data-record-detail-status>Pending Level 1</span>
-            </div>
-            <div style="font-size: 11.5px; color: var(--text-muted);">Assigned: Marcus Vance (Operations Manager)</div>
-          </div>
-
-          <!-- Audit Log Trail -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; box-shadow: var(--shadow-card);">
-            <div style="font-size: 12.5px; font-weight: 800; color: var(--text-primary); margin-bottom: 10px;">Audit History Trail</div>
-            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 11.5px;">
-              <div style="display: flex; justify-content: space-between; color: var(--text-primary);">
-                <span><i class="fa-solid fa-file-pen" style="color: var(--purple-primary); margin-right: 6px;"></i>Request Submitted by Staff</span>
-                <span style="color: var(--text-muted);">25/02/2026 09:15</span>
-              </div>
-              <div style="display: flex; justify-content: space-between; color: var(--text-primary);">
-                <span><i class="fa-solid fa-circle-check" style="color: #10b981; margin-right: 6px;"></i>System Validation Checks Passed</span>
-                <span style="color: var(--text-muted);">25/02/2026 09:16</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Close Workflow Button -->
-          <button type="button" onclick="closeAttendanceWorkflowModal()" style="width: 100%; padding: 13px; border-radius: 14px; background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: #ffffff; font-weight: 800; font-size: 13.5px; border: none; cursor: pointer; margin-top: 4px; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);">
-            Close Workflow
-          </button>
-        </div>
-              </div>
+        <div id="attendanceWorkflowView" class="approval-workflow-content"></div>
+        <footer class="workflow-view-footer">
+          <button type="button" data-approval-back>Close Workflow</button>
+        </footer>
       </div>
     </main>
 
@@ -4427,6 +4398,7 @@
             if (currentViewSection !== 'pending_approval' || currentStaffApprovalCategory !== record.category) showPendingApprovalPage(record.category);
             currentAttendanceSelectedData = record;
             if (view === 'details') renderAttendanceApprovalDetails(record);
+            else renderAttendanceApprovalWorkflow(record);
             return true;
           }
         });

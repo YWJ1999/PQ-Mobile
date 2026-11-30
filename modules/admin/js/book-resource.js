@@ -112,9 +112,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const summary = node('div', 'booking-card-summary');
         summary.tabIndex = 0;
         summary.setAttribute('role', 'button');
-        summary.setAttribute('aria-label', 'View details for ' + store.resources.find(resource => resource.id === record.resource).name);
+        summary.setAttribute('aria-label', 'Request options for ' + store.resources.find(resource => resource.id === record.resource).name);
         summary.setAttribute('aria-haspopup', 'dialog');
-        summary.setAttribute('aria-controls', 'bookingDetailsDialog');
         const header = node('div', 'history-card-header');
         const heading = node('div', 'history-card-heading');
         heading.append(node('h3', 'history-card-title', store.resources.find(resource => resource.id === record.resource).name));
@@ -122,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const statusIcon = node('i', 'fa-solid ' + (planned ? 'fa-floppy-disk' : 'fa-circle-check'));
         statusIcon.setAttribute('aria-hidden', 'true');
         badge.append(statusIcon, node('span', '', planned ? 'Plan' : 'Confirmed'));
-        header.append(heading, badge);
+        header.append(heading, badge, HistoryRecordPage.menuIcon());
         const details = node('dl', 'history-card-details booking-card-rows');
         row(details, 'Booking Date', formatDate(record.date));
         row(details, 'Time', `${record.startTime} – ${record.endTime}`);
@@ -199,7 +198,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = event.target.closest('[data-booking-action]');
     if (!button) {
       const card = event.target.closest('[data-record-id]');
-      if (card && !busy) openDetails(card.dataset.recordId, card.querySelector('.booking-card-summary'));
+      if (card && !busy) {
+        const trigger = card.querySelector('.booking-card-summary');
+        HistoryRecordPage.options({ trigger, details: () => openDetails(card.dataset.recordId, trigger) });
+      }
       return;
     }
     if (busy) return;
@@ -220,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
   list.addEventListener('keydown', event => {
     if (!event.target.matches('.booking-card-summary') || !['Enter', ' '].includes(event.key) || busy) return;
     event.preventDefault();
-    openDetails(event.target.closest('[data-record-id]').dataset.recordId, event.target);
+    event.target.click();
   });
   $('bookingDetailsClose').addEventListener('click', closeDetails);
   detailsDialog.addEventListener('click', event => {

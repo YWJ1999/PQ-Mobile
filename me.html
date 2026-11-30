@@ -14,11 +14,13 @@
   <link rel="stylesheet" href="css/me-profile-header.css">
   <link rel="stylesheet" href="css/me-profile-details.css">
   <link rel="stylesheet" href="css/me-profile-records.css">
+  <link rel="stylesheet" href="css/history-record-page.css">
   <link rel="stylesheet" href="css/me-profile-navigation.css">
   <script src="js/components.js"></script>
   <script src="js/app.js" defer></script>
   <script src="js/me-profile-collapse.js" defer></script>
   <script src="js/me-profile-records.js" defer></script>
+  <script src="js/history-record-page.js" defer></script>
   <script src="js/me-profile-navigation.js" defer></script>
 </head>
 
@@ -609,6 +611,22 @@
       </div>
     </main>
 
+    <main id="profileHistoryDetail" class="approval-record-page" data-history-page aria-labelledby="profileHistoryDetailTitle" hidden>
+      <div class="approval-record-layout">
+        <header class="approval-page-header">
+          <phone-status-bar time="9:41"></phone-status-bar>
+          <div class="approval-page-heading">
+            <button type="button" data-history-back aria-label="Back to profile history"></button>
+            <h1 id="profileHistoryDetailTitle" tabindex="-1"></h1>
+          </div>
+        </header>
+        <div class="history-record-content">
+          <h2 id="profileHistoryEmployee"></h2>
+          <dl id="profileHistoryFields"></dl>
+        </div>
+      </div>
+    </main>
+
     <!-- Bottom Navigation Bar with Me Active -->
     <phone-bottom-nav active="me"></phone-bottom-nav>
 
@@ -789,6 +807,7 @@
       const requested = new URLSearchParams(window.location.search).get('scroll');
       if (PROFILE_CATEGORIES.some(category => category.id === requested)) openProfileCategory(requested);
       else showProfileDirectory();
+      HistoryRecordPage.register(renderProfileHistoryDetail);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initProfile, { once: true });
     else initProfile();

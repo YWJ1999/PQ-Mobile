@@ -3,6 +3,7 @@ window.EMPLOYEE_CAREER_TEAM_HISTORY_DATA = {
   'staff-confirmation': [
     {
       id: 'SC-2026-0015',
+      approver: { name: 'Farhan Rahmat', id: 'EBB12', role: 'Reporting manager' },
       employeeName: 'Aina Rahman',
       empNo: 'EBB01',
       position: 'People Operations Executive',
@@ -21,6 +22,7 @@ window.EMPLOYEE_CAREER_TEAM_HISTORY_DATA = {
     },
     {
       id: 'SC-2026-0016',
+      approver: { name: 'Jason Tan', id: 'EBB52', role: 'Reporting manager' },
       employeeName: 'Daniel Wong',
       empNo: 'EBB02',
       position: 'Product Designer',
@@ -41,6 +43,7 @@ window.EMPLOYEE_CAREER_TEAM_HISTORY_DATA = {
   'staff-exit': [
     {
       id: 'SE-2026-0008',
+      approver: { name: 'Angeline Loren Alan', id: 'EBB04', role: 'HR Manager' },
       employeeName: 'Daniel Wong',
       empNo: 'EBB02',
       position: 'Product Designer',

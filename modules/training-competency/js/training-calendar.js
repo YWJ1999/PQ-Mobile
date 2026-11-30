@@ -348,16 +348,23 @@
   }
 
   function initDetails() {
-    const event = source.events.find(item => item.id === params.get('request'));
+    const fromHistory = params.get('from') === 'history';
+    const empNo = window.TRAINING_COMPETENCY_INDIVIDUAL?.employee?.empNo;
+    const event = source.events.find(item => item.id === params.get('request')
+      && (!fromHistory || (empNo && item.requestDetails?.employee?.empNo === empNo)));
     const details = document.getElementById('trainingRequestDetails');
     const unavailable = document.getElementById('trainingRequestUnavailable');
     const classFields = document.getElementById('trainingClassDetails');
     const requestFields = document.getElementById('trainingRequestFields');
     const selectedDate = event?.date || params.get('date') || source.events[0]?.date || `${source.initialMonth}-01`;
     function syncLinks() {
-      const href = dashboardUrl(selectedDate);
+      const href = fromHistory ? TrainingHistory.href(params.get('status') || '', theme()) : dashboardUrl(selectedDate);
       document.getElementById('trainingRequestBack').href = href;
       document.getElementById('trainingRequestCancel').href = href;
+    }
+    if (fromHistory) {
+      document.getElementById('trainingRequestBack').setAttribute('aria-label', 'Back to Training History');
+      document.querySelector('#trainingRequestCancel span').textContent = 'Back to History';
     }
     syncLinks();
     new MutationObserver(syncLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -376,7 +383,7 @@
       field('Trainer / Facilitator', classData.trainer), field('Class Capacity', classData.capacity), field('Remark', classData.remark)
     );
     requestFields.replaceChildren(
-      field('Document Reference', requestData.documentReference),
+      field(fromHistory ? 'Reference No.' : 'Document Reference', requestData.documentReference, 'reference'),
       field('Document Status', '', 'document-status', () => recordDetailStatus.create(requestData.documentStatus)),
       field('Employee', '', 'employee', () => {
         const wrapper = document.createElement('span');
@@ -395,6 +402,20 @@
       field('Remark', requestData.remark), field('Attended Hours', requestData.attendedHours),
       field('Attendance Remark', requestData.attendanceRemark), field('Approver Comments', requestData.approverComments)
     );
+    if (fromHistory) {
+      details.classList.add('training-history-request');
+      const summary = document.createElement('header');
+      summary.className = 'training-history-employee';
+      const heading = document.createElement('h2');
+      heading.textContent = employeeCardHeading.text(requestData.employee.empNo, requestData.employee.name);
+      summary.append(heading, recordDetailStatus.create(requestData.documentStatus));
+      details.prepend(summary, requestFields.closest('section'));
+      requestFields.querySelector('[data-field="employee"]').remove();
+      requestFields.querySelector('[data-field="document-status"]').remove();
+      if (!requestData.documentReference) requestFields.querySelector('[data-field="reference"]').remove();
+      const submitted = recordSubmitDate.format(requestData.submittedAt, true);
+      if (submitted) requestFields.prepend(field('Submit Date', submitted));
+    }
   }
 
   if (pageType === 'dashboard' || pageType === 'home') initCalendarAndSchedule();

@@ -72,10 +72,9 @@
       <article class="history-card-item attendance-day-card pending-feedback-record"
         data-status="unapproved-ot" data-date="14 Sep 2026" data-shift="8.30AM&ndash;5.30PM (W01)"
         data-times="08:09 &middot; 19:40" data-normal-hours="8.00" data-ot-hours="2.00" data-exception="Unapproved OT"
-        data-late-in="00:00" data-early-out="00:00" data-absent="No"
-        onclick="HistoryRecordPage.open('attendance', this.dataset.date, this.querySelector('.pending-feedback-details-trigger'))">
+        data-late-in="00:00" data-early-out="00:00" data-absent="No">
         <div class="history-card-header">
-          <button type="button" class="history-card-heading pending-feedback-details-trigger" aria-label="View attendance details for 14 Sep 2026" onclick="event.stopPropagation(); HistoryRecordPage.open('attendance', this.closest('.pending-feedback-record').dataset.date, this)">
+          <button type="button" class="history-card-heading pending-feedback-details-trigger" aria-label="View attendance details for 14 Sep 2026">
             <time class="history-card-title" datetime="2026-09-14">Mon, 14 Sep 2026</time>
             <span class="attendance-day-shift">8.30AM&ndash;5.30PM (W01)</span>
           </button>
@@ -96,10 +95,9 @@
       <article class="history-card-item attendance-day-card pending-feedback-record"
         data-status="odd-clocking" data-date="15 Sep 2026" data-shift="8.30AM&ndash;5.30PM (W01)"
         data-times="07:38" data-normal-hours="0.00" data-ot-hours="0.00" data-exception="Missing Clock Out"
-        data-late-in="00:00" data-missing-clock-out="true" data-absent="No"
-        onclick="HistoryRecordPage.open('attendance', this.dataset.date, this.querySelector('.pending-feedback-details-trigger'))">
+        data-late-in="00:00" data-missing-clock-out="true" data-absent="No">
         <div class="history-card-header">
-          <button type="button" class="history-card-heading pending-feedback-details-trigger" aria-label="View attendance details for 15 Sep 2026" onclick="event.stopPropagation(); HistoryRecordPage.open('attendance', this.closest('.pending-feedback-record').dataset.date, this)">
+          <button type="button" class="history-card-heading pending-feedback-details-trigger" aria-label="View attendance details for 15 Sep 2026">
             <time class="history-card-title" datetime="2026-09-15">Tue, 15 Sep 2026</time>
             <span class="attendance-day-shift">8.30AM&ndash;5.30PM (W01)</span>
           </button>
@@ -495,6 +493,20 @@
         first.focus();
       }
     });
+    for (const card of document.querySelectorAll('.pending-feedback-record')) {
+      const title = card.querySelector('.pending-feedback-details-trigger');
+      const label = 'Request options for attendance on ' + card.dataset.date;
+      title.setAttribute('aria-label', label);
+      title.setAttribute('aria-haspopup', 'dialog');
+      const options = { details: () => HistoryRecordPage.open('attendance', card.dataset.date, title) };
+      const menu = HistoryRecordPage.menuButton(options);
+      menu.setAttribute('aria-label', label);
+      card.querySelector('.history-card-header').append(menu);
+      title.addEventListener('click', () => HistoryRecordPage.options({ ...options, trigger: title }));
+      card.addEventListener('click', event => {
+        if (!event.target.closest('button, a')) HistoryRecordPage.options({ ...options, trigger: menu });
+      });
+    }
     HistoryRecordPage.register((kind, id) => {
       const card = kind === 'attendance' && [...document.querySelectorAll('.pending-feedback-record')].find(item => item.dataset.date === id);
       if (card) return renderAttendanceDetails(card);

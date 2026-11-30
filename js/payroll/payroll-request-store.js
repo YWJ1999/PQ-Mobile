@@ -17,18 +17,20 @@ const PayrollRequests = (() => {
     });
   }
 
-  function today() {
-    const now = new Date();
+  function today(now = new Date()) {
     return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
   }
 
   function snapshot(draft, employee) {
     const prefix = draft.kind === 'tax' ? 'RBT' : 'PDR';
     const serial = Array.from(crypto.getRandomValues(new Uint32Array(3)), part => part.toString(16).padStart(8, '0')).join('');
+    const submitted = new Date();
+    const routing = { ...draft.values, ...draft };
     return {
       ...draft.values, id: prefix + '-' + serial, category: draft.kind,
+      levels: workflowRecordedLevels(routing), approvers: workflowAssignedApprovers(routing),
       empNo: employee.empNo, employeeName: employee.name, department: employee.dept,
-      submitDate: today(), status: 'submitted', attachments: draft.attachments || []
+      submitDate: today(submitted), submittedAt: submitted.toISOString(), status: 'submitted', attachments: draft.attachments || []
     };
   }
 
@@ -62,7 +64,9 @@ const PayrollRequests = (() => {
     today, save, updateDraft,
     get: id => transaction('readonly', store => store.get(id)),
     all: () => transaction('readonly', store => store.getAll()),
-    submitHistoryRecord: (item, category) => transaction('readwrite', store =>
-      store.add({ ...item, category, status: 'submitted', submitDate: today() }))
+    submitHistoryRecord: (item, category) => transaction('readwrite', store => {
+      const submitted = new Date();
+      return store.add({ ...item, category, status: 'submitted', submitDate: today(submitted), submittedAt: submitted.toISOString() });
+    })
   };
 })();

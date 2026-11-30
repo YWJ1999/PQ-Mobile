@@ -34,16 +34,6 @@
   function money(amount) {
     return 'RM ' + Number(amount).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
-  function field(label, value) {
-    const element = node('div', 'payroll-approval-field');
-    element.append(node('small', '', label), value instanceof Node ? value : node('strong', '', value ?? '-'));
-    return element;
-  }
-  function fieldGrid(entries) {
-    const grid = node('div', 'payroll-approval-field-grid');
-    for (const [label, value] of entries) grid.append(field(label, value));
-    return grid;
-  }
   function syncNavigation() {
     const url = new URL(location.href);
     url.searchParams.set('theme', getCurrentTheme());
@@ -220,36 +210,7 @@
   }
   function renderWorkflow(item) {
     byId('payrollPendingWorkflowTitle').textContent = tabNames[item.category] + ' Workflow';
-    const submittedDate = date(item.submitDate || item.requestDate);
-    const employee = node('div', 'payroll-approval-workflow-person');
-    employee.append(node('small', '', 'Employee'), node('h3', 'employee-name', employeeCardHeading.text(item.empNo, item.employeeName)));
-    byId('payrollPendingWorkflowRequest').replaceChildren(
-      field('Document Reference', item.id), employee,
-      recordSubmitDate.create(item.submitDate || item.requestDate),
-      fieldGrid([['Document Status', recordDetailStatus.create(item.status)], ...requestDateFields(item)])
-    );
-
-    const submitted = node('li', 'payroll-approval-workflow-step is-complete');
-    const submittedHeading = node('div', 'payroll-approval-workflow-step-heading');
-    submittedHeading.append(icon('fa-circle-check'), node('h4', '', 'Request Submitted'), recordDetailStatus.create('Completed'));
-    submitted.append(submittedHeading, fieldGrid([['Submitted By', item.employeeName], ['Date', submittedDate]]));
-    const approval = node('li', 'payroll-approval-workflow-step is-active');
-    const approvalHeading = node('div', 'payroll-approval-workflow-step-heading');
-    approvalHeading.append(icon('fa-hourglass-half'), node('h4', '', 'Payroll Approval'), recordDetailStatus.create('Awaiting Approval'));
-    approval.append(approvalHeading, fieldGrid([['Approver', '-'], ['Action Date', '-']]));
-    const backup = PendingApprovalBackup.assigned('payroll', item.id);
-    if (backup) approval.append(field('Backup Approver', backup.name));
-    byId('payrollPendingWorkflowSteps').replaceChildren(submitted, approval);
-
-    const audit = node('li');
-    const auditHeading = node('div', 'payroll-approval-workflow-audit-heading');
-    const event = node('strong', '', 'Request Submitted');
-    const timestamp = node('time', '', submittedDate);
-    timestamp.dateTime = item.submitDate || item.requestDate || '';
-    auditHeading.append(icon('fa-file-pen'), event, timestamp);
-    audit.append(auditHeading, node('span', '', item.employeeName));
-    byId('payrollPendingWorkflowAudit').replaceChildren(audit);
-    document.querySelector('.payroll-approval-workflow-body').scrollTop = 0;
+    window.PQWorkflow.render(byId('payrollPendingWorkflowContent'), payrollRequestWorkflow(item));
   }
   async function handleAction(button) {
     const action = button.dataset.payrollAction;

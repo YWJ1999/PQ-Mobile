@@ -28,11 +28,6 @@
     if (!cardHeading) copy.append(node('div', 'employee-id', formatEmployeeNumber(record.empNo)));
     return copy;
   }
-  function field(label, value) {
-    const field = node('div', 'payroll-approval-field');
-    field.append(node('small', '', label), value instanceof Node ? value : node('strong', '', value));
-    return field;
-  }
   function detailActionButtons(recordId) {
     const grid = node('div', 'pending-action-grid detail-popout-actions');
     grid.style.setProperty('--detail-action-count', '4');
@@ -212,21 +207,38 @@
   }
   function renderWorkflow(record) {
     $('performanceApprovalWorkflowTitle').textContent = `${names[record.category]} Workflow`;
-    const employee = node('div', 'payroll-approval-workflow-person'); employee.append(person(record, true));
-    $('performanceApprovalWorkflowRequest').replaceChildren(recordSubmitDate.create(record.submittedAt), field('Reference #', record.id), employee, field('Status', recordDetailStatus.create('Pending Approval')), field(record.category === 'goal-plan' ? 'Session' : 'Period', record.category === 'goal-plan' ? record.session || record.period : record.period));
-    const submitted = node('li', 'payroll-approval-workflow-step is-complete');
-    submitted.append(field('Request Submitted', recordDetailStatus.create('Completed')), field('Submitted By', record.name));
-    const approval = node('li', 'payroll-approval-workflow-step is-active');
-    approval.append(field(`${names[record.category]} Approval`, recordDetailStatus.create('Awaiting Approval')), field('Approver', record.reportingTo), field('Action Date', '—'));
-    if (record.backupApprover) approval.append(person(record.backupApprover), field('Assignment', 'Backup Approver'));
-    $('performanceApprovalWorkflowSteps').replaceChildren(submitted, approval);
-    const audit = node('li'); audit.append(field('Request Submitted', date(record.submittedAt)), node('span', '', record.name));
-    $('performanceApprovalWorkflowAudit').replaceChildren(audit);
-    if (record.backupApprover) {
-      const assignment = node('li'); assignment.append(field('Backup Approver Assigned', date(record.backupApprover.assignedAt)), node('span', '', record.backupApprover.name));
-      $('performanceApprovalWorkflowAudit').append(assignment);
+    const assigned = record.backupApprover;
+    const backup = assigned && { name: assigned.name, id: assigned.empNo, role: assigned.role };
+    const workflow = record.workflow;
+    // Self reviews store the employee number; the appraisal profile holds their reporting manager.
+    const profile = window.PERFORMANCE_GOAL_PLAN.employee;
+    const manager = (record.reportingEmployee?.name && record.reportingEmployee) || record.reportingTo ||
+      (record.empNo === profile.empNo && profile.reportingTo) || record.supervisor;
+    const levels = workflowRecordedLevels(record);
+    const assignedApprovers = workflowAssignedApprovers(record);
+    const approvers = assignedApprovers.length || levels ? assignedApprovers : workflowApprovers(manager);
+    const events = Array.isArray(workflow?.events) && workflow.events.length ? [...workflow.events]
+      : [{ action: 'Submitted', actor: employeeCardHeading.text(record.empNo, record.name), date: record.submittedAt }];
+    if (assigned && !events.some(event => event.action === 'Backup Approver Assigned' && event.date === assigned.assignedAt)) {
+      events.push({
+        action: 'Backup Approver Assigned',
+        note: `Assigned to ${employeeCardHeading.text(assigned.empNo, assigned.name)}`,
+        date: assigned.assignedAt
+      });
     }
-    $('performanceApprovalWorkflow').querySelector('.payroll-approval-workflow-body').scrollTop = 0;
+    window.PQWorkflow.render($('performanceApprovalWorkflowBody'), {
+      status: workflow?.status || 'Awaiting Approval',
+      history: workflowHistoryResponse(record),
+      submitted: true,
+      backup: (levels && backup) || workflow?.backup,
+      approvers,
+      levels: levels || [{
+        label: `${names[record.category]} Approval`, status: 'active',
+        approvers,
+        backup
+      }],
+      events
+    });
   }
   function cancelDialog() {
     if (activeDialog?.id === 'approvalConfirm' && pendingAction?.fromDetails) {

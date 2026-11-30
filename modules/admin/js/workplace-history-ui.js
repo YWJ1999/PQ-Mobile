@@ -324,12 +324,28 @@ document.addEventListener('DOMContentLoaded', () => {
       main.dataset.historyLink = '';
       const reference = referenceNumber(row);
       const description = actionDescription(row);
-      main.setAttribute('aria-label', `View ${labels[row.kind]} details: ${description}`);
+      main.setAttribute('aria-label', `Request options for ${description}`);
+      HistoryRecordPage.bindOptions(main, {
+        workflow: () => {
+          const store = window.WorkplacePendingStore;
+          const request = store.list().find(item => item.kind === row.kind &&
+            (item.id === row.id || (reference !== emptyValue && item.reference === reference)));
+          const fields = fieldMap(row);
+          return store.workflowModel({
+            ...row, ...request,
+            workflowHistory: workflowHistoryResponse(request) ?? workflowHistoryResponse(row),
+            status: row.status, statusLabel: statuses[row.status]?.[0], reviewLabel: labels[row.kind] + ' approval',
+            submitDate: request?.submitDate || submissionDate(row),
+            employeeName: request?.employeeName || fields.Name || row.guestVisit?.employeeName || currentEmployee.name,
+            empNo: request?.empNo || fields['Emp No.'] || row.guestVisit?.empNo || currentEmployee.empNo
+          });
+        }
+      });
       const header = node('span', 'history-card-header');
       const heading = node('span', 'history-card-heading');
       heading.append(node('span', 'history-card-title', content.title));
       if (reference !== emptyValue) heading.append(node('span', 'history-card-ref', 'Ref: ' + reference));
-      header.append(heading, statusPill(row.status));
+      header.append(heading, statusPill(row.status), HistoryRecordPage.menuIcon());
       const details = node('span', 'history-card-details');
       for (const [label, value] of content.rows) {
         const line = node('span', 'history-card-row');

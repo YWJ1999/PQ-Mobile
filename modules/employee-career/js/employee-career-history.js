@@ -144,6 +144,27 @@
       return `<a class="history-card-item" data-status="${isRequestKind() ? escape(cvStatusGroup(row)) : 'approved'}" data-record-id="${escape(row.id)}" data-history-link href="${escape(HistoryRecordPage.href(kind, row.id))}">${content}
       </a>`;
     }).join('');
+    $('careerHistoryList').querySelectorAll('[data-history-link]').forEach((link, index) => {
+      const row = rows[index];
+      const type = labels[kind];
+      link.querySelector('.history-card-header').append(HistoryRecordPage.menuIcon());
+      link.setAttribute('aria-label', 'Request options for ' + (row.reference || row.title || row.description || type));
+      let workflow;
+      if (isRequestKind()) workflow = () => EmployeeCareerApprovalWorkflow.model(row, type);
+      if (kind === 'feedback') {
+        workflow = () => ({
+          status: feedback.statusLabel(row), reviewLabel: 'Feedback review',
+          submittedAt: row.submitDate, actor: row.name,
+          actionDate: row.reviewedDate,
+          ...(typeof row.workflow === 'object' && row.workflow),
+          levels: workflowRecordedLevels(row),
+          approvers: workflowAssignedApprovers(row),
+          approver: row.workflow?.approver || row.approver || row.reviewedBy,
+          history: workflowHistoryResponse(row)
+        });
+      }
+      HistoryRecordPage.bindOptions(link, { workflow });
+    });
   }
 
   function showModal(target,focusTarget) {

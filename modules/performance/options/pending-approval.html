@@ -21,6 +21,8 @@
   <link rel="stylesheet" href="../../employee-career/css/employee-career-forms.css">
   <link rel="stylesheet" href="../../../css/form-section-headings.css">
   <link rel="stylesheet" href="../css/performance-pending-approval.css">
+  <link rel="stylesheet" href="../../../css/workflow-view.css">
+  <script src="../../../js/workflow-view.js" defer></script>
   <script src="../../../js/components.js"></script>
   <script src="../../../js/app.js" defer></script>
   <script src="../../../js/pending-approval-filter.js" defer></script>
@@ -99,8 +101,8 @@
             <h1 id="performanceApprovalWorkflowTitle" tabindex="-1">Approval Workflow</h1>
           </div>
         </header>
-        <div class="payroll-approval-workflow-body" tabindex="0"><section id="performanceApprovalWorkflowRequest" class="payroll-approval-workflow-request" aria-label="Workflow request"></section><section><h3>Approval Steps</h3><ol id="performanceApprovalWorkflowSteps" class="payroll-approval-workflow-steps"></ol></section><section class="payroll-approval-workflow-audit"><h3>Audit History</h3><ul id="performanceApprovalWorkflowAudit"></ul></section></div>
-        <footer class="payroll-approval-workflow-footer"><button type="button" class="action-btn-cancel" data-approval-back>Close Workflow</button></footer>
+        <div id="performanceApprovalWorkflowBody" class="approval-workflow-content"></div>
+        <footer class="workflow-view-footer"><button type="button" data-approval-back>Close Workflow</button></footer>
       </section>
     </main>
     <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>

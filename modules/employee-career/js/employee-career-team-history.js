@@ -237,7 +237,18 @@
     }
     if (title) title.textContent = `${labels[kind]} History`;
     if (count) count.textContent = String(records.length);
-    if (list) list.innerHTML = records.map(cardMarkup).join('');
+    if (list) {
+      list.innerHTML = records.map(cardMarkup).join('');
+      list.querySelectorAll('[data-history-link]').forEach((link, index) => {
+        const record = records[index];
+        const type = labels[kind];
+        link.setAttribute('aria-label', 'Request options for ' + employeeCardHeading.text(record.empNo, record.employeeName));
+        link.querySelector('.history-card-header').append(HistoryRecordPage.menuIcon());
+        HistoryRecordPage.bindOptions(link, {
+          workflow: () => EmployeeCareerApprovalWorkflow.model(record, type)
+        });
+      });
+    }
     if (empty) empty.hidden = records.length > 0;
     if (emptyCopy) {
       const filteredConfirmation = kind === 'staff-confirmation' && (confirmationFilter.startDate || confirmationFilter.endDate);

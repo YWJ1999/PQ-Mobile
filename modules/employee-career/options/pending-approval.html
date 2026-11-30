@@ -17,7 +17,10 @@
   <link rel="stylesheet" href="../../../css/form-section-headings.css">
   <link rel="stylesheet" href="../css/cv-family-table.css">
   <link rel="stylesheet" href="../../../css/cv-change-request-steps.css">
+  <link rel="stylesheet" href="../../../css/workflow-view.css">
+  <script src="../../../js/workflow-view.js" defer></script>
   <script src="../js/cv-change-requests.js" defer></script>
+  <script src="../js/employee-career-approval-workflow.js" defer></script>
   <script src="../../../js/components.js"></script><script src="../../../js/app.js" defer></script><script src="../../../js/pending-approval-filter.js" defer></script>
   <script src="../js/employee-career-option.js" defer></script><script src="../js/employee-career-pending-data.js" defer></script><script src="../js/employee-career-cv-family-details.js" defer></script><script src="../js/employee-career-cv-history-details.js" defer></script><script src="../js/employee-career-pending-approval.js" defer></script>
 </head>
@@ -57,7 +60,9 @@
             <button type="button" data-approval-back aria-label="Back to pending approvals"></button>
             <h1 id="careerPendingWorkflowTitle" tabindex="-1">Approval Workflow</h1>
           </div>
-        </header><div class="payroll-approval-workflow-body"><section id="careerPendingWorkflowRequest" class="payroll-approval-workflow-request" aria-label="Workflow request"></section><section><h3>Approval Steps</h3><ol id="careerPendingWorkflowSteps" class="payroll-approval-workflow-steps"></ol></section><section class="payroll-approval-workflow-audit"><h3>Audit History</h3><ul id="careerPendingWorkflowAudit"></ul></section></div><footer class="payroll-approval-workflow-footer"><button type="button" class="action-btn-cancel" data-approval-back><i class="fa-solid fa-xmark" aria-hidden="true"></i>Close Workflow</button></footer></section>
+        </header>
+        <div id="careerPendingWorkflowBody" class="approval-workflow-content"></div>
+        <footer class="workflow-view-footer"><button type="button" data-approval-back>Close Workflow</button></footer></section>
     </main>
   </div>
 </body>

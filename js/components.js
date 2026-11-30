@@ -20,6 +20,13 @@ function getInitialPageTheme() {
 document.documentElement.dataset.theme = getInitialPageTheme();
 
 const previewUserName = 'Sarah Jenkins';
+// Workflow history may arrive separately from the approval levels and audit events.
+function workflowHistoryResponse(record) {
+  const workflow = record?.workflow;
+  return [record?.workflowHistory, workflow?.history, record?.history, workflow, workflow?.events, record?.events, record]
+    .find(value => typeof value === 'string' || (value && typeof value.success === 'boolean' && ('data' in value || !value.success)));
+}
+
 function formatEmployeeNumber(value) {
   return String(value ?? '').trim().replace(/^#+/, '').trim();
 }
@@ -36,6 +43,49 @@ const employeeCardHeading = (() => {
   }
   return { text, html };
 })();
+
+function workflowActorName(actor, empNo) {
+  const name = actor && typeof actor === 'object'
+    ? employeeCardHeading.text(actor.empNo || actor.empId || actor.id, actor.name)
+    : employeeCardHeading.text(empNo, actor);
+  return name === '—' ? '' : name;
+}
+
+function workflowRecordedLevels(record) {
+  const workflow = record?.workflow;
+  return [workflow?.levels, workflow, record?.levels].find(levels => Array.isArray(levels) && levels.length);
+}
+
+function workflowApprovers(value) {
+  const people = [];
+  const field = text => {
+    const label = String(text ?? '').trim();
+    return /^([-–—]|n\/a|unassigned|not assigned)$/i.test(label) ? '' : label;
+  };
+  for (const entry of Array.isArray(value) ? value : [value]) {
+    if (!entry) continue;
+    const person = typeof entry === 'string' ? { name: entry } : entry;
+    const displayName = field(person.name || person.employeeName || person.approverName);
+    // Some saved assignments use the card heading format, e.g. "EBB12 - Farhan Rahmat".
+    const heading = /^#?([A-Z\d]*\d[A-Z\d]*)\s+-\s+(.+)$/i.exec(displayName);
+    const name = heading ? heading[2].trim() : displayName;
+    const id = [person.empNo, person.employeeNo, person.employeeNumber, person.approverEmpNo,
+      person.empId, person.employeeId, person.id, heading?.[1]]
+      .map(value => field(formatEmployeeNumber(value))).find(Boolean) || '';
+    const role = field(person.role);
+    if (name || id || role) people.push({ ...person, name, id, role });
+  }
+  return people;
+}
+
+function workflowAssignedApprovers(record) {
+  const workflow = record?.workflow;
+  for (const value of [workflow?.approvers, workflow?.approver, record?.approvers, record?.approver]) {
+    const people = workflowApprovers(value);
+    if (people.length) return people;
+  }
+  return [];
+}
 
 const recordDeleteLabel = 'Delete Record';
 const recordDeleteLabelHTML = `<i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>${recordDeleteLabel}</span>`;

@@ -96,7 +96,7 @@ window.EMPLOYEE_CAREER_CV_HISTORY_DATA = window.EMPLOYEE_CAREER_CV_HISTORY_DATA 
     id: 'ECR' + String(number).padStart(16, '0'),
     reference: 'ECR' + String(number).padStart(16, '0'),
     title: 'CV Change Request', name: 'Farhan binti rahmat', empNo: 'EBB12',
-    submittedAt, status, changes: [],
+    submittedAt, status, changes: [], previewApprovalRoute: true,
     approverRemarks: number === 100 ? 'redo' : '',
     profile: number === 100 ? approvedProfile : {
       ...exampleProfile,

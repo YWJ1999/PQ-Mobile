@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="../../../css/project-task-forms.css">
   <link rel="stylesheet" href="../../../css/form-section-headings.css">
   <link rel="stylesheet" href="../../../css/approval-actions.css">
+  <link rel="stylesheet" href="../../../css/workflow-view.css">
+  <script src="../../../js/workflow-view.js" defer></script>
   <script src="../../../js/components.js"></script>
   <script src="../../../js/app.js" defer></script>
   <script src="../../../js/pending-approval-selection.js" defer></script>
@@ -130,20 +132,8 @@
             <h1 id="projectApprovalWorkflowTitle" tabindex="-1">Approval Workflow</h1>
           </div>
         </header>
-        <div class="project-approval-workflow-body">
-          <div class="project-approval-workflow-person">
-            <span id="projectWorkflowSubmitDate" class="record-submit-date" hidden></span>
-            <p id="projectApprovalWorkflowReference"></p>
-            <small>Requested by</small>
-            <strong id="projectApprovalWorkflowName"></strong>
-          </div>
-          <p class="approval-backup-assignment" id="projectApprovalWorkflowBackup" hidden></p>
-          <ol class="project-approval-workflow-steps" id="projectApprovalWorkflowSteps">
-            <li class="project-approval-workflow-step is-complete"><i class="fa-solid fa-check" aria-hidden="true"></i><div><strong>Submitted</strong><small>Timesheet request received</small></div><span data-record-detail-status>Completed</span></li>
-            <li class="project-approval-workflow-step is-active"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i><div><strong>Supervisor Approval</strong><small>Waiting for review</small></div><span data-record-detail-status>Pending</span></li>
-            <li class="project-approval-workflow-step"><i class="fa-solid fa-file-circle-check" aria-hidden="true"></i><div><strong>Timesheet Processing</strong><small>Starts after approval</small></div><span>Waiting</span></li>
-          </ol>
-        </div>
+        <div id="projectApprovalWorkflowContent" class="approval-workflow-content"></div>
+        <footer class="workflow-view-footer"><button type="button" data-approval-back>Close Workflow</button></footer>
       </section>
     </main>
   </div>

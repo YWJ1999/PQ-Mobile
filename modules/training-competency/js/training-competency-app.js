@@ -13,6 +13,9 @@
   let inertedOptionsBackground = [];
 
   function syncBackLink() {
+    document.querySelectorAll('.training-competency-status-card').forEach(link => {
+      link.href = 'options/' + TrainingHistory.href(link.dataset.status, theme());
+    });
     document.getElementById('trainingCompetencyBack').href = `../../app${theme()}.html`;
     document.querySelector('[data-option-id="competency"]').href = `options/competency.html?theme=${theme()}`;
     document.querySelector('[data-option-id="course-catalog"]').href = `options/course-catalog.html?theme=${theme()}`;
@@ -142,8 +145,18 @@
     });
   });
 
-  document.querySelectorAll('[data-status]').forEach(button => {
-    button.addEventListener('click', () => showToast('Training history is coming soon'));
+  function updateHistoryCounts() {
+    const records = TrainingHistory.records();
+    document.querySelectorAll('.training-competency-status-card').forEach(link => {
+      const status = link.dataset.status;
+      const count = records.filter(record => TrainingHistory.statusKey(record.status) === status).length;
+      link.querySelector('strong').textContent = count;
+      link.setAttribute('aria-label', TrainingHistory.statuses[status] + ', ' + count + '. View training history');
+    });
+  }
+  window.addEventListener('pageshow', updateHistoryCounts);
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === TrainingHistory.submissionsKey) updateHistoryCounts();
   });
 
   document.getElementById('trainingCompetencyOptionsClose').addEventListener('click', closeOptions);
@@ -162,6 +175,7 @@
   new MutationObserver(syncBackLink).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   document.addEventListener('DOMContentLoaded', () => {
     setScope(new URLSearchParams(location.search).get('scope'), false);
+    updateHistoryCounts();
     syncBackLink();
     initQuickOptions();
   });

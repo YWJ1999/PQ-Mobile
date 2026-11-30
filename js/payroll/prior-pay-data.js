@@ -153,8 +153,8 @@
   function renderList() {
     $('priorRecords').innerHTML = records.map(record => `
       <article class="history-card-item claim-summary-card prior-record" data-record="${record.id}">
-        <button type="button" class="prior-record-open" aria-label="Open ${text(record.general.company || 'employment record')}">
-          <div class="claim-summary-card-head"><div class="prior-record-head-copy"><h3 class="claim-summary-card-title">${text(record.general.company || 'Company not provided')}</h3><div class="claim-summary-card-subtitle">${text(periodText(record))}</div></div><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>
+        <button type="button" class="prior-record-open" aria-label="Options for ${text(record.general.company || 'employment record')}">
+          <div class="claim-summary-card-head"><div class="prior-record-head-copy"><h3 class="claim-summary-card-title">${text(record.general.company || 'Company not provided')}</h3><div class="claim-summary-card-subtitle">${text(periodText(record))}</div></div></div>
           <div class="claim-summary-card-body"><dl class="claim-summary-stat-grid prior-record-dl">
             <div class="claim-summary-stat"><dt class="claim-summary-stat-label">Position</dt><dd class="claim-summary-stat-value">${text(record.general.position || 'Not provided')}</dd></div>
             <div class="claim-summary-stat"><dt class="claim-summary-stat-label">Industry</dt><dd class="claim-summary-stat-value">${text(record.general.industry || 'Not provided')}</dd></div>
@@ -164,6 +164,7 @@
         </button>
         <div class="prior-record-footer"><button type="button" class="prior-ytd" aria-label="YTD Earning Detail for ${text(record.general.company)}">YTD</button></div>
       </article>`).join('');
+    $('priorRecords').querySelectorAll('.claim-summary-card-head').forEach(head => head.append(HistoryRecordPage.menuIcon()));
   }
   function createAmountFields(container, fields) {
     $(container).innerHTML = fields.map(([key, label, , fieldType]) => {
@@ -504,7 +505,10 @@
     if (!card) return;
     const id = Number(card.dataset.record);
     if (event.target.closest('.prior-ytd')) openRecord(id, 'general', { id, selector: '.prior-ytd' });
-    else HistoryRecordPage.open('prior-pay', id, card.querySelector('.prior-record-open'));
+    else {
+      const trigger = card.querySelector('.prior-record-open');
+      HistoryRecordPage.options({ trigger, details: () => HistoryRecordPage.open('prior-pay', id, trigger) });
+    }
   });
   tabs.forEach(tab => {
     $('tab-' + tab).addEventListener('click', () => switchTab(tab));

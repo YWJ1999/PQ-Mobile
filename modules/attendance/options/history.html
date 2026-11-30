@@ -9,6 +9,7 @@
     <title>PeopleHCM - History</title>
     <link rel="stylesheet" href="../../../css/history-record-page.css">
   <script src="../../../js/history-record-page.js"></script>
+  <script src="../../../js/attendance/approval-workflow.js"></script>
   <script src="../../../js/attendance/advice-fields.js"></script>
   <script src="../../../js/attendance/attendance-days.js"></script>
   <script src="../../../js/components.js"></script>
@@ -348,7 +349,7 @@
         <!-- OT History List View -->
         <div id="viewOtHistory" data-record-colour-view="OT plan status" data-record-legend='{"Pending Approve":"submitted","To Resubmit":"resubmit","Approved":"approved","Rejected":"rejected"}' style="display: none">
           <!-- OT Card 1: AXT000000000101 -->
-          <article role="button" tabindex="0" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){event.preventDefault(); this.click();}" class="history-card-item" data-status="resubmit" onclick="HistoryRecordPage.open('ot', 'AXT000000000101', this)">
+          <article class="history-card-item" data-status="resubmit" data-history-kind="ot" data-history-id="AXT000000000101">
             <div class="history-card-header">
               <div class="history-card-heading">
                 <h3 class="history-card-title"><time datetime="2024-07-12">Fri, 12 Jul 2024</time></h3>
@@ -363,12 +364,12 @@
               <div><dt>Actual Hours</dt><dd>0.00 hrs</dd></div>
             </dl>
             <div class="history-card-actions">
-              <button type="button" class="history-submit-btn" aria-label="Submit OT Plan AXT000000000101" onclick="event.stopPropagation(); this.closest('.history-card-item').click()">Submit</button>
+              <button type="button" class="history-submit-btn" aria-label="Submit OT Plan AXT000000000101">Submit</button>
             </div>
           </article>
 
           <!-- OT Card 2: OTB000000001604 -->
-          <article role="button" tabindex="0" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){event.preventDefault(); this.click();}" class="history-card-item" data-status="resubmit" onclick="HistoryRecordPage.open('ot', 'OTB000000001604', this)">
+          <article class="history-card-item" data-status="resubmit" data-history-kind="ot" data-history-id="OTB000000001604">
             <div class="history-card-header">
               <div class="history-card-heading">
                 <h3 class="history-card-title"><time datetime="2023-10-24">Tue, 24 Oct 2023</time></h3>
@@ -383,12 +384,12 @@
               <div><dt>Actual Hours</dt><dd>0.00 hrs</dd></div>
             </dl>
             <div class="history-card-actions">
-              <button type="button" class="history-submit-btn" aria-label="Submit OT Plan OTB000000001604" onclick="event.stopPropagation(); this.closest('.history-card-item').click()">Submit</button>
+              <button type="button" class="history-submit-btn" aria-label="Submit OT Plan OTB000000001604">Submit</button>
             </div>
           </article>
 
           <!-- OT Card 3: OTB000000001611 -->
-          <article role="button" tabindex="0" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){event.preventDefault(); this.click();}" class="history-card-item" data-status="resubmit" onclick="HistoryRecordPage.open('ot', 'OTB000000001611', this)">
+          <article class="history-card-item" data-status="resubmit" data-history-kind="ot" data-history-id="OTB000000001611">
             <div class="history-card-header">
               <div class="history-card-heading">
                 <h3 class="history-card-title"><time datetime="2024-07-12">Fri, 12 Jul 2024</time></h3>
@@ -403,7 +404,7 @@
               <div><dt>Actual Hours</dt><dd>4.00 hrs</dd></div>
             </dl>
             <div class="history-card-actions">
-              <button type="button" class="history-submit-btn" aria-label="Submit OT Plan OTB000000001611" onclick="event.stopPropagation(); this.closest('.history-card-item').click()">Submit</button>
+              <button type="button" class="history-submit-btn" aria-label="Submit OT Plan OTB000000001611">Submit</button>
             </div>
           </article>
         </div>
@@ -411,7 +412,7 @@
         <!-- Feedback History List View -->
         <div id="viewFeedbackHistory" data-record-colour-view="Attendance feedback status" data-record-legend='{"Pending Approve":"submitted","Pending Review":"submitted","To Resubmit":"resubmit","Approved":"approved","Rejected":"rejected","Cancelled":"cancelled"}' style="display: none">
           <!-- Card 1: ATT000000000432 -->
-<article role="button" tabindex="0" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){event.preventDefault(); this.click();}" class="history-card-item" data-status="resubmit" onclick="HistoryRecordPage.open('feedback', 'ATT000000000432', this)">
+<article class="history-card-item" data-status="resubmit" data-history-kind="feedback" data-history-id="ATT000000000432">
             <div class="history-card-header">
               <div class="history-card-heading">
                 <h3 class="history-card-title">Attendance Advice</h3>
@@ -426,12 +427,12 @@
               </tbody></table>
             </div>
             <div class="history-card-actions">
-              <button type="button" class="history-submit-btn" aria-label="Submit Attendance Feedback ATT000000000432" onclick="event.stopPropagation(); this.closest('.history-card-item').click()">Submit</button>
+              <button type="button" class="history-submit-btn" aria-label="Submit Attendance Feedback ATT000000000432">Submit</button>
             </div>
           </article>
 
           <!-- Card 2: ATT000000000435 -->
-<article role="button" tabindex="0" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){event.preventDefault(); this.click();}" class="history-card-item" data-status="resubmit" onclick="HistoryRecordPage.open('feedback', 'ATT000000000435', this)">
+<article class="history-card-item" data-status="resubmit" data-history-kind="feedback" data-history-id="ATT000000000435">
             <div class="history-card-header">
               <div class="history-card-heading">
                 <h3 class="history-card-title">Attendance Advice</h3>
@@ -446,7 +447,7 @@
               </tbody></table>
             </div>
             <div class="history-card-actions">
-              <button type="button" class="history-submit-btn" aria-label="Submit Attendance Feedback ATT000000000435" onclick="event.stopPropagation(); this.closest('.history-card-item').click()">Submit</button>
+              <button type="button" class="history-submit-btn" aria-label="Submit Attendance Feedback ATT000000000435">Submit</button>
             </div>
           </article>
         </div>

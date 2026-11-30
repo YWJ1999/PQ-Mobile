@@ -1,0 +1,32 @@
+.pay-history-table .bonus-table-wrapper { overflow-x: auto; }
+.pay-history-table tbody tr { cursor: pointer; }
+.pay-history-key {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+.pay-history-employee { margin: 0 0 14px; font-size: 16px; }
+.pay-history-fields {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--bg-card);
+}
+.pay-history-fields dt { margin-bottom: 5px; color: var(--text-muted); font-size: 12px; font-weight: 700; }
+.pay-history-fields dd {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+@media print {
+  .pay-history-key .history-options-icon { display: none; }
+}

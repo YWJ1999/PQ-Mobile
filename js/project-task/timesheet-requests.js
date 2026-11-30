@@ -4,10 +4,13 @@ const TimesheetRequests = (() => {
   const decisions = { approve: 'Approved', reject: 'Rejected', resubmit: 'Pending Resubmit', cancel: 'Cancelled' };
   const examples = [
     { id: "ETS00000002819", employeeName: "Farhan binti rahmat", employeeId: "EBB12", date: "30 Sep 2026", clockTimes: "08:30 – 17:30", remark: "Client portal sprint progress update.", normalMinutes: 450, overtimeMinutes: 60,
+      supervisor: { name: "Sarah Jenkins", id: "EBB01" }, submittedAt: "2026-09-30T18:38:00+08:00",
       activities: [{ title: "Portal accessibility review", project: "Client Portal Upgrade", task: "Accessibility Sprint", timeFrom: "09:00", timeTo: "12:00" }] },
     { id: "ETS00000002820", employeeName: "Aina Rahman", employeeId: "EBB27", date: "29 Sep 2026", clockTimes: "08:00 – 17:00", remark: "Month-end timesheet submission.", normalMinutes: 480, overtimeMinutes: 0,
+      supervisor: { name: "Marcus Vance", id: "HOD01" }, submittedAt: "2026-09-29T17:16:00+08:00",
       activities: [{ title: "API integration review", project: "Payroll Modernisation", task: "Integration Testing", timeFrom: "13:30", timeTo: "17:00" }] },
     { id: "ETS00000002821", employeeName: "Daniel Lee", employeeId: "EBB41", date: "28 Sep 2026", clockTimes: "09:00 – 17:30", remark: "Overtime support for release preparation.", normalMinutes: 390, overtimeMinutes: 120,
+      supervisor: { name: "Sarah Jenkins", id: "EBB01" }, submittedAt: "2026-09-28T20:11:00+08:00",
       activities: [{ title: "Release readiness support", project: "Mobile Workforce", task: "Release Preparation", timeFrom: "18:00", timeTo: "20:00" }] },
   ];
 
@@ -95,7 +98,7 @@ const TimesheetRequests = (() => {
     const byId = new Map(saved(decisionsKey).map(item => [item.reference, item]));
     return records.map(record => {
       const result = byId.get(record.id);
-      return result && Object.hasOwn(decisions, result.action) ? { ...record, status: decisions[result.action], approverComments: result.comments } : record;
+      return result && Object.hasOwn(decisions, result.action) ? { ...record, status: decisions[result.action], decidedAt: result.decidedAt, approverComments: result.comments } : record;
     });
   }
 

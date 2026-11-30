@@ -166,6 +166,18 @@
 .profile-details [data-profile-records="bento-letters"] th:nth-child(2) { width: 31%; }
 .profile-details [data-profile-records="bento-letters"] th:nth-child(3) { width: 18%; }
 
+.profile-details [data-profile-records] .profile-reference-table:has(.profile-options-column) th { width: auto; }
+.profile-details [data-profile-records] .profile-reference-table th.profile-options-column { width: 46px; }
+.profile-reference-table:has(.profile-options-column) .profile-reference-row { cursor: pointer; }
+.profile-reference-table .profile-reference-row:has([data-history-link]) td:last-child { padding: 4px; vertical-align: middle; }
+.profile-reference-row [data-history-link] { display: inline-grid; place-items: center; width: 40px; min-height: 40px; color: var(--profile-accent); }
+
+#profileHistoryEmployee { margin: 0 0 14px; color: var(--text-primary); font-size: 17px; overflow-wrap: anywhere; }
+#profileHistoryFields { display: grid; gap: 12px; margin: 0; }
+#profileHistoryFields > div { padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card); }
+#profileHistoryFields dt { color: var(--text-secondary); font-size: 12px; }
+#profileHistoryFields dd { margin: 4px 0 0; color: var(--text-primary); font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+
 .profile-details .profile-record-date {
   font-variant-numeric: tabular-nums;
   overflow-wrap: normal;

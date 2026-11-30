@@ -8,6 +8,8 @@
   <title>PeopleHCM - Leave Apply</title>
   <link rel="stylesheet" href="css/pending-approval-page.css">
   <script src="js/pending-approval-page.js"></script>
+  <link rel="stylesheet" href="css/workflow-view.css">
+  <script src="js/workflow-view.js"></script>
   <script src="js/leave-request.js?v=leave-history-forms"></script>
   <link rel="stylesheet" href="css/leave-request-review.css">
   <link rel="stylesheet" href="css/history-record-page.css">
@@ -6108,336 +6110,10 @@
             <h1 id="approvalWorkflowModalOverlayTitle" tabindex="-1">Workflow Information</h1>
           </div>
         </header>
-        <div class="approval-workflow-content">
-
-        <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 14px;">
-          
-          <!-- LEVEL 1 APPROVER DETAILS (MULTI-APPROVER: 5 APPROVERS POOL) -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); position: relative;">
-            <!-- Header Bar -->
-            <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.06) 100%); border-bottom: 1px solid var(--border-subtle); padding: 9.5px 14px; border-left: 4px solid #10b981; display: flex; align-items: center; justify-content: space-between;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 12.5px; font-weight: 800; color: var(--text-primary); letter-spacing: 0.1px;">Level 1 Approver Details</span>
-                <span style="font-size: 10.5px; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.15); padding: 1.5px 7px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.3);">👥 5 Approvers Pool (Any 1)</span>
-              </div>
-              <span style="font-size: 10px; font-weight: 800; color: #10b981; background: rgba(16, 185, 129, 0.15); padding: 2.5px 8px; border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.3); display: flex; align-items: center; gap: 3px;">
-                <span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span> Active Step
-              </span>
-            </div>
-
-            <!-- Approver Summary Bar (Stacked Avatars + Toggle) -->
-            <div style="padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); background: var(--bg-card);">
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <!-- Stacked Avatars -->
-                <div style="display: flex; align-items: center;">
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); z-index: 5;">SJ</div>
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); margin-left: -10px; z-index: 4;">FR</div>
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); margin-left: -10px; z-index: 3;">BL</div>
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); margin-left: -10px; z-index: 2;">DT</div>
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--bg-input); color: var(--purple-primary); font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); margin-left: -10px; z-index: 1;">+1</div>
-                </div>
-                <div>
-                  <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">5 Assigned Line Managers</div>
-                  <div style="font-size: 10.5px; color: #10b981; font-weight: 700;">1 Approved • 4 Pending</div>
-                </div>
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <button type="button" id="level1ApproversToggleBtn" onclick="toggleLevelApproversList('level1Approvers')" style="background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--purple-primary); padding: 6px 10px; border-radius: 16px; font-size: 11px; font-weight: 800; cursor: pointer;">
-                  ▼ Show All 5
-                </button>
-              </div>
-            </div>
-
-            <!-- Expandable 5-Approver List -->
-            <div id="level1Approvers" style="display: none; padding: 10px 14px; flex-direction: column; gap: 8px; background: var(--bg-input); max-height: 220px; overflow-y: auto;">
-              
-              <!-- Approver 1 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #10b981; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">SJ</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">EBB01 - Sarah Jenkins</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Line Manager</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Approved</span>
-              </div>
-
-              <!-- Approver 2 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #f43f5e; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">FR</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">EBB12 - Farhan binti rahmat</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Assistant Mgr</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Approver 3 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #7c3aed; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">BL</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">EBB31 - Benjamin Lee</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Senior Ops Exec</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-              <!-- Approver 4 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #3b82f6; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">DT</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">EBB25 - David Tan</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Deputy HOD</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-              <!-- Approver 5 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #f59e0b; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">MC</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">EBB45 - Michael Chang</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Regional Ops Lead</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- LEVEL 2 APPROVER DETAILS (MULTI-APPROVER: 7 APPROVERS POOL) -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); position: relative;">
-            <!-- Header Bar -->
-            <div style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(217, 119, 6, 0.06) 100%); border-bottom: 1px solid var(--border-subtle); padding: 9.5px 14px; border-left: 4px solid #f59e0b; display: flex; align-items: center; justify-content: space-between;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 12.5px; font-weight: 800; color: var(--text-primary); letter-spacing: 0.1px;">Level 2 Approver Details</span>
-                <span style="font-size: 10.5px; font-weight: 700; color: #d97706; background: rgba(245, 158, 11, 0.15); padding: 1.5px 7px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">👥 7 Approvers Pool (All Must)</span>
-              </div>
-              <span data-record-detail-status>Pending</span>
-            </div>
-
-            <!-- Approver Summary Bar (Stacked Avatars + Toggle) -->
-            <div style="padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); background: var(--bg-card);">
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <!-- Stacked Avatars -->
-                <div style="display: flex; align-items: center;">
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); z-index: 5;">MV</div>
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); margin-left: -10px; z-index: 4;">RG</div>
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); margin-left: -10px; z-index: 3;">AR</div>
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); margin-left: -10px; z-index: 2;">CZ</div>
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--bg-input); color: var(--purple-primary); font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-card); margin-left: -10px; z-index: 1;">+3</div>
-                </div>
-                <div>
-                  <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">7 Department Approvers</div>
-                  <div style="font-size: 10.5px; color: #d97706; font-weight: 700;">0 of 7 Approved • 7 Pending</div>
-                </div>
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <button type="button" id="level2ApproversToggleBtn" onclick="toggleLevelApproversList('level2Approvers')" style="background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--purple-primary); padding: 6px 10px; border-radius: 16px; font-size: 11px; font-weight: 800; cursor: pointer;">
-                  ▼ Show All 7
-                </button>
-              </div>
-            </div>
-
-            <!-- Expandable 7-Approver List -->
-            <div id="level2Approvers" style="display: none; padding: 10px 14px; flex-direction: column; gap: 8px; background: var(--bg-input); max-height: 240px; overflow-y: auto;">
-              
-              <!-- Approver 1 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #f43f5e; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">MV</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">HOD01 - Marcus Vance</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Head of Department</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Approver 2 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #10b981; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">RG</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">HR02 - Rachel Green</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">HR Lead</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-              <!-- Approver 3 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #3b82f6; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">AR</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">FN05 - Alex Rivera</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Finance Director</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-              <!-- Approver 4 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #ec4899; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">CZ</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">AU08 - Chloe Zhang</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Audit Officer</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-              <!-- Approver 5 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #6366f1; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">DK</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">OP01 - Daniel Kim</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">VP Operations</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-              <!-- Approver 6 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #8b5cf6; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">ER</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">LG03 - Elena Rostova</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Legal Counsel</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-              <!-- Approver 7 -->
-              <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <div style="width: 28px; height: 28px; border-radius: 50%; background: #14b8a6; color: #fff; font-weight: 800; font-size: 10.5px; display: flex; align-items: center; justify-content: center;">FH</div>
-                  <div>
-                    <div style="font-size: 12px; font-weight: 800; color: var(--text-primary);">CP09 - Fikri Hassan</div>
-                    <div style="font-size: 10.5px; color: var(--text-muted);">Compliance Manager</div>
-                  </div>
-                </div>
-                <span data-record-detail-status>Pending</span>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- LEVEL 3 APPROVER DETAILS -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); position: relative;">
-            <!-- Header Bar -->
-            <div style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(79, 70, 229, 0.06) 100%); border-bottom: 1px solid var(--border-subtle); padding: 9.5px 14px; border-left: 4px solid #6366f1; display: flex; align-items: center; justify-content: space-between;">
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-size: 12px; font-weight: 800; color: var(--text-primary); letter-spacing: 0.1px;">Level 3 Approver Details</span>
-              </div>
-              <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); background: var(--bg-input); padding: 2.5px 8px; border-radius: 20px; border: 1px solid var(--border-subtle);">
-                Final Step
-              </span>
-            </div>
-            <!-- Approver Body Card -->
-            <div style="padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-              <div style="display: flex; align-items: center; gap: 11px; min-width: 0;">
-                <!-- Avatar -->
-                <div style="position: relative; flex-shrink: 0;">
-                  <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%); color: #ffffff; font-weight: 800; font-size: 13.5px; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(244, 63, 94, 0.35);">
-                    FR
-                  </div>
-                  <span style="position: absolute; bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--text-caption); border: 2px solid var(--bg-card);"></span>
-                </div>
-                <div style="min-width: 0;">
-                  <div style="font-size: 10.5px; font-weight: 800; color: #f43f5e; background: rgba(244, 63, 94, 0.1); padding: 2px 7.5px; border-radius: 6px; display: inline-block; margin-bottom: 3.5px; border: 1px solid rgba(244, 63, 94, 0.25);">
-                    EBB12 - Farhan binti rahmat
-                  </div>
-                  <div style="font-size: 13px; font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    Rachel Green (HR Statutory Audit)
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- WORKFLOW HISTORY SECTION -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 18px; padding: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-top: 2px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; margin-bottom: 14px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 15px;">📜</span>
-                <span style="font-size: 14px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.2px;">Workflow Audit Trail</span>
-              </div>
-              <span style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); background: var(--bg-input); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border-subtle);">Real-time</span>
-            </div>
-
-            <!-- Audit Trail Timeline Feed with Connected Line -->
-            <div style="position: relative; padding-left: 12px; display: flex; flex-direction: column; gap: 14px; font-size: 11.5px; color: var(--text-secondary);">
-              <!-- Gradient Vertical Line -->
-              <div style="position: absolute; top: 12px; bottom: 12px; left: 23px; width: 2px; background: linear-gradient(to bottom, #7c3aed 0%, #10b981 50%, #6366f1 100%); opacity: 0.6; z-index: 1;"></div>
-
-              <!-- Log 1 -->
-              <div style="display: flex; align-items: flex-start; gap: 12px; position: relative; z-index: 2;">
-                <div style="width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed 0%, #6366f1 100%); color: #ffffff; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);">
-                  📥
-                </div>
-                <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 8.5px 12px; flex: 1;">
-                  <div style="color: var(--text-primary); font-weight: 700; line-height: 1.35;">
-                    Leave Request Submitted by Employee
-                  </div>
-                  <div style="font-size: 10.5px; color: var(--text-muted); font-weight: 500; margin-top: 3px;">
-                    12 May 2020 • 22:41:09
-                  </div>
-                </div>
-              </div>
-
-              <!-- Log 2 -->
-              <div style="display: flex; align-items: flex-start; gap: 12px; position: relative; z-index: 2;">
-                <div style="width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);">
-                  ✓
-                </div>
-                <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 8.5px 12px; flex: 1;">
-                  <div style="color: var(--text-primary); font-weight: 700; line-height: 1.35;">
-                    Employee <strong style="color: var(--purple-primary);">EBB12, Farhan binti rahmat</strong> Approved (Level 1)
-                  </div>
-                  <div style="font-size: 10.5px; color: #10b981; font-weight: 700; margin-top: 3px; display: flex; align-items: center; gap: 4px;">
-                    <span>✓ Verified</span> • 11 Jun 2021 • 03:41:10
-                  </div>
-                </div>
-              </div>
-
-              <!-- Log 3 -->
-              <div style="display: flex; align-items: flex-start; gap: 12px; position: relative; z-index: 2;">
-                <div style="width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);">
-                  ✓
-                </div>
-                <div style="background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 8.5px 12px; flex: 1;">
-                  <div style="color: var(--text-primary); font-weight: 700; line-height: 1.35;">
-                    Employee <strong style="color: var(--purple-primary);">EBB12, Farhan binti rahmat</strong> Approved (Level 2)
-                  </div>
-                  <div style="font-size: 10.5px; color: #10b981; font-weight: 700; margin-top: 3px; display: flex; align-items: center; gap: 4px;">
-                    <span>✓ Verified</span> • 23 Feb 2026 • 16:57:33
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <button type="button" onclick="closeApprovalWorkflowModal()" style="width: 100%; padding: 13px; border-radius: 14px; background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%); color: #ffffff; font-weight: 800; font-size: 13.5px; border: none; cursor: pointer; margin-top: 4px; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4); transition: transform 0.15s ease;">
-            Close Workflow
-          </button>
-        </div>
-              </div>
+        <div id="leaveWorkflowView" class="approval-workflow-content"></div>
+        <footer class="workflow-view-footer">
+          <button type="button" data-approval-back>Close Workflow</button>
+        </footer>
       </div>
     </main>
 
@@ -8151,7 +7827,7 @@
 
     const HISTORY_LEAVE_DATA = [
       { ref: 'LV-2026-0055', type: 'annual', icon: '📝', title: 'Annual Leave (1.0 Day) - Draft', dates: '25 Sep 2026', daysHours: '1.0 Days / 0.0 Hours', duration: 'Full Day', submittedDate: 'Not Submitted', approver: '-', reason: 'Draft application', status: 'draft' },
-      { ref: 'LV-2026-0052', type: 'medical', icon: '💊', title: 'Medical Leave (1.0 Day)', dates: '12 Sep 2026', daysHours: '1.0 Days / 0.0 Hours', duration: 'Full Day', submittedDate: '09/09/2026, 08:30 AM', approver: 'Line Manager Review', reason: 'High Fever & Doctor Checkup (MC Attached)', status: 'submitted' },
+      { ref: 'LV-2026-0052', type: 'medical', icon: '💊', title: 'Medical Leave (1.0 Day)', dates: '12 Sep 2026', daysHours: '1.0 Days / 0.0 Hours', duration: 'Full Day', submittedDate: '09/09/2026, 08:30 AM', reviewLabel: 'Line Manager Review', reason: 'High Fever & Doctor Checkup (MC Attached)', status: 'submitted' },
       { ref: 'LV-2026-0041', type: 'annual', icon: '🌴', title: 'Annual Leave (2.0 Days)', dates: '10 Sep - 11 Sep 2026', daysHours: '2.0 Days / 0.0 Hours', duration: '2.0 Days', submittedDate: '05/09/2026, 10:15 AM', approver: 'Ahmad Rafy (Manager)', reason: 'Personal / Family Event', status: 'approved' },
       { ref: 'LV-2026-0047', type: 'annual', icon: '🌴', title: 'Annual Leave (Half Day)', dates: '22 Sep 2026', daysHours: '0.0 Days / 4.0 Hours', duration: 'Half Day (4.0 Hours PM)', submittedDate: '18/09/2026, 09:00 AM', approver: 'Ahmad Rafy (Manager)', reason: 'Personal Appointment', status: 'approved' },
       { ref: 'LV-2026-0038', type: 'replacement', icon: '🔄', title: 'Replacement Leave (1.0 Day)', dates: '22 Sep 2026', daysHours: '1.0 Days / 0.0 Hours', duration: 'Full Day', submittedDate: '05/09/2026, 04:00 PM', approver: 'Ahmad Rafy', reason: 'Off-in-lieu for Overtime on Merdeka Day', status: 'approved' },
@@ -8343,7 +8019,7 @@
       }
       const actionHTML = buildHistoryActionsHTML(item, 'leave');
       return `
-        <div class="history-item-card" role="link" tabindex="0" onclick="HistoryRecordPage.open(currentHistoryTab, this.dataset.ref, this)" onkeydown="if(event.target === this &amp;&amp; event.key === 'Enter') this.click()" data-status="${item.status}" data-ref="${item.ref}" data-type="${item.type}">
+        <div class="history-item-card" role="group" data-status="${item.status}" data-ref="${item.ref}" data-type="${item.type}">
           <div class="record-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
             <div style="flex: 1; min-width: 0; padding-right: 8px;">
               <h3 style="font-size: 14.5px; font-weight: 800; color: var(--text-primary); margin: 0;">${item.request ? item.title : getLeaveTypeLabel(item.type)}</h3>
@@ -8366,7 +8042,7 @@
     function buildCreditCardHTML(item) {
       const actionHTML = buildHistoryActionsHTML(item, 'credit');
       return `
-        <div class="history-item-card" role="link" tabindex="0" onclick="HistoryRecordPage.open(currentHistoryTab, this.dataset.ref, this)" onkeydown="if(event.target === this &amp;&amp; event.key === 'Enter') this.click()" data-status="${item.status}" data-ref="${item.ref}" data-type="${item.type || 'replacement'}">
+        <div class="history-item-card" role="group" data-status="${item.status}" data-ref="${item.ref}" data-type="${item.type || 'replacement'}">
           <div class="record-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
             <div style="flex: 1; min-width: 0; padding-right: 8px;">
               <h3 style="font-size: 14.5px; font-weight: 800; color: var(--text-primary); margin: 0;">${item.title}</h3>
@@ -8413,7 +8089,7 @@
       const { startTime, endTime, hours } = getTimeOffHistoryPeriod(item);
       const timeRange = startTime && endTime ? `${startTime} - ${endTime}` : '';
       return `
-        <div class="history-item-card" role="link" tabindex="0" onclick="HistoryRecordPage.open(currentHistoryTab, this.dataset.ref, this)" onkeydown="if(event.target === this &amp;&amp; event.key === 'Enter') this.click()" data-status="${item.status}" data-ref="${item.ref}">
+        <div class="history-item-card" role="group" data-status="${item.status}" data-ref="${item.ref}">
           <div class="record-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
             <div style="flex: 1; min-width: 0; padding-right: 8px;">
               <h3 style="font-size: 14.5px; font-weight: 800; color: var(--text-primary); margin: 0;">Time Off</h3>
@@ -8557,6 +8233,44 @@
         else html += buildLeaveCardHTML(item);
       });
       container.innerHTML = html;
+      const tab = currentHistoryTab;
+      filtered.forEach((item, index) => {
+        const card = container.children[index];
+        const options = {
+          details: trigger => HistoryRecordPage.open(tab, item.ref, trigger),
+          workflow: () => leaveHistoryWorkflow(item)
+        };
+        const menu = HistoryRecordPage.menuButton(options);
+        menu.setAttribute('aria-label', 'Request options for ' + item.ref);
+        card.querySelector('.record-card-header').append(menu);
+        card.addEventListener('click', event => {
+          if (!event.target.closest('button, a')) HistoryRecordPage.options({ ...options, trigger: menu });
+        });
+      });
+    }
+
+    function personalLeaveHistoryRecord(item) {
+      const data = { ...item, ...item.request };
+      const owner = LeaveRequest.employee;
+      if (!data.applicant && !data.employeeName && !data.name && (!data.empNo || formatEmployeeNumber(data.empNo) === owner.empNo)) {
+        data.applicant = owner.applicant;
+        data.empNo = owner.empNo;
+      }
+      return data;
+    }
+
+    function leaveHistoryWorkflow(item) {
+      const data = personalLeaveHistoryRecord(item);
+      const [date, time] = String(item.submittedDate || '').split(/,\s*/);
+      const status = leaveHistoryStatuses[item.status]?.label || item.status;
+      const model = leaveApprovalWorkflow({
+        ...data, docStatus: status, submitDate: date, submitTime: data.submitTime || time,
+        applicant: data.applicant || data.employeeName || data.name
+      });
+      if (!(Array.isArray(data.workflow?.events) && data.workflow.events.length) && ['approved', 'rejected', 'cancelled', 'resubmit'].includes(item.status)) {
+        model.events.push({ action: status, date: data.actionDate, actor: data.actionBy, note: item.rejectReason || item.comment });
+      }
+      return model;
     }
 
     // Filter My Personal Application History List
@@ -8621,7 +8335,6 @@
               const dateStr = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
               const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
               item.submittedDate = `${dateStr}, ${timeStr}`;
-              if (item.approver === '-') item.approver = 'Line Manager Review';
             }
           }
           renderHistoryCards();
@@ -8642,7 +8355,8 @@
     }
 
     function leaveHistoryFormData(item, kind) {
-      const data = { ...item, ...item.request, reference: item.ref };
+      const data = personalLeaveHistoryRecord(item);
+      data.reference = item.ref;
       data.submitDate = data.submitDate || data.submittedDate;
       data.remark = data.remark ?? data.remarks;
       const days = String(data.amount || data.daysHours || '').match(/^\s*(\d+(?:\.\d+)?)\s*days?\b/i)?.[1];
@@ -10082,7 +9796,7 @@
         department: extraData.department || 'Quality Assurance',
         leaveYear: extraData.leaveYear || '2026',
         cutoffPeriod: extraData.cutoffPeriod || '01/01/2026 – 31/12/2026',
-        submitter: extraData.submitter || applicant || 'Afifah Nasir',
+        submitter: extraData.submitter || extraData.submittedBy || applicant,
         submitDate: extraData.submitDate,
         fromDate: extraData.fromDate || (dates ? dates.split(' - ')[0] : '23 Feb 2026'),
         toDate: extraData.toDate || (dates ? dates.split(' - ')[1] || dates.split(' - ')[0] : '25 Feb 2026'),
@@ -10117,7 +9831,8 @@
       return {
         ...request,
         empNo: request.empNo ?? card.dataset.empno,
-        submitDate: card.dataset.submitDate,
+        submitDate: request.submitDate ?? card.dataset.submitDate,
+        workflowHistory: workflowHistoryResponse(request) ?? workflowHistoryResponse(card.dataset),
         startTime: request.startTime ?? start?.dateTime,
         endTime: request.endTime ?? end?.dateTime
       };
@@ -10223,25 +9938,68 @@
       PendingApprovalPage.back();
     }
 
-    function toggleLevelApproversList(levelId) {
-      const listEl = document.getElementById(levelId);
-      const btnEl = document.getElementById(levelId + 'ToggleBtn');
-      if (listEl) {
-        const isHidden = listEl.style.display === 'none' || listEl.style.display === '';
-        listEl.style.display = isHidden ? 'flex' : 'none';
-        if (btnEl) {
-          const count = levelId === 'level1Approvers' ? '5' : '7';
-          btnEl.innerHTML = isHidden ? `▲ Hide All ${count}` : `▼ Show All ${count}`;
-        }
-      }
-    }
-
     function triggerViewWorkflowFromMenu() {
       openSelectedLeaveApproval('workflow');
     }
 
-    function closeApprovalWorkflowModal() {
-      PendingApprovalPage.back();
+    function leaveApprovalWorkflow(record) {
+      const submitter = record.submitter || record.submittedBy || record.applicant;
+      const actor = workflowActorName(submitter, submitter && submitter === record.applicant ? record.empNo : '');
+      const status = record.workflow?.status || record.docStatus;
+      const draft = /draft/i.test(status || '');
+      const awaitingFirstReview = /^(submitted|pending(?: approval)?)$/i.test(status || '');
+      const stages = awaitingFirstReview ? ['active', 'upcoming', 'upcoming'] : [];
+      if (draft) stages.push('upcoming', 'upcoming', 'upcoming');
+      else if (/^approved$/i.test(status || '')) stages.push('complete', 'complete', 'complete');
+      else if (/^final approval$/i.test(status || '')) stages[2] = 'active';
+      const levels = [
+        {
+          label: record.reviewLabel || 'Level 1', rule: 'Line managers · Any 1 approver', status: stages[0],
+          approvers: [
+            { id: 'EBB01', name: 'Sarah Jenkins', role: 'Line Manager' },
+            { id: 'EBB12', name: 'Farhan binti rahmat', role: 'Assistant Manager' },
+            { id: 'EBB31', name: 'Benjamin Lee', role: 'Senior Operations Executive' },
+            { id: 'EBB25', name: 'David Tan', role: 'Deputy HOD' },
+            { id: 'EBB45', name: 'Michael Chang', role: 'Regional Operations Lead' }
+          ]
+        },
+        {
+          label: 'Level 2', rule: 'Department approvers · All required', status: stages[1],
+          approvers: [
+            { id: 'HOD01', name: 'Marcus Vance', role: 'Head of Department' },
+            { id: 'HR02', name: 'Rachel Green', role: 'HR Lead' },
+            { id: 'FN05', name: 'Alex Rivera', role: 'Finance Director' },
+            { id: 'AU08', name: 'Chloe Zhang', role: 'Audit Officer' },
+            { id: 'OP01', name: 'Daniel Kim', role: 'VP Operations' },
+            { id: 'LG03', name: 'Elena Rostova', role: 'Legal Counsel' },
+            { id: 'CP09', name: 'Fikri Hassan', role: 'Compliance Manager' }
+          ]
+        },
+        {
+          label: 'Level 3', rule: 'Final approval · Rachel Green (HR Statutory Audit)',
+          status: stages[2],
+          approvers: [{ id: 'EBB12', name: 'Farhan binti rahmat' }]
+        }
+      ];
+      const assigned = workflowAssignedApprovers(record);
+      const recordedLevels = workflowRecordedLevels(record);
+      const submittedAt = record.submittedAt || record.submitDate || record.submittedDate;
+      const events = draft ? [{
+        action: 'Draft', date: record.createdAt, actor: record.createdBy,
+        note: ['Awaiting submission', actor].filter(Boolean).join(' · ')
+      }] : [{ action: 'Submitted', actor, date: submittedAt, time: record.submitTime }];
+      if (/^resubmitted$/i.test(status || '')) {
+        events.push({ action: 'Resubmitted', actor: record.resubmittedBy, date: record.resubmittedAt });
+      }
+      return {
+        status: awaitingFirstReview ? 'Awaiting Approval' : status,
+        submitted: !draft && Boolean(submittedAt || /^submitted$/i.test(record.docStatus || '')),
+        levels: recordedLevels || (assigned.length ? [{ label: record.reviewLabel || 'Approval', status: stages[0] || status, approvers: assigned }] : levels),
+        approvers: assigned,
+        backup: record.workflow?.backup || record.backupApprover,
+        events: Array.isArray(record.workflow?.events) && record.workflow.events.length ? record.workflow.events : events,
+        history: workflowHistoryResponse(record)
+      };
     }
 
     window.addEventListener('storage', event => {
@@ -10272,6 +10030,7 @@
           currentSelectedApprovalData = leaveApprovalData(leaveApprovalCardData(card));
         }
         if (view === 'details') renderLeaveApprovalDetails(currentSelectedApprovalData);
+        else PQWorkflow.render(document.getElementById('leaveWorkflowView'), leaveApprovalWorkflow(currentSelectedApprovalData));
         return true;
       }
     }));

@@ -20,6 +20,8 @@
   <script src="../../js/components.js"></script>
   <script src="../../js/app.js" defer></script>
   <script src="js/training-competency-data.js" defer></script>
+  <script src="js/staff-tna-data.js" defer></script>
+  <script src="js/training-history-data.js" defer></script>
   <script src="js/training-calendar.js" defer></script>
   <script src="js/training-competency-app.js" defer></script>
   <script src="js/training-expired-data.js" defer></script>
@@ -48,10 +50,10 @@
         <section class="training-competency-section" aria-labelledby="trainingCompetencyStatusTitle">
           <h2 id="trainingCompetencyStatusTitle" class="training-competency-section-title">My Document Status</h2>
           <div class="training-competency-status-grid">
-            <button type="button" class="training-competency-status-card" data-status="submitted" aria-label="Submitted, count unavailable. Training history coming soon"><strong>&mdash;</strong><span>Submitted</span><small>In Review</small></button>
-            <button type="button" class="training-competency-status-card" data-status="resubmit" aria-label="Resubmit, count unavailable. Training history coming soon"><strong>&mdash;</strong><span>Resubmit</span><small>Needs Action</small></button>
-            <button type="button" class="training-competency-status-card" data-status="approved" aria-label="Approved, count unavailable. Training history coming soon"><strong>&mdash;</strong><span>Approved</span><small>Confirmed</small></button>
-            <button type="button" class="training-competency-status-card" data-status="rejected" aria-label="Rejected, count unavailable. Training history coming soon"><strong>&mdash;</strong><span>Rejected</span><small>Declined</small></button>
+            <a class="training-competency-status-card" data-status="submitted" href="options/staff-tna.html?scope=individual&amp;status=submitted"><strong>0</strong><span>Submitted</span><small>In Review</small></a>
+            <a class="training-competency-status-card" data-status="resubmit" href="options/staff-tna.html?scope=individual&amp;status=resubmit"><strong>0</strong><span>Resubmit</span><small>Needs Action</small></a>
+            <a class="training-competency-status-card" data-status="approved" href="options/staff-tna.html?scope=individual&amp;status=approved"><strong>0</strong><span>Approved</span><small>Confirmed</small></a>
+            <a class="training-competency-status-card" data-status="rejected" href="options/staff-tna.html?scope=individual&amp;status=rejected"><strong>0</strong><span>Rejected</span><small>Declined</small></a>
           </div>
         </section>
 

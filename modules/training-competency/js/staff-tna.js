@@ -1,5 +1,8 @@
 (() => {
-  const records = Array.isArray(window.STAFF_TNA_RECORDS) ? window.STAFF_TNA_RECORDS : [];
+  const params = new URLSearchParams(location.search);
+  const individual = params.get('scope') === 'individual';
+  const selectedStatus = Object.hasOwn(TrainingHistory.statuses, params.get('status')) ? params.get('status') : '';
+  let records = individual ? TrainingHistory.records() : window.STAFF_TNA_RECORDS || [];
   const $ = id => document.getElementById(id);
   const statusTones = { Pending: 'submitted', 'Next Approval': 'submitted', Resubmit: 'resubmit', Approved: 'approved', Rejected: 'rejected' };
   const defaults = Object.freeze({ keyword: '', periodStart: '', periodEnd: '', company: '', branch: '', department: '', job: '' });
@@ -42,7 +45,12 @@
 
   function syncBack() {
     const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
-    $('staffTnaBack').href = `../index.html?scope=team&theme=${theme}`;
+    $('staffTnaBack').href = `../index.html?scope=${individual ? 'individual' : 'team'}&theme=${theme}`;
+    for (const link of document.querySelectorAll('[data-training-course]')) {
+      const url = new URL(link.href);
+      url.searchParams.set('theme', theme);
+      link.href = url;
+    }
   }
 
   function syncUrl() {
@@ -56,6 +64,7 @@
   }
 
   function matches(record) {
+    if (individual && selectedStatus && TrainingHistory.statusKey(record.status) !== selectedStatus) return false;
     const { keyword, periodStart, periodEnd, company, branch, department, job } = state.filters;
     const query = formatEmployeeNumber(keyword).toLocaleLowerCase();
     const haystack = [record.reference, record.employee, formatEmployeeNumber(record.empNo), record.position, record.company, record.branch, record.department, record.job, record.name].join(' ').toLocaleLowerCase();
@@ -78,7 +87,14 @@
 
   function createCard(record) {
     const card = node('a', 'history-item-card staff-tna-card');
-    card.href = HistoryRecordPage.href('training-need', record.id);
+    const course = record.kind === 'course';
+    if (course) {
+      const query = new URLSearchParams({ request: record.id, from: 'history', status: selectedStatus, theme: document.documentElement.dataset.theme });
+      card.href = 'training-request-details.html?' + query;
+      card.dataset.trainingCourse = '';
+    } else {
+      card.href = HistoryRecordPage.href('training-need', record.id);
+    }
     card.dataset.historyLink = '';
     card.dataset.tnaId = record.id;
     const label = recordReviewStatusLabel(record.status);
@@ -107,19 +123,31 @@
     const statusIcon = node('i', 'fa-solid ' + (icons[tone] || 'fa-hourglass-half'));
     statusIcon.setAttribute('aria-hidden', 'true');
     status.prepend(statusIcon);
-    end.append(status);
+    end.append(status, HistoryRecordPage.menuIcon());
     header.append(heading, end);
 
     const details = node('div', 'card-details-box staff-tna-card-details');
     details.append(
-      cardDetail('Position', record.position, ids.position),
-      cardDetail('Period', periodText(record), ids.period)
+      cardDetail(individual ? 'Request' : 'Position', individual ? record.name || 'Training Need' : record.position, ids.position),
+      cardDetail(course ? 'Class Date' : 'Period', course ? dateText(record.periodStart) : periodText(record), ids.period)
     );
     card.append(header, recordSubmitDate.cardLine(record.submittedDate), details);
+    HistoryRecordPage.bindOptions(card, {
+      ...(course && { details: () => location.assign(card.href) }),
+      workflow: () => ({
+        status: record.status, reviewLabel: course ? 'Training request approval' : 'Training needs approval',
+        submittedAt: record.submittedDate, actor: record.submittedBy,
+        ...(typeof record.workflow === 'object' && record.workflow),
+        levels: workflowRecordedLevels(record),
+        approvers: workflowAssignedApprovers(record),
+        history: workflowHistoryResponse(record)
+      })
+    });
     return card;
   }
 
   function filterSummary() {
+    if (individual) return TrainingHistory.statuses[selectedStatus] || 'All training requests';
     const parts = [];
     if (state.filters.keyword) parts.push(state.filters.keyword);
     if (state.filters.periodStart || state.filters.periodEnd) {
@@ -197,7 +225,7 @@
       detailField('Name', record.employee),
       detailField('Position', record.position),
       detailField('Department', record.department),
-      detailField('Plan Name', record.name),
+      ...(record.name ? [detailField('Plan Name', record.name)] : []),
       period,
       detailField('Career Target', record.careerTarget),
       detailField('Weakness', record.weakness),
@@ -303,8 +331,20 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     setRecordLegend($('staffTnaList'), 'Training needs analysis status', statusTones);
-    const params = new URLSearchParams(location.search);
-    Object.keys(defaults).forEach(key => {
+    if (individual) {
+      document.title = 'PeopleHCM - Training History';
+      document.querySelector('.training-competency-header h1').textContent = 'Training History';
+      $('staffTnaDetailTitle').textContent = 'Training Need Details';
+      $('staffTnaBack').setAttribute('aria-label', 'Back to Training and Competency Individual');
+      $('staffTnaFilterSummary').closest('section').setAttribute('aria-label', 'Training request status');
+      $('staffTnaTotalRecords').closest('section').setAttribute('aria-label', 'Training request count');
+      $('staffTnaFilterTrigger').remove();
+      $('staffTnaList').setAttribute('aria-label', 'Training history records');
+      $('staffTnaEmpty').querySelector('h2').textContent = 'No training requests';
+      $('staffTnaEmpty').querySelector('p').textContent = selectedStatus
+        ? 'You have no training requests with this status.' : 'Your training requests will appear here.';
+    }
+    if (!individual) Object.keys(defaults).forEach(key => {
       const value = params.get(key)?.trim();
       if (!value) return;
       if (['periodStart', 'periodEnd'].includes(key) && !validDate(value)) return;
@@ -319,7 +359,7 @@
       [...new Set(records.map(record => record[field]).filter(Boolean))].sort().forEach(value => form.elements[key].append(new Option(value, value)));
     });
 
-    $('staffTnaFilterTrigger').addEventListener('click', openFilter);
+    $('staffTnaFilterTrigger')?.addEventListener('click', openFilter);
     $('staffTnaCloseFilter').addEventListener('click', closeFilter);
     $('staffTnaResetFilter').addEventListener('click', resetFilter);
     form.addEventListener('submit', applyFilter);
@@ -331,13 +371,20 @@
       else trapFocus(event, filterOverlay);
     });
     HistoryRecordPage.register((kind, id) => {
-      const record = kind === 'training-need' && records.find(row => row.id === id);
+      const record = kind === 'training-need' && records.find(row => row.kind !== 'course' && row.id === id);
       if (!record) return;
       renderDetails(record);
       return detailOverlay;
     });
     render();
     syncBack();
+    if (individual) {
+      const refresh = () => { records = TrainingHistory.records(); render(); };
+      window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+      window.addEventListener('storage', event => {
+        if (!event.key || event.key === TrainingHistory.submissionsKey) refresh();
+      });
+    }
   });
 
   new MutationObserver(syncBack).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

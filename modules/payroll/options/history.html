@@ -13,6 +13,8 @@
   <script src="../../../js/payroll/payroll-history-data.js?v=20261002-reference-data" defer></script>
   <script src="../../../js/payroll/payroll-request-store.js" defer></script>
   <script src="../../../js/payroll/payroll-pending-data.js" defer></script>
+  <script src="../../../js/pending-approval-backup.js" defer></script>
+  <script src="../../../js/payroll/payroll-workflow.js" defer></script>
   <script src="../../../js/payroll/payroll-history.js?v=20261127-request-forms" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +34,7 @@
       <phone-status-bar time="9:41" style="color: #ffffff;"></phone-status-bar>
       <div class="history-title-row">
         <a class="history-back" href="../index.html?scope=individual" aria-label="Back to Payroll"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
-        <h1>Payroll History</h1>
+        <h1 id="historyCategoryTitle">Tax Relief History</h1>
         <span aria-hidden="true"></span>
       </div>
     </header>
@@ -51,7 +53,6 @@
         <strong id="historyRecordCount" class="history-total-records-value record-summary-value" aria-live="polite" data-record-count>0</strong>
         <span class="history-total-records-label record-summary-label">Records</span>
       </div>
-      <div class="history-section-heading"><h2 id="historyCategoryTitle">Tax Relief History</h2></div>
       <p id="historyStorageNotice" class="history-notice" role="status" hidden></p>
       <div id="payrollHistoryList" aria-busy="true"></div>
       <div id="historyEmptyState" class="history-empty" hidden>

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="../../../css/claim-request-review.css">
   <link rel="stylesheet" href="../../../css/benefit-claim-form.css">
   <script src="../../../js/claims/claims-config.js"></script>
+  <script src="../../../js/claims/claim-category-picker.js"></script>
   <script src="../../../js/app.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +24,7 @@
   <link rel="stylesheet" href="../../../css/app.css">
   <link rel="stylesheet" href="../../../css/claim-forms.css">
   <link rel="stylesheet" href="../../../css/history-cards.css">
+  <link rel="stylesheet" href="../../../css/claim-category-picker.css">
   <style>
     * {
       margin: 0;
@@ -122,101 +124,6 @@
       gap: 10px;
     }
 
-    .claim-history-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .claim-history-tabs .me-jump-pill { justify-content: center; padding-inline: 4px; }
-    .claim-history-tabs .me-jump-pill:not(.active) {
-      background: transparent;
-      box-shadow: none;
-      color: var(--text-primary);
-    }
-    .claim-history-tabs .me-jump-pill i { font-size: 10px; }
-
-    .claim-category-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 1000;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      background: rgba(15, 23, 42, 0.4);
-      visibility: hidden;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.25s ease, visibility 0s 0.3s;
-    }
-    .claim-category-overlay.active {
-      visibility: visible;
-      pointer-events: auto;
-      opacity: 1;
-      transition-delay: 0s;
-    }
-
-    .claim-category-sheet {
-      width: 100%;
-      max-height: 85%;
-      background: var(--bg-card);
-      border-top-left-radius: 28px;
-      border-top-right-radius: 28px;
-      padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      transform: translateY(100%);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      box-shadow: var(--shadow-sheet);
-    }
-    .claim-category-overlay.active .claim-category-sheet {
-      transform: translateY(0);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .claim-category-overlay, .claim-category-sheet { transition: none; }
-    }
-
-    .claim-category-sheet-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-    .claim-category-sheet-header h2 { font-size: 18px; font-weight: 800; }
-    .claim-category-close {
-      width: 36px;
-      height: 36px;
-      flex: 0 0 36px;
-      border: 0;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 17px;
-      cursor: pointer;
-    }
-    .claim-category-option {
-      display: block;
-      width: 100%;
-      min-height: 48px;
-      padding: 12px 10px;
-      border: 0;
-      background: transparent;
-      color: var(--text-primary);
-      text-align: left;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .claim-category-option + .claim-category-option { border-top: 1px solid var(--border-subtle); }
-    .claim-category-option.active { color: var(--purple-text); font-weight: 800; }
-
-    .claim-history-tabs button:focus-visible, .claim-category-sheet button:focus-visible {
-      outline: 2px solid var(--purple-primary);
-      outline-offset: -2px;
-    }
-
     .claim-history-form-summary {
       display: flex;
       align-items: center;
@@ -252,10 +159,10 @@
     <div class="main-content" data-record-colour-view>
       
       <nav class="me-jump-bar-container me-jump-bar claim-history-tabs" aria-label="Claim categories">
-        <button type="button" class="me-jump-pill active" data-tab="benefit" aria-pressed="true" onclick="switchClaimTab('benefit')">Benefit</button>
-        <button type="button" class="me-jump-pill" data-tab="medical" aria-pressed="false" onclick="switchClaimTab('medical')">Medical</button>
-        <button type="button" class="me-jump-pill" data-tab="ot" aria-pressed="false" onclick="switchClaimTab('ot')">OT</button>
-        <button type="button" class="me-jump-pill" id="claimHistoryMoreButton" aria-haspopup="dialog" aria-controls="claimHistoryMoreSheet" aria-expanded="false" onclick="openMoreClaimCategories()">
+        <button type="button" class="me-jump-pill active" data-tab="benefit" aria-pressed="true">Benefit</button>
+        <button type="button" class="me-jump-pill" data-tab="medical" aria-pressed="false">Medical</button>
+        <button type="button" class="me-jump-pill" data-tab="ot" aria-pressed="false">OT</button>
+        <button type="button" class="me-jump-pill" id="claimHistoryMoreButton" aria-haspopup="dialog" aria-controls="claimHistoryMoreSheet" aria-expanded="false">
           <span>More</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
         </button>
       </nav>
@@ -286,16 +193,16 @@
 
     </div>
 
-    <div id="claimHistoryMoreSheet" class="claim-category-overlay" aria-hidden="true" inert onclick="if (event.target === this) closeMoreClaimCategories()">
+    <div id="claimHistoryMoreSheet" class="claim-category-overlay" aria-hidden="true" inert>
       <section class="claim-category-sheet" role="dialog" aria-modal="true" aria-labelledby="claimHistoryMoreTitle">
         <div class="claim-filter-handle" aria-hidden="true"></div>
         <div class="claim-category-sheet-header">
           <h2 id="claimHistoryMoreTitle">More claim categories</h2>
-          <button type="button" class="claim-category-close" onclick="closeMoreClaimCategories()" aria-label="Close categories">
+          <button type="button" class="claim-category-close" aria-label="Close categories">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
-        <div id="claimHistoryMoreCategories"></div>
+        <div id="claimHistoryMoreCategories" data-more-categories></div>
       </section>
     </div>
 
@@ -377,23 +284,8 @@
       { value: '11', text: 'November' }, { value: '12', text: 'December' }
     ];
 
-    // Claim history tab metadata
-    const CATEGORIES = [
-      { id: 'benefit', name: 'Benefit' },
-      { id: 'medical', name: 'Medical' },
-      { id: 'ot', name: 'OT' },
-      { id: 'travel', name: 'Mileage', tabLabel: 'Travel Mileage' },
-      { id: 'travelRequest', name: 'Travel Request' },
-      { id: 'entertainment', name: 'Entertainment' },
-      { id: 'advance', name: 'Advance' },
-      { id: 'expense', name: 'Expense' }
-    ];
-    const claimHistoryPrimaryTabs = [...document.querySelectorAll('.claim-history-tabs [data-tab]')];
-    const moreClaimCategories = CATEGORIES.filter(category => !claimHistoryPrimaryTabs.some(tab => tab.dataset.tab === category.id));
-    const claimHistoryMoreButton = document.getElementById('claimHistoryMoreButton');
-    const claimHistoryMoreSheet = document.getElementById('claimHistoryMoreSheet');
-    const claimHistoryMoreList = document.getElementById('claimHistoryMoreCategories');
-    const claimHistoryMoreClose = claimHistoryMoreSheet.querySelector('.claim-category-close');
+    const CATEGORIES = ClaimCategoryPicker.categories;
+    const historyCategoryPicker = ClaimCategoryPicker.mount(document.querySelector('.claim-history-tabs'), switchClaimTab);
 
     const BENEFIT_TYPES_MAP = {
       benefit: [
@@ -819,6 +711,14 @@
       const isoDate = isoMatch ? `${isoMatch[3]}-${monthMap[isoMatch[2]]}-${String(isoMatch[1]).padStart(2, '0')}` : '2026-01-01';
       return toHistoryRecord({ ...record, submitDate: record.submitDate || record.submittedDate || record.date, tab: 'status', expense: record.category, isoDate, period: isoDate.slice(0, 7).replace('-', ''), dateRange: record.date, empName: 'Sarah Jenkins', empNo: 'EBB01' });
     });
+    function markSampleClaimCancelled(item, cancelledAt) {
+      Object.assign(item, { status: 'cancelled', statusText: 'Cancelled', docStatus: 'Cancelled', cancelledAt });
+    }
+    const sampleClaims = [...Object.values(HISTORY_DATA).flat(), ...STATUS_HISTORY_RECORDS];
+    for (const item of sampleClaims) {
+      const cancelledAt = sessionStorage.getItem('claim-history-cancel:' + item.id);
+      if (cancelledAt) markSampleClaimCancelled(item, cancelledAt);
+    }
     // Normalize the source once so cards, filters and forms share YYYYMM.
     Object.values(HISTORY_DATA).flat().forEach(item => {
       item.claimPeriod = normalizeHistoryPeriod(item.claimPeriod, item.isoDate);
@@ -831,7 +731,7 @@
       return ClaimRequestStore.list()
         .filter(item => !tab || (item.historyTab || 'benefit') === tab)
         .map(item => ({
-          ...item, id: item.docRef, empName: item.userName, claimPeriod: item.period, benefitYear: item.entitlementYear ?? item.benefitYear,
+          ...item, id: item.docRef, empName: item.empName || item.userName, claimPeriod: item.period, benefitYear: item.entitlementYear ?? item.benefitYear,
           submitDate: item.submitDate || item.submittedDate || item.date,
           dateFrom: item.claimDateFrom || '—', dateTo: item.claimDateTo || '—', amount: item.amountText || item.amount?.toFixed(2) || '—',
           quantity: item.claimQuantity || '—', remark: item.remarks, subtype: item.benefitType
@@ -925,16 +825,7 @@
       activeTabKey = tabKey;
       activeBenefitType = 'all';
 
-      claimHistoryPrimaryTabs.forEach(button => {
-        const selected = button.dataset.tab === tabKey;
-        button.classList.toggle('active', selected);
-        button.setAttribute('aria-pressed', String(selected));
-      });
-      const moreCategory = moreClaimCategories.find(category => category.id === tabKey);
-      claimHistoryMoreButton.classList.toggle('active', Boolean(moreCategory));
-      claimHistoryMoreButton.setAttribute('aria-label', moreCategory
-        ? `More claim categories, current category ${moreCategory.tabLabel || moreCategory.name}`
-        : 'More claim categories');
+      historyCategoryPicker.setActive(tabKey);
 
       updateFilterDropdownOptions();
       updateFilterBannerDisplay();
@@ -1006,16 +897,6 @@
         const card = document.createElement('article');
         card.className = 'history-card-item';
         card.dataset.status = displayStatus.key;
-        card.setAttribute('role', 'button');
-        card.tabIndex = 0;
-        card.onclick = () => HistoryRecordPage.open(activeStatusFilter ? 'status' : activeTabKey, item.id, card);
-        card.onkeydown = event => {
-          if (event.target.closest('button')) return;
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            card.click();
-          }
-        };
 
         // History period values use the compact YYYYMM pattern consistently.
         const periodDisplay = normalizeHistoryPeriod(
@@ -1133,6 +1014,7 @@
             : item.title;
 
         card.innerHTML = `
+          <a class="history-card-main" data-history-link>
           <div class="history-card-header">
             <div class="history-card-heading">
               <div class="history-card-title-row">
@@ -1146,8 +1028,26 @@
           </div>
           ${recordSubmitDate.cardHTML(item.submitDate || item.submittedDate)}
           <div class="history-card-details">${detailsBlock}</div>
+          </a>
           ${actionHtml}
         `;
+        const link = card.querySelector('[data-history-link]');
+        link.href = HistoryRecordPage.href(activeStatusFilter ? 'status' : activeTabKey, item.id);
+        card.querySelector('.history-card-header').append(HistoryRecordPage.menuIcon());
+        const workflowStatus = displayStatus.key === 'submitted' && item.docStatus === 'Final Approval' ? item.docStatus : displayStatus.text;
+        HistoryRecordPage.bindOptions(link, {
+          workflow: () => ({
+            status: workflowStatus,
+            actor: employeeCardHeading.text(item.empNo, item.empName || item.userName),
+            submittedAt: item.submitDate || item.submittedDate,
+            actionDate: item.cancelledAt || item.actionDate || item.approvalDate,
+            ...(typeof item.workflow === 'object' ? item.workflow : {}),
+            levels: ClaimReview.approvalLevels(item, workflowStatus),
+            approvers: workflowAssignedApprovers(item),
+            events: Array.isArray(item.workflow?.events) ? item.workflow.events : undefined,
+            history: workflowHistoryResponse(item)
+          })
+        });
         card.querySelector('.history-card-title').textContent = item.savedClaim ? item.title : cardTitle;
         const fieldGroup = card.querySelector('.history-card-fields');
         const fields = [];
@@ -1201,7 +1101,7 @@
     }
 
     function handleHistoryCancel(event, itemId) {
-      event.stopPropagation();
+      event?.stopPropagation();
       const saved = ClaimRequestStore.list().find(item => item.docRef === itemId);
       if (saved) {
         try {
@@ -1215,9 +1115,13 @@
         showToast('Claim cancelled.');
         return;
       }
-      if (typeof showToast === 'function') {
-        showToast(`Cancel selected for ${itemId}`);
-      }
+      const matches = sampleClaims.filter(item => String(item.id) === String(itemId));
+      if (!matches.some(item => getClaimHistoryActions(item).some(action => action.key === 'cancel'))) return;
+      const cancelledAt = new Date().toISOString();
+      sessionStorage.setItem('claim-history-cancel:' + itemId, cancelledAt);
+      matches.forEach(item => markSampleClaimCancelled(item, cancelledAt));
+      renderClaimHistoryList();
+      showToast('Claim cancelled.');
     }
 
     function handleHistorySubmit(event, itemId) {
@@ -1227,58 +1131,7 @@
       }
     }
 
-    function openMoreClaimCategories() {
-      claimHistoryMoreList.replaceChildren(...moreClaimCategories.map(category => {
-        const selected = category.id === activeTabKey;
-        const option = document.createElement('button');
-        option.type = 'button';
-        option.className = 'claim-category-option';
-        option.classList.toggle('active', selected);
-        option.setAttribute('aria-pressed', String(selected));
-        option.textContent = category.tabLabel || category.name;
-        option.onclick = () => {
-          switchClaimTab(category.id);
-          closeMoreClaimCategories();
-        };
-        return option;
-      }));
-      claimHistoryMoreSheet.inert = false;
-      claimHistoryMoreSheet.setAttribute('aria-hidden', 'false');
-      claimHistoryMoreSheet.classList.add('active');
-      claimHistoryMoreButton.setAttribute('aria-expanded', 'true');
-      claimHistoryMoreClose.focus({ preventScroll: true });
-    }
-
-    function closeMoreClaimCategories() {
-      claimHistoryMoreSheet.classList.remove('active');
-      claimHistoryMoreButton.setAttribute('aria-expanded', 'false');
-      claimHistoryMoreButton.focus({ preventScroll: true });
-      claimHistoryMoreSheet.setAttribute('aria-hidden', 'true');
-      claimHistoryMoreSheet.inert = true;
-    }
-
-    claimHistoryMoreSheet.addEventListener('keydown', event => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeMoreClaimCategories();
-      } else if (event.key === 'Tab') {
-        const last = claimHistoryMoreList.lastElementChild || claimHistoryMoreClose;
-        if (event.target !== (event.shiftKey ? claimHistoryMoreClose : last)) return;
-        event.preventDefault();
-        (event.shiftKey ? last : claimHistoryMoreClose).focus();
-      }
-    });
-
-    const historyFormTypes = {
-      benefit: 'Benefit Claim',
-      medical: 'Medical Claim',
-      ot: 'OT Claim',
-      travel: 'Travel Claim',
-      travelRequest: 'Travel Request',
-      entertainment: 'Entertainment Claim',
-      advance: 'Advance Claim',
-      expense: 'Expense Claim'
-    };
+    const historyFormTypes = Object.fromEntries(CATEGORIES.map(category => [category.id, category.type]));
     const historyFormAliases = { 'Travel Mileage': 'Travel Claim', Entertainment: 'Entertainment Claim' };
 
     function historyFormFiles(record) {

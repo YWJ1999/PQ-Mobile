@@ -18,6 +18,8 @@
   <link rel="stylesheet" href="../../../css/payroll-pending-approval.css">
   <link rel="stylesheet" href="../../../css/approval-actions.css">
   <link rel="stylesheet" href="../../../css/pending-approval-filter.css">
+  <link rel="stylesheet" href="../../../css/workflow-view.css">
+  <script src="../../../js/workflow-view.js" defer></script>
   <script src="../../../js/components.js"></script>
   <script src="../../../js/app.js" defer></script>
   <script src="../../../js/pending-approval-filter.js" defer></script>
@@ -26,6 +28,7 @@
   <script src="../../../js/payroll/payroll-history-data.js" defer></script>
   <script src="../../../js/payroll/payroll-pending-data.js" defer></script>
   <script src="../../../js/pending-approval-backup.js" defer></script>
+  <script src="../../../js/payroll/payroll-workflow.js" defer></script>
   <script src="../../../js/payroll/payroll-pending-approval.js" defer></script>
 </head>
 <body class="payroll-pending-page unified-approval-actions">
@@ -99,18 +102,8 @@
             <h1 id="payrollPendingWorkflowTitle" tabindex="-1">Approval Workflow</h1>
           </div>
         </header>
-        <div class="payroll-approval-workflow-body">
-          <section id="payrollPendingWorkflowRequest" class="payroll-approval-workflow-request" aria-label="Workflow request"></section>
-          <section aria-labelledby="payrollPendingWorkflowStepsTitle">
-            <h3 id="payrollPendingWorkflowStepsTitle">Approval Steps</h3>
-            <ol id="payrollPendingWorkflowSteps" class="payroll-approval-workflow-steps"></ol>
-          </section>
-          <section class="payroll-approval-workflow-audit" aria-labelledby="payrollPendingWorkflowAuditTitle">
-            <h3 id="payrollPendingWorkflowAuditTitle">Audit History</h3>
-            <ul id="payrollPendingWorkflowAudit"></ul>
-          </section>
-        </div>
-        <footer class="payroll-approval-workflow-footer"><button type="button" class="action-btn-cancel" data-approval-back><i class="fa-solid fa-xmark" aria-hidden="true"></i>Close Workflow</button></footer>
+        <div id="payrollPendingWorkflowContent" class="approval-workflow-content"></div>
+        <footer class="workflow-view-footer"><button type="button" data-approval-back>Close Workflow</button></footer>
       </section>
     </main>
   </div>

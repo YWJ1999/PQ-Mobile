@@ -26,6 +26,7 @@
   <script src="../js/employee-career-cv-history-data.js" defer></script>
   <script src="../js/employee-career-cv-family-details.js" defer></script>
   <script src="../js/employee-career-cv-history-details.js" defer></script>
+  <script src="../js/employee-career-approval-workflow.js" defer></script>
   <script src="../js/employee-career-history.js" defer></script>
 </head>
 <body class="employee-career-option-page career-history-page">
@@ -35,7 +36,7 @@
       <phone-status-bar time="9:41"></phone-status-bar>
       <div class="employee-career-header-row">
         <a id="careerHistoryBack" class="employee-career-back" href="../index.html?scope=individual" aria-label="Back to Employee and Career"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
-        <div class="employee-career-heading"><h1>History</h1></div>
+        <div class="employee-career-heading"><h1 id="historyCategoryTitle">Feedback History</h1></div>
         <span class="employee-career-header-spacer" aria-hidden="true"></span>
       </div>
     </header>
@@ -55,7 +56,6 @@
         <strong id="historyRecordCount" class="history-total-records-value record-summary-value" aria-live="polite" data-record-count>0</strong>
         <span class="history-total-records-label record-summary-label">Records</span>
       </div>
-      <div class="history-section-heading"><h2 id="historyCategoryTitle">Feedback History</h2></div>
       <div id="careerHistoryList" aria-live="polite"></div>
       <div id="historyEmptyState" class="history-empty" hidden><i class="fa-regular fa-folder-open" aria-hidden="true"></i><h3>No records found</h3><p>Try another filter.</p></div>
     </main>

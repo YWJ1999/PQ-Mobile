@@ -1,7 +1,8 @@
 (() => {
   'use strict';
 
-  const employeeId = window.TRAINING_COMPETENCY_INDIVIDUAL?.employee?.empNo || 'current-user';
+  const employee = window.TRAINING_COMPETENCY_INDIVIDUAL?.employee;
+  const employeeId = employee?.empNo || 'current-user';
   const storageKey = `peoplehcm.trainingClocking.records.v1.${employeeId}`;
   const clockIn = document.getElementById('trainingClockIn');
   const clockOut = document.getElementById('trainingClockOut');
@@ -48,6 +49,7 @@
       date.setDate(date.getDate() - daysAgo);
       date.setHours(type === 'Clock In' ? 9 : 17, 0, 0, 0);
       return {
+        id: 'preview-' + date.toISOString(),
         timestamp: date.toISOString(),
         date: formatDate(date),
         type,
@@ -113,7 +115,18 @@
     type.textContent = record.type;
     typeCell.append(type);
     time.textContent = record.time;
-    row.append(date, typeCell, time);
+    const options = document.createElement('td');
+    const link = document.createElement('a');
+    link.href = HistoryRecordPage.href('clocking', record.id);
+    link.dataset.historyLink = '';
+    link.setAttribute('aria-label', 'Request options for ' + record.type + ', ' + record.date + ' at ' + record.time);
+    link.append(HistoryRecordPage.menuIcon());
+    HistoryRecordPage.bindOptions(link, {});
+    options.append(link);
+    row.append(date, typeCell, time, options);
+    row.addEventListener('click', event => {
+      if (!event.target.closest('a') && !window.getSelection()?.toString()) link.click();
+    });
     return row;
   }
 
@@ -157,6 +170,17 @@
 
   syncBackLink();
   render();
+  HistoryRecordPage.register((kind, id) => {
+    if (kind !== 'clocking') return;
+    const record = records.find(item => item.id === id) || previewRecords.find(item => item.id === id);
+    if (!record) return;
+    document.getElementById('clockingDetailEmployee').textContent = employeeCardHeading.text(employee?.empNo, employee?.name);
+    document.getElementById('clockingDetailDate').textContent = record.date;
+    document.getElementById('clockingDetailType').textContent = record.type;
+    document.getElementById('clockingDetailTime').textContent = record.time;
+    document.getElementById('clockingDetailSample').hidden = !previewRecords.includes(record);
+    return document.getElementById('trainingClockingDetail');
+  });
   startClock();
   window.addEventListener('pagehide', stopClock);
   window.addEventListener('pageshow', startClock);

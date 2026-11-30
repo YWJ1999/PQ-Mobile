@@ -17,7 +17,9 @@
     ? { from: '2016-10', to: ['2026-10', PayrollRequests.today().slice(0, 7)].sort().at(-1), item: 'all', status: 'all', description: '' }
     : { from: '2026-01-01', to: ['2026-10-03', PayrollRequests.today()].sort().at(-1), item: 'all', status: 'all', description: '' };
   const filters = { tax: defaults('tax'), deduction: defaults('deduction') };
-  const records = { tax: [...window.PAYROLL_HISTORY_DATA.tax], deduction: [...window.PAYROLL_HISTORY_DATA.deduction] };
+  const previewRecords = Object.fromEntries(Object.entries(window.PAYROLL_HISTORY_DATA).map(([category, rows]) =>
+    [category, rows.map(row => ({ ...row, previewPayrollRoute: true }))]));
+  const records = { ...previewRecords };
   const categories = {
     tax: { title: 'Tax Relief History', detail: 'Tax Relief Detail', label: 'Rebate Item', all: 'All Rebate Items', description: 'Description', file: 'tax-relief-request.html', name: 'Tax Relief' },
     deduction: { title: 'Deduction Request History', detail: 'Deduction Request Detail', label: 'Deduction Type', all: 'All Deduction Types', description: 'Remarks', file: 'deduction-request.html', name: 'Deduction Request' }
@@ -191,6 +193,12 @@
         <div class="history-card-details">${fields.map(([label, value]) => `<div class="history-card-row"><span>${escape(label)}</span><strong class="${label === 'Amount' ? 'history-card-amount' : ''}">${escape(value || '—')}</strong></div>`).join('')}</div>
         ${record.localDraft ? `<p class="history-draft-note">Saved on this device · ${escape(date(record.savedDate))}</p>` : ''}
       </a>${renderCardActions(record)}`;
+      const link = card.querySelector('[data-history-link]');
+      link.setAttribute('aria-label', 'Request options for ' + typeLabel(record));
+      card.querySelector('.history-card-header').append(HistoryRecordPage.menuIcon());
+      HistoryRecordPage.bindOptions(link, {
+        workflow: () => payrollRequestWorkflow(record)
+      });
       card.querySelectorAll('[data-history-action]').forEach(button => button.addEventListener('click', selectCardAction));
       $('payrollHistoryList').append(card);
     });
@@ -321,12 +329,14 @@
     for (const category of Object.keys(records)) {
       const submitted = saved.filter(record => record.category === category);
       const submittedIds = new Set(submitted.map(record => record.id));
-      const referenceRows = window.PAYROLL_HISTORY_DATA[category].filter(record => !submittedIds.has(record.id));
+      const referenceRows = previewRecords[category].filter(record => !submittedIds.has(record.id));
       const drafts = saved.filter(record => record.kind === category && !record.submittedId && formatEmployeeNumber(record.employeeId) === employee.empNo);
       records[category] = PayrollPendingStore.applyDecisions([
-        ...referenceRows, ...submitted.filter(record => formatEmployeeNumber(record.empNo) === employee.empNo || window.PAYROLL_HISTORY_DATA[category].some(row => row.id === record.id)),
+        ...referenceRows, ...submitted.filter(record => formatEmployeeNumber(record.empNo) === employee.empNo || previewRecords[category].some(row => row.id === record.id)),
         ...drafts.map(record => ({
-          ...record.values, id: record.id, localDraft: true, status: 'draft',
+          ...record, ...record.values, id: record.id, localDraft: true, status: 'draft',
+          workflow: record.workflow ?? record.values?.workflow,
+          workflowHistory: workflowHistoryResponse(record) ?? workflowHistoryResponse(record.values),
           employeeName: employee.name, empNo: employee.empNo, savedDate: record.savedAt, attachments: record.attachments || []
         }))
       ]);

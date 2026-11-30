@@ -105,14 +105,13 @@
 
   function cardMarkup(record) {
     return `
-      <button class="tax-relief-record-card history-card-item" type="button" data-reference="${escapeHtml(record.reference)}" data-status="${escapeHtml(record.status)}" aria-label="Open tax relief record ${escapeHtml(record.reference)}">
+      <button class="tax-relief-record-card history-card-item" type="button" data-reference="${escapeHtml(record.reference)}" data-status="${escapeHtml(record.status)}" aria-label="Request options for tax relief record ${escapeHtml(record.reference)}">
         <span class="tax-relief-card-head history-card-header">
           <span class="tax-relief-card-person">
             <span class="tax-relief-employee-name">${employeeCardHeading.html(record.empNo, record.name)}</span>
             <span class="history-card-ref">Ref: ${escapeHtml(record.reference)}</span>
           </span>
           <span class="card-status-badge tax-relief-status ${escapeHtml(record.status)}">${escapeHtml(formatStatus(record.status))}</span>
-          <i class="fa-solid fa-chevron-right tax-relief-card-chevron" aria-hidden="true"></i>
         </span>
         ${recordSubmitDate.cardHTML(record.submitDate)}
         <span class="tax-relief-card-body history-card-details">
@@ -130,6 +129,7 @@
   function render() {
     const filtered = records.filter(matches);
     byId('taxReliefRecords').innerHTML = filtered.map(cardMarkup).join('');
+    byId('taxReliefRecords').querySelectorAll('.tax-relief-card-head').forEach(head => head.append(HistoryRecordPage.menuIcon()));
     byId('taxReliefEmpty').hidden = filtered.length !== 0;
     byId('taxReliefRecordCount').textContent = window.PeopleHcmRecordSummary.formatCount(filtered.length);
     byId('taxReliefFilterSummary').textContent = summaryText(filtered.length);
@@ -242,7 +242,13 @@
     });
     byId('taxReliefRecords').addEventListener('click', event => {
       const card = event.target.closest('.tax-relief-record-card');
-      if (card) HistoryRecordPage.open('tax-relief', card.dataset.reference, card);
+      if (!card) return;
+      const record = records.find(item => item.reference === card.dataset.reference);
+      if (record) HistoryRecordPage.options({
+        trigger: card,
+        details: () => HistoryRecordPage.open('tax-relief', record.reference, card),
+        workflow: () => payrollRequestWorkflow(record)
+      });
     });
     HistoryRecordPage.register((kind, reference) => kind === 'tax-relief' && renderDetail(reference));
     document.addEventListener('keydown', event => {

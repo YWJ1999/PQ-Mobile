@@ -3,7 +3,8 @@ window.TRAINING_COMPETENCY_INDIVIDUAL = {
     empNo: 'EBB12',
     name: 'Farhan Binti Rahmat',
     position: 'Group HR Manager',
-    department: 'Human Resource'
+    department: 'Human Resource',
+    supervisor: { name: 'Angeline Loren Alan', empNo: 'EBB04', role: 'Supervisor' }
   },
   competencies: [
     {
@@ -213,6 +214,7 @@ window.TRAINING_CALENDAR_DATA = {
       },
       requestDetails: {
         documentReference: 'TR-2026-0108',
+        approver: window.TRAINING_COMPETENCY_INDIVIDUAL.employee.supervisor,
         documentStatus: 'Approved',
         employee: { empNo: 'EBB12', name: 'Farhan Binti Rahmat' },
         attendanceStatus: 'Registered',
@@ -247,6 +249,7 @@ window.TRAINING_CALENDAR_DATA = {
       },
       requestDetails: {
         documentReference: 'TR-2026-0116',
+        approver: window.TRAINING_COMPETENCY_INDIVIDUAL.employee.supervisor,
         documentStatus: 'Approved',
         employee: { empNo: 'EBB12', name: 'Farhan Binti Rahmat' },
         attendanceStatus: 'Registered',

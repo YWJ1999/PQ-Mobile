@@ -805,6 +805,7 @@
    * ==========================================
    */
   let currentPendingTab = 'all';
+  let pendingCategoryPicker;
   let pendingApprovalFilter = null;
 
   function getPendingApprovalFilter() {
@@ -851,12 +852,11 @@
     if (switcherEl) switcherEl.style.display = 'flex';
   }
 
-  function switchPendingTab(tabName, btnElement) {
+  function switchPendingTab(tabName) {
     currentPendingTab = tabName;
-    if (btnElement) {
-      const pills = btnElement.parentElement.querySelectorAll('.filter-pill');
-      pills.forEach(p => p.classList.remove('active'));
-      btnElement.classList.add('active');
+    if (pendingCategoryPicker) {
+      const category = ClaimCategoryPicker.categories.find(item => item.type === tabName);
+      pendingCategoryPicker.setActive(category?.id || 'all');
     }
     renderTeamQueue();
   }
@@ -1243,6 +1243,25 @@
     PendingApprovalPage.back();
   }
 
+  function renderClaimWorkflow(item) {
+    const finalLevel = item.docStatus === 'Final Approval';
+    const workflow = item.workflow;
+    window.PQWorkflow.render(document.getElementById('claimWorkflowContent'), {
+      submitted: true,
+      status: workflow?.status || (finalLevel ? item.docStatus : 'Awaiting Approval'),
+      backup: PendingApprovalBackup.assigned('claims', item.id) || workflow?.backup,
+      levels: ClaimReview.approvalLevels(item, finalLevel ? item.docStatus : 'Awaiting Approval'),
+      approvers: workflowAssignedApprovers(item),
+      history: workflowHistoryResponse(item),
+      events: Array.isArray(workflow?.events) && workflow.events.length ? workflow.events : [{
+        action: 'Submitted',
+        actor: employeeCardHeading.text(item.empNo, item.userName),
+        date: item.submittedAt || item.submitDate || item.date,
+        requestType: item.optionName, reference: item.docRef
+      }]
+    });
+  }
+
   /**
    * ==========================================
    * FORM DROPDOWNS & ATTACHMENTS
@@ -1335,6 +1354,11 @@
 
   const selectAllPending = document.getElementById('claimsSelectAllPending');
   if (selectAllPending) {
+    pendingCategoryPicker = ClaimCategoryPicker.mount(document.getElementById('claimPendingCategoryTabs'), key => {
+      const category = ClaimCategoryPicker.categories.find(item => item.id === key);
+      switchPendingTab(category?.type || 'all');
+    });
+    pendingCategoryPicker.setActive('all');
     renderTeamQueue();
     PendingApprovalPage.register({
       render(view, id) {
@@ -1343,6 +1367,7 @@
         closeClaimThreeDotsMenu();
         currentSelectedClaimData = item;
         if (view === 'details') renderClaimDetails(item);
+        else renderClaimWorkflow(item);
         return true;
       }
     });

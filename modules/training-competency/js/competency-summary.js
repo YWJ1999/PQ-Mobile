@@ -217,9 +217,12 @@
       const name = node('button', 'cs-row-link', definition(record.competency).title);
       name.type = 'button';
       name.setAttribute('aria-haspopup', 'dialog');
-      name.setAttribute('aria-controls', 'csModal');
-      name.setAttribute('aria-label', `View ${definition(record.competency).title} assessment history`);
-      name.addEventListener('click', () => openAssessment(record, name));
+      name.setAttribute('aria-label', `Request options for ${definition(record.competency).title} assessment history`);
+      name.append(HistoryRecordPage.menuIcon());
+      name.addEventListener('click', () => HistoryRecordPage.options({
+        trigger: name,
+        details: () => openAssessment(record, name)
+      }));
       const previous = record.assessments[1]?.level ?? record.level;
       const change = record.level - previous;
       const cell = node('td'); cell.append(name);

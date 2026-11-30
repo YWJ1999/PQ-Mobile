@@ -12,6 +12,11 @@
 .cs-row-link, .cs-pdf-link { display: inline-block; max-width: 100%; padding: 0; border: 0; background: transparent; color: var(--purple-text); font: inherit; font-weight: 800; line-height: 1.5; text-align: left; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
 .cs-count { display: inline-flex; min-width: 34px; min-height: 30px; align-items: center; justify-content: center; padding: 4px 9px; border: 1px solid var(--purple-border); border-radius: 8px; background: var(--purple-subtle); color: var(--purple-text); font-weight: 800; text-decoration: none; }
 .cs-page tr[data-clickable] { cursor: pointer; }
+.cs-page[data-cs-page="employee"] .cs-row-link:has(.history-options-icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .cs-context { display: grid; margin-bottom: 18px; }
 .cs-assess-actions { display: flex; justify-content: flex-end; margin: 0 0 14px; }
 .cs-assess-button { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 7px 11px; border: 0; border-radius: 11px; background: linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%); box-shadow: 0 6px 16px rgba(109,40,217,.24); color: #fff; font: inherit; font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer; }

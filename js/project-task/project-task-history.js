@@ -32,6 +32,7 @@
     },
     {
       id: 'WP-2026-0048',
+      supervisor: { name: 'Sarah Jenkins', id: 'EBB01' },
       title: 'Client portal sprint',
       description: 'Complete accessibility improvements and verify the responsive portal experience.',
       taskCategory: 'Development',
@@ -90,6 +91,7 @@
     },
     {
       id: 'WP-2026-0039',
+      supervisor: { name: 'Sarah Jenkins', id: 'EBB01' },
       title: 'Policy archive cleanup',
       description: 'Review archived policy records before the next document migration.',
       taskCategory: 'Maintenance',
@@ -122,6 +124,7 @@
   const demoTimesheets = [
     {
       id: 'TS-2026-0102',
+      supervisor: { name: 'Jason Tan', id: 'EBB52', role: 'Team Lead' },
       date: '2026-10-02',
       remark: 'Client portal accessibility sprint.',
       status: 'Submitted',
@@ -196,6 +199,7 @@
     },
     {
       id: 'TS-2026-0094',
+      supervisor: { name: 'Jason Tan', id: 'EBB52', role: 'Team Lead' },
       date: '2026-09-24',
       remark: 'Completed payroll checklist review.',
       status: 'Draft',
@@ -296,6 +300,7 @@
 
   function normalizeWorkPlan(record, index) {
     return {
+      ...record,
       id: String(record.id || 'WP-LOCAL-' + (index + 1)),
       submittedAt: submissionDate(record),
       title: String(record.title || 'Untitled Work Plan'),
@@ -426,18 +431,6 @@
     return row;
   }
 
-  function makeCardInteractive(card, callback) {
-    card.tabIndex = 0;
-    card.setAttribute('role', 'button');
-    card.addEventListener('click', callback);
-    card.addEventListener('keydown', event => {
-      if (event.target !== card) return;
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      callback();
-    });
-  }
-
   function createStatusBadge(status) {
     const badge = createNode('span', 'project-history-status-badge');
     const icon = createNode('i', 'fa-solid ' + statusIconClass(status));
@@ -455,7 +448,7 @@
       titleRow,
       createNode('span', 'project-history-card-reference', 'Ref: ' + reference)
     );
-    top.append(copy, createStatusBadge(status));
+    top.append(copy, createStatusBadge(status), HistoryRecordPage.menuIcon());
     return top;
   }
 
@@ -548,11 +541,35 @@
     return actions;
   }
 
+  function attachHistoryOptions(card, record, kind) {
+    const link = createNode('a', 'history-card-main');
+    link.dataset.historyLink = '';
+    link.href = HistoryRecordPage.href(kind, record.id);
+    link.setAttribute('aria-label', 'Request options for ' + (kind === 'timesheet' ? 'timesheet ' + formatDate(record.date) : record.title));
+    link.append(...card.children);
+    card.append(link);
+    const approvers = projectApprovers(record);
+    HistoryRecordPage.bindOptions(link, {
+      workflow: () => ({
+        status: record.status,
+        submittedAt: record.submittedAt,
+        actionDate: record.decidedAt,
+        actor: record.submittedBy || record.employeeName,
+        ...(typeof record.workflow === 'object' && record.workflow),
+        levels: projectApprovalLevels(record, kind, { submitted: 'active', draft: 'upcoming', approved: 'complete' }[statusKey(record.status)] || record.status, approvers),
+        approvers,
+        history: workflowHistoryResponse(record),
+        backup: (kind === 'timesheet' && PendingApprovalBackup.assigned('timesheet', record.id)) || record.workflow?.backup
+      })
+    });
+    const actions = createCardActions(record, kind);
+    if (actions) card.append(actions);
+  }
+
   function createWorkPlanCard(record) {
     const card = createNode('article', 'project-history-card');
     card.dataset.recordId = record.id;
     card.dataset.status = statusKey(record.status);
-    card.setAttribute('aria-label', 'View ' + record.title + ' details');
 
     const details = createNode('div', 'project-history-card-details');
     details.append(
@@ -560,9 +577,7 @@
       createDataRow('Deadline', formatDate(record.deadline))
     );
     card.append(createCardTop(record.title, record.id, record.status), recordSubmitDate.cardLine(record.submittedAt), details);
-    const actions = createCardActions(record, 'work-plan');
-    if (actions) card.append(actions);
-    makeCardInteractive(card, () => HistoryRecordPage.open('work-plan', record.id, card));
+    attachHistoryOptions(card, record, 'work-plan');
     return card;
   }
 
@@ -570,7 +585,6 @@
     const card = createNode('article', 'project-history-card');
     card.dataset.recordId = record.id;
     card.dataset.status = statusKey(record.status);
-    card.setAttribute('aria-label', 'View timesheet for ' + formatDate(record.date));
 
     const details = createNode('div', 'project-history-card-details');
     details.append(
@@ -578,9 +592,7 @@
       createDataRow('OT Hours', formatMinutes(record.overtimeMinutes))
     );
     card.append(createCardTop(formatDate(record.date), record.id, record.status), recordSubmitDate.cardLine(record.submittedAt), details);
-    const actions = createCardActions(record, 'timesheet');
-    if (actions) card.append(actions);
-    makeCardInteractive(card, () => HistoryRecordPage.open('timesheet', record.id, card));
+    attachHistoryOptions(card, record, 'timesheet');
     return card;
   }
 
@@ -829,7 +841,10 @@
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
       panel.hidden = !active;
-      if (active && focusTab) tab.focus({ preventScroll: true });
+      if (active) {
+        byId('projectHistoryTitle').textContent = `${tab.textContent.trim()} History`;
+        if (focusTab) tab.focus({ preventScroll: true });
+      }
     }
     closeAllOverlays(false);
   }

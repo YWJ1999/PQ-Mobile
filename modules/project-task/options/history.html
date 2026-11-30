@@ -20,6 +20,7 @@
   <script src="../../../js/components.js"></script>
   <script src="../../../js/app.js" defer></script>
   <script src="../../../js/project-task/timesheet-requests.js" defer></script>
+  <script src="../../../js/pending-approval-backup.js" defer></script>
   <script src="../../../js/project-task/timesheet-view.js" defer></script>
   <script src="../../../js/project-task/work-plan-form.js" defer></script>
   <script src="../../../js/project-task/project-task-app.js" defer></script>
@@ -32,7 +33,7 @@
       <phone-status-bar time="9:41"></phone-status-bar>
       <div class="project-header-row">
         <a class="project-back" href="../index.html?scope=individual" aria-label="Back to Project and Task"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
-        <div class="project-header-title"><h1>History</h1></div>
+        <div class="project-header-title"><h1 id="projectHistoryTitle">Work Plan History</h1></div>
         <span aria-hidden="true"></span>
       </div>
     </header>
@@ -56,9 +57,6 @@
           <strong class="history-total-records-value record-summary-value" id="workPlanHistoryCount" aria-live="polite" data-record-count>0</strong>
           <span class="history-total-records-label record-summary-label">Records</span>
         </div>
-        <div class="project-history-list-heading">
-          <h2>Work Plan History</h2>
-        </div>
         <div class="project-history-list" id="workPlanHistoryList" aria-live="polite"></div>
       </section>
 
@@ -75,9 +73,6 @@
         <div class="history-total-records-card record-summary-metric record-summary-card">
           <strong class="history-total-records-value record-summary-value" id="timesheetHistoryCount" aria-live="polite" data-record-count>0</strong>
           <span class="history-total-records-label record-summary-label">Records</span>
-        </div>
-        <div class="project-history-list-heading">
-          <h2>Timesheet History</h2>
         </div>
         <div class="project-history-list" id="timesheetHistoryList" aria-live="polite"></div>
       </section>

@@ -12,12 +12,14 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/history-record-page.css">
+  <link rel="stylesheet" href="css/pay-history-table.css">
   <script src="js/history-record-page.js"></script>
+  <script src="js/payroll/pay-history-table.js"></script>
   <script src="js/components.js"></script>
   <script src="js/app.js" defer></script>
 </head>
 
-<body class='standalone-history-total'>
+<body class='standalone-history-total pay-history-table'>
 
   <!-- Desktop Switcher Bar (Light/Dark Mode outside phone frame) -->
   <preview-top-bar active-page="me"></preview-top-bar>
@@ -137,7 +139,7 @@
             <h1 id="historyAuditTitle" tabindex="-1">Bonus History Audit Log</h1>
           </div>
         </header>
-        <div class="history-record-content"><p id="historyAuditText"></p></div>
+        <div id="payHistoryContent" class="history-record-content"></div>
       </section>
     </main>
     <phone-bottom-nav active="me"></phone-bottom-nav>
@@ -155,21 +157,7 @@
   </div>
 
   <script>
-    function tableRows() {
-      return [...document.querySelectorAll('.bonus-data-table tr')].map(row => [...row.cells].map(cell => cell.textContent.trim()));
-    }
-
-    const bonusHistoryTotalRecords = document.getElementById('bonusHistoryTotalRecords');
-    if (bonusHistoryTotalRecords) {
-      bonusHistoryTotalRecords.textContent = String(document.querySelectorAll('.bonus-data-table tbody > tr').length);
-    }
-
-    HistoryRecordPage.register((kind, id) => {
-      if (kind !== 'audit' || id !== 'log') return;
-      document.getElementById('historyAuditText').textContent = tableRows().slice(1).length
-        + ' records reviewed for Sarah Jenkins (EBB01). Last opened ' + new Date().toLocaleString();
-      return document.getElementById('historyAuditPage');
-    });
+    const exportRows = initPayHistoryTable('bonus');
 
     function triggerExport(format) {
       const fileBase = 'EBB01_Bonus_History';
@@ -180,7 +168,7 @@
         showToast('fa-file-pdf', 'Print dialog opened for ' + fileBase + '.pdf');
         return;
       }
-      const csv = tableRows().map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(',')).join('\r\n');
+      const csv = exportRows.map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(',')).join('\r\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a'); link.href = url; link.download = fileBase + '.csv'; link.click();

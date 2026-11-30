@@ -55,6 +55,13 @@
       kind: input.kind,
       title: String(input.title || ({ 'guest-visit': 'Guest Visit', 'letter-request': 'Letter Request', 'inventory-request': 'Inventory Request' }[input.kind])),
       date: input.date,
+      localPreview: true,
+      workflow: input.workflow ?? existing?.workflow,
+      levels: input.levels ?? existing?.levels,
+      approvers: input.approvers ?? existing?.approvers,
+      approver: input.approver ?? existing?.approver,
+      backupApprover: input.backupApprover ?? existing?.backupApprover,
+      workflowHistory: workflowHistoryResponse(input) ?? workflowHistoryResponse(existing),
       status: 'submitted',
       createdAt: existing?.createdAt || new Date().toISOString(),
       fields: input.fields.map(([label, value]) => [String(label), String(value ?? '')])

@@ -2,6 +2,7 @@ window.STAFF_TNA_RECORDS = Object.freeze([
   {
     id: 'tna-2026-001',
     reference: 'TNA-2026-001',
+    approver: { name: 'Angeline Loren Alan', empNo: 'EBB04', role: 'Supervisor' },
     employee: 'Farhan Binti Rahmat',
     empNo: 'EBB12',
     position: 'Group HR Manager',
@@ -27,6 +28,7 @@ window.STAFF_TNA_RECORDS = Object.freeze([
   {
     id: 'tna-2026-002',
     reference: 'TNA-2026-014',
+    approver: { role: 'Finance Manager' },
     employee: 'Mei Ling',
     empNo: 'EBB06',
     position: 'Accounts Assistant',
@@ -51,6 +53,7 @@ window.STAFF_TNA_RECORDS = Object.freeze([
   {
     id: 'tna-2026-003',
     reference: 'TNA-2026-021',
+    approver: { role: 'Engineering Director' },
     employee: 'Daniel Wong',
     empNo: 'EBB02',
     position: 'Tunnel Engineer',

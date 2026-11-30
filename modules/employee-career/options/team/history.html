@@ -24,6 +24,7 @@
   <script src="../../../../js/app.js" defer></script>
   <script src="../../js/employee-career-option.js" defer></script>
   <script src="../../js/employee-career-team-history-data.js" defer></script>
+  <script src="../../js/employee-career-approval-workflow.js" defer></script>
   <script src="../../js/employee-career-team-history.js" defer></script>
 </head>
 <body class="employee-career-option-page team-history-page">
@@ -33,7 +34,7 @@
       <phone-status-bar time="9:41"></phone-status-bar>
       <div class="employee-career-header-row">
         <a class="employee-career-back" data-option-back href="../../index.html?scope=team" aria-label="Back to Employee and Career"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
-        <div class="employee-career-heading"><h1>History</h1></div>
+        <div class="employee-career-heading"><h1 id="teamHistoryCategoryTitle">Staff Confirmation History</h1></div>
         <span class="employee-career-header-spacer" aria-hidden="true"></span>
       </div>
     </header>
@@ -68,9 +69,6 @@
       <div class="history-total-records-card record-summary-metric record-summary-card">
         <strong id="teamHistoryRecordCount" class="history-total-records-value record-summary-value" aria-live="polite" data-record-count>0</strong>
         <span class="history-total-records-label record-summary-label">Records</span>
-      </div>
-      <div class="team-history-section-heading">
-        <h2 id="teamHistoryCategoryTitle">Staff Confirmation History</h2>
       </div>
       <div id="teamHistoryList" class="team-history-list" aria-live="polite"></div>
       <div id="teamHistoryEmpty" class="team-history-empty" hidden>
