@@ -148,6 +148,7 @@
   }
   function switchTab(tab, focus = false) {
     activeTab = tab === 'deduction' ? 'deduction' : 'tax';
+    byId('payrollPendingTitle').textContent = tabNames[activeTab] + ' Approval';
     for (const button of document.querySelectorAll('[data-payroll-tab]')) {
       const active = button.dataset.payrollTab === activeTab;
       button.classList.toggle('active', active);

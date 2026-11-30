@@ -9464,6 +9464,7 @@
         if (btn) {
           if (t.cat === currentApprovalCategory) {
             btn.classList.add('active');
+            document.getElementById('headerTitleText').textContent = btn.textContent.trim() + ' Approval';
           } else {
             btn.classList.remove('active');
           }

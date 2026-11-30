@@ -290,6 +290,7 @@
     filter = window.PendingApprovalFilter.create('careerPendingFilter', { summaryId: 'careerPendingFilterSummary', onApply: render });
     function setCategory(type, updateUrl = true) {
       category = type;
+      document.querySelector('.payroll-pending-header h1').textContent = type + ' Approval';
       selected.clear();
       $('careerPendingTabs').querySelectorAll('[role="tab"]').forEach(tab => {
         const active = tab.dataset.careerPendingType === type;

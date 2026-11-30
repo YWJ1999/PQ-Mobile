@@ -69,6 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateTabs() {
     document.querySelectorAll('[data-workplace-tab]').forEach(tab => {
       const active = tab.dataset.workplaceTab === activeTab;
+      if (active) document.querySelector('.admin-heading h1').textContent = tab.textContent.trim() + ' Approval';
       tab.classList.toggle('active', active);
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;

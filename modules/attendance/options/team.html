@@ -3824,12 +3824,10 @@
         currentViewSection = 'pending_approval';
         const mainEl = document.getElementById("viewMainDashboard");
         const secEl = document.getElementById("viewPendingApprovalSection");
-        const titleEl = document.getElementById("topHeaderTitle");
         const container = document.querySelector(".main-content");
 
         if (mainEl) mainEl.style.display = "none";
         if (secEl) secEl.style.display = "block";
-        if (titleEl) titleEl.textContent = "Pending Approval";
         if (container) container.scrollTop = 0;
 
         switchStaffApprovalTab(targetTab || 'ot_plan');
@@ -3855,6 +3853,10 @@
 
       function switchStaffApprovalTab(cat) {
         currentStaffApprovalCategory = cat || 'final_ot';
+        if (currentViewSection === 'pending_approval') {
+          const category = { final_ot: 'Final OT', ot_plan: 'OT Plan', feedback: 'Attendance Feedback' }[currentStaffApprovalCategory];
+          document.getElementById('topHeaderTitle').textContent = category ? category + ' Approval' : 'Approval';
+        }
         const tabs = [
           { id: 'staffTabFinalOT', cat: 'final_ot' },
           { id: 'staffTabOTPlan', cat: 'ot_plan' },

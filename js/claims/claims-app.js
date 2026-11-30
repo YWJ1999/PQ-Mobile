@@ -857,6 +857,8 @@
     if (pendingCategoryPicker) {
       const category = ClaimCategoryPicker.categories.find(item => item.type === tabName);
       pendingCategoryPicker.setActive(category?.id || 'all');
+      document.getElementById('claimPendingListTitle').textContent = category
+        ? (category.tabLabel || category.type) + ' Approval' : 'Approval';
     }
     renderTeamQueue();
   }
@@ -1358,8 +1360,7 @@
       const category = ClaimCategoryPicker.categories.find(item => item.id === key);
       switchPendingTab(category?.type || 'all');
     });
-    pendingCategoryPicker.setActive('all');
-    renderTeamQueue();
+    switchPendingTab('all');
     PendingApprovalPage.register({
       render(view, id) {
         const item = teamQueue.find(record => String(record.id) === id);

@@ -269,7 +269,7 @@
         </button>
         
         <div style="text-align: center;">
-          <h1 style="font-size: 18px; font-weight: 800; color: #ffffff; margin: 0; line-height: 1.2;">History</h1>
+          <h1 id="attendanceHistoryTitle" style="font-size: 18px; font-weight: 800; color: #ffffff; margin: 0; line-height: 1.2;">Clocking History</h1>
         </div>
         
         <div style="width: 36px;"></div>
@@ -998,6 +998,8 @@
           if (viewFeedback) viewFeedback.style.display = 'block';
         }
 
+        const category = document.querySelector('.hist-tab-btn.active');
+        document.getElementById('attendanceHistoryTitle').textContent = category ? category.textContent.trim() + ' History' : 'History';
         updateLegacyAttendanceHistoryTotalRecords();
       }
 

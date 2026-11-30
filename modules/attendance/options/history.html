@@ -188,7 +188,7 @@
           </button>
 
           <div style="text-align: center">
-            <h1
+            <h1 id="attendanceHistoryTitle"
               style="
                 font-size: 18px;
                 font-weight: 800;
@@ -197,7 +197,7 @@
                 line-height: 1.2;
               "
             >
-              History
+              Clocking History
             </h1>
           </div>
 
@@ -1070,6 +1070,8 @@
           if (viewFeedback) viewFeedback.style.display = "block";
         }
 
+        const category = document.querySelector('.hist-tab-btn.active');
+        document.getElementById('attendanceHistoryTitle').textContent = category ? category.textContent.trim() + ' History' : 'History';
         updateAttendanceHistoryTotalRecords(tab);
       }
 

@@ -151,7 +151,7 @@
           style="background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.25); width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #ffffff; text-decoration: none;">
           <i class="fa-solid fa-chevron-left" style="font-size: 16px;"></i>
         </a>
-        <h1>Claim History</h1>
+        <h1 id="claimHistoryListTitle">Benefit Claim History</h1>
         <div class="claim-history-header-end" aria-hidden="true"></div>
       </div>
     </div>
@@ -825,7 +825,7 @@
       activeTabKey = tabKey;
       activeBenefitType = 'all';
 
-      historyCategoryPicker.setActive(tabKey);
+      historyCategoryPicker.setActive(activeStatusFilter ? null : tabKey);
 
       updateFilterDropdownOptions();
       updateFilterBannerDisplay();
@@ -850,6 +850,8 @@
       const countBadge = document.getElementById('categoryRecordsCountBadge');
 
       const catMeta = CATEGORIES.find(c => c.id === activeTabKey) || CATEGORIES[0];
+      document.getElementById('claimHistoryListTitle').textContent = activeStatusFilter
+        ? 'Claim History' : (catMeta.tabLabel || catMeta.type) + ' History';
       setRecordLegend(container.closest('[data-record-colour-view]'), activeStatusFilter ? 'Claim status' : catMeta.name + ' status', {
         Draft: 'draft', Pending: 'submitted', 'Pending Approval': 'submitted', Resubmit: 'resubmit',
         Approved: 'approved', Rejected: 'rejected', Cancelled: 'cancelled'

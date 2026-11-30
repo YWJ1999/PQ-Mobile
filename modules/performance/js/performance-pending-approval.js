@@ -330,6 +330,7 @@
   }
   function setCategory(value, updateUrl = true) {
     category = names[value] ? value : 'goal-plan';
+    document.querySelector('.payroll-pending-header h1').textContent = names[category] + ' Approval';
     selected.clear();
     document.querySelectorAll('[data-approval-tab]').forEach(tab => {
       const active = tab.dataset.approvalTab === category;
