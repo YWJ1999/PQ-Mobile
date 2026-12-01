@@ -116,7 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
     header.insertBefore(status, menu);
     const reference = node('p', 'workplace-approval-reference', 'Ref: ' + item.reference);
     const rows = item.kind === 'inventory-request'
-      ? [['Quantity', String(item.quantity)], ['Request Item', item.requestItem], ['Reason', item.reason]]
+      ? [
+          ['Quantity', String(item.quantity)], ['Request Item', item.requestItem],
+          ['Required By', date(item.requiredBy)], ['Reason', item.reason]
+        ]
       : [
           ['Visit Date', date(item.visitDate)], ['Visit Time', `${item.startTime} – ${item.endTime}`],
           ['Total Guest', String(item.totalGuest)], ['Location', item.location]
