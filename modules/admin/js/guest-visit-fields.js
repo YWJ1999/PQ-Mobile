@@ -60,7 +60,7 @@
 
   class GuestVisitFields extends HTMLElement {
     connectedCallback() {
-      if (this.querySelector('.visit-stepper')) return;
+      if (this.querySelector(':scope > [id^="visitPanel-"]')) return;
       const editors = [...this.querySelectorAll('[data-editor-for]')];
       this.innerHTML = `
         <div class="visit-stepper" role="tablist" aria-label="Guest Visit sections">
@@ -157,18 +157,9 @@
       }));
     }
 
-    showSubmission(item, formatDate, scrollArea, requestDetails = []) {
+    fillSubmission(item, formatDate) {
       this.setAttribute('readonly', '');
       const $ = id => this.querySelector('#' + id);
-      const general = $('visitPanel-general');
-      const stack = general.querySelector('.claim-form-stack');
-      stack.prepend(recordSubmitDate.form(item.submitDate));
-      if (requestDetails.length) {
-        const metadata = detailRows(requestDetails);
-        metadata.className = 'visit-submission-meta';
-        stack.prepend(metadata);
-      }
-
       const location = node('input', 'claim-control');
       location.id = 'visitLocation';
       $('visitLocation').parentElement.replaceWith(location);
@@ -182,10 +173,8 @@
         input.value = value === '' || value == null ? '—' : String(value);
       }
       $('visitMeal').checked = item.meal;
-      this.querySelectorAll('[data-other-request]').forEach(input => { input.checked = item.otherRequests.includes(input.value); });
-      $('visitRequestNone').checked = item.otherRequests.length === 0;
-      this.querySelectorAll('input[type="checkbox"]').forEach(input => { input.disabled = true; });
-      this.querySelectorAll('.claim-required, .visit-upload-actions, input[type="file"], .visit-add-record, .visit-empty-description').forEach(element => element.remove());
+      $('visitMeal').disabled = true;
+      this.querySelectorAll('.claim-required, .visit-upload-actions, input[type="file"]').forEach(element => element.remove());
       if (item.remarks) {
         const field = node('label', 'claim-field');
         const remarks = node('textarea', 'claim-control');
@@ -203,9 +192,100 @@
         files.append(attachment);
       }
       if (!item.attachments.length) files.textContent = 'No attachments';
+    }
+
+    fillCategories(item) {
+      this.setAttribute('readonly', '');
+      this.querySelectorAll('[data-other-request]').forEach(input => { input.checked = item.otherRequests.includes(input.value); });
+      this.querySelector('#visitRequestNone').checked = item.otherRequests.length === 0;
+      this.querySelectorAll('#visitPanel-other input').forEach(input => { input.disabled = true; });
+      this.querySelectorAll('.visit-add-record, .visit-empty-description').forEach(element => element.remove());
       this.renderPeople('guest', item.guests);
       this.renderPeople('attendee', item.attendees);
       this.updateCounts(item.guests.length, item.attendees.length);
+    }
+
+    showApproval(item, formatDate) {
+      this.fillSubmission(item, formatDate);
+      this.updateCounts(item.guests.length, item.attendees.length);
+      const general = this.querySelector('#visitPanel-general');
+      const card = general.querySelector('.claim-form-card');
+      const sections = [
+        ['Document Information', [
+          ['Document Reference', item.reference],
+          ['Document Status', recordReviewStatusLabel(item.status)],
+          ['Submit Date', recordSubmitDate.format(item.submitDate, true)]
+        ]],
+        ['Employee Detail', [
+          ['Employee#', formatEmployeeNumber(item.empNo)],
+          ['Name', item.employeeName]
+        ]]
+      ];
+      const visitHeading = card.querySelector('h2');
+      for (const [title, fields] of sections) {
+        const section = node('section', 'visit-approval-section');
+        const stack = node('div', 'claim-form-stack');
+        for (const [label, value] of fields) {
+          const field = node('label', 'claim-field');
+          const input = node('input', 'claim-control');
+          input.readOnly = true;
+          input.value = value || '—';
+          field.append(node('span', 'claim-field-label', label), input);
+          stack.append(field);
+        }
+        section.append(node('h2', 'form-section-heading', title), stack);
+        visitHeading.before(section);
+      }
+
+      const summary = this.querySelector('#visitSummaryDetails');
+      const link = node('a', summary.className);
+      link.id = summary.id;
+      const query = new URLSearchParams({ id: item.id, theme: getCurrentTheme() });
+      link.href = 'guest-visit-approval-details.html?' + query;
+      link.append(...summary.childNodes);
+      summary.replaceWith(link);
+      this.showPanels([general]);
+    }
+
+    showApprovalDetails(item) {
+      this.fillCategories(item);
+      const panels = this.querySelectorAll('#visitPanel-guest, #visitPanel-attendee, #visitPanel-other');
+      const tabs = node('div', 'payroll-pending-tabs');
+      tabs.setAttribute('role', 'tablist');
+      tabs.setAttribute('aria-label', 'Guest Visit Details');
+      for (const panel of panels) {
+        const tab = this.querySelector('#' + panel.getAttribute('aria-labelledby'));
+        tab.className = 'filter-pill';
+        tab.textContent = panel.querySelector('h2').textContent;
+        tabs.append(tab);
+      }
+      this.replaceChildren(tabs, ...panels);
+      this.bindSteps((name, focus) => this.selectStep(name, focus));
+      this.selectStep('guest');
+    }
+
+    showPanels(panels) {
+      for (const panel of panels) {
+        panel.removeAttribute('role');
+        panel.removeAttribute('aria-labelledby');
+        panel.removeAttribute('tabindex');
+        panel.hidden = false;
+      }
+      this.replaceChildren(...panels);
+    }
+
+    showSubmission(item, formatDate, scrollArea, requestDetails = []) {
+      this.fillSubmission(item, formatDate);
+      this.fillCategories(item);
+      const $ = id => this.querySelector('#' + id);
+      const general = $('visitPanel-general');
+      const stack = general.querySelector('.claim-form-stack');
+      stack.prepend(recordSubmitDate.form(item.submitDate));
+      if (requestDetails.length) {
+        const metadata = detailRows(requestDetails);
+        metadata.className = 'visit-submission-meta';
+        stack.prepend(metadata);
+      }
 
       const showTab = (name, focus = false) => {
         this.selectStep(name);
@@ -241,7 +321,7 @@
       });
     }
 
-    selectStep(name) {
+    selectStep(name, focus = false) {
       const steps = [...this.querySelectorAll('[data-visit-tab]')];
       const step = steps.findIndex(button => button.dataset.visitTab === name);
       steps.forEach((button, index) => {
@@ -251,9 +331,13 @@
         button.classList.toggle('active', active);
         button.classList.toggle('passed', index < step);
         this.querySelector('#' + button.getAttribute('aria-controls')).hidden = !active;
+        if (active && focus) button.focus({ preventScroll: true });
       });
-      this.querySelector('#visitStepFill').style.width = (100 * step / steps.length) + '%';
-      this.querySelector('#visitCategories').hidden = true;
+      const fill = this.querySelector('#visitStepFill');
+      if (fill) {
+        fill.style.width = (100 * step / steps.length) + '%';
+        this.querySelector('#visitCategories').hidden = true;
+      }
     }
   }
   customElements.define('guest-visit-fields', GuestVisitFields);

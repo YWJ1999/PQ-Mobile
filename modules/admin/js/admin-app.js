@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initQuickOptions();
 
   function updateAdminLinks() {
-    document.querySelectorAll('a.admin-option, .team-pending-approval-action, [data-admin-back], [data-document-status]').forEach(link => {
+    document.querySelectorAll('a.admin-option, a.visit-summary-card, .team-pending-approval-action, [data-admin-back], [data-document-status]').forEach(link => {
       const url = new URL(link.href, window.location.href);
       url.searchParams.set('theme', getCurrentTheme());
       link.href = url.href;

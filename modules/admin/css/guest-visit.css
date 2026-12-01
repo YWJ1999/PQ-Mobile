@@ -1,4 +1,5 @@
 guest-visit-fields { display: block; }
+a.visit-summary-card { text-decoration: none; }
 guest-visit-fields[readonly] :is(.visit-choice, .visit-switch input) { cursor: default; }
 guest-visit-fields[readonly] .claim-control { background: var(--bg-input); color: var(--text-primary); }
 .visit-submission-meta { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }

@@ -243,13 +243,15 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       const fields = document.createElement('guest-visit-fields');
       visit.append(fields);
-      fields.showSubmission(item, date, visit.parentElement);
+      fields.showApproval(item, date);
     }
     const commentLabel = node('label', 'workplace-approval-comment-label', 'Approver Action Comments');
     commentLabel.htmlFor = 'approvalComments';
-    const comments = node('input', 'payroll-approval-comments workplace-approval-comment-input');
-    comments.type = 'text';
-    comments.placeholder = 'Add approver action comments (optional)...';
+    const comments = inventory
+      ? node('input', 'payroll-approval-comments workplace-approval-comment-input')
+      : node('textarea', 'payroll-approval-comments claim-control');
+    if (inventory) comments.placeholder = 'Add approver action comments (optional)...';
+    else comments.rows = 3;
     comments.id = 'approvalComments';
     comments.maxLength = 2000;
     comments.value = item.approverComments;

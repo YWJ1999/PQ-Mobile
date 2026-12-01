@@ -8,6 +8,7 @@
 #workplaceApprovalDetails .payroll-approval-details-body { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 24px; }
 #workplaceApprovalDetails .inventory-request-page { flex-shrink: 0; }
 #workplaceApprovalDetails .inventory-request-page .claim-form-card { margin-bottom: 0; }
+.visit-approval-section { margin-bottom: 22px; }
 .workplace-inventory-summary { display: grid; justify-items: start; gap: 6px; margin: 0 2px 14px; }
 .workplace-inventory-value { white-space: pre-wrap; overflow-wrap: anywhere; }
 .workplace-inventory-attachment-title { margin-bottom: 12px; font-size: 13px; }
