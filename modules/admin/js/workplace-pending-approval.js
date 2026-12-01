@@ -185,23 +185,34 @@ document.addEventListener('DOMContentLoaded', () => {
     );
     return field;
   }
+  function inventoryTextArea(label, value) {
+    const field = node('label', 'claim-field');
+    const textarea = node('textarea', 'claim-control workplace-inventory-value');
+    textarea.readOnly = true;
+    textarea.rows = 3;
+    textarea.value = value || '—';
+    field.append(node('span', 'claim-field-label', label), textarea);
+    return field;
+  }
+  function inventorySection(title, ...fields) {
+    const section = node('section', 'inventory-request-section');
+    const stack = node('div', 'claim-form-stack');
+    stack.append(...fields);
+    section.append(node('h2', 'form-section-heading', title), stack);
+    return section;
+  }
   function renderInventoryDetails(target, item) {
-    const summary = identity(item.employeeName, item.empNo);
-    summary.classList.add('workplace-inventory-summary');
-    summary.append(recordDetailStatus.create(item.status === 'submitted' ? 'Pending' : item.status));
-
     const card = node('div', 'claim-form-card');
-    const request = node('section', 'inventory-request-section');
-    const fields = node('div', 'claim-form-stack');
-    const submitted = recordSubmitDate.format(item.submitDate || item.requestDate, true);
-    if (submitted) fields.append(inventoryField('Submit Date', submitted));
-    if (item.reference) fields.append(inventoryField('Reference No.', item.reference));
-    fields.append(
-      inventoryField('Request Item', item.requestItem),
-      inventoryField('Quantity', item.quantity),
-      inventoryField('Required By', date(item.requiredBy)),
-      inventoryField('Reason', item.reason),
-      inventoryField('Remarks', item.remarks)
+    const documentInfo = inventorySection('Document Information',
+      inventoryField('Document Reference', item.reference),
+      inventoryField('Document Status', recordReviewStatusLabel(item.status)),
+      inventoryField('Submit Date', recordSubmitDate.format(item.submitDate || item.requestDate, true))
+    );
+    const employee = inventorySection('Employee Detail',
+      inventoryField('Employee#', formatEmployeeNumber(item.empNo)),
+      inventoryField('Name', item.employeeName),
+      inventoryField('Position', item.position),
+      inventoryField('Department', item.department)
     );
 
     const attachments = node('div', 'inventory-upload-fieldset');
@@ -210,23 +221,34 @@ document.addEventListener('DOMContentLoaded', () => {
       node('h3', 'form-section-heading workplace-inventory-attachment-title', 'Attachments'),
       node('div', 'claim-control workplace-inventory-value', names.join('\n') || 'No attachments')
     );
-    fields.append(attachments);
-    request.append(node('h2', 'form-section-heading', 'Request Details'), fields);
-
-    const additional = node('section', 'inventory-request-section');
-    const additionalFields = node('div', 'claim-form-stack');
-    additionalFields.append(
-      inventoryField('Position', item.position),
-      inventoryField('Department', item.department),
+    const request = inventorySection('Request Details',
+      inventoryField('Request Item', item.requestItem),
+      inventoryField('Quantity', item.quantity),
+      inventoryField('Required By', date(item.requiredBy)),
+      inventoryField('Reason', item.reason),
+      inventoryTextArea('Remarks', item.remarks),
+      attachments
+    );
+    const survey = node('label', 'visit-choice');
+    const surveySwitch = node('span', 'visit-switch');
+    const input = node('input');
+    input.type = 'checkbox';
+    input.setAttribute('role', 'switch');
+    input.checked = Boolean(item.survey);
+    input.disabled = true;
+    const track = node('span', 'visit-switch-track');
+    track.setAttribute('aria-hidden', 'true');
+    surveySwitch.append(input, track);
+    survey.append(node('span', '', 'Survey'), surveySwitch);
+    const additional = inventorySection('Additional Details',
       inventoryField('Item Group', item.itemGroup),
       inventoryField('Item Type', item.itemType),
-      inventoryField('Survey', item.survey ? 'Yes' : 'No'),
-      inventoryField('Checklist', item.checklist),
+      survey,
+      inventoryTextArea('Checklist', item.checklist),
       inventoryField('Unit of Measure', item.unitOfMeasure)
     );
-    additional.append(node('h2', 'form-section-heading', 'Additional Details'), additionalFields);
-    card.append(request, additional);
-    target.replaceChildren(summary, card);
+    card.append(documentInfo, employee, request, additional);
+    target.replaceChildren(card);
   }
   function renderDetails(item) {
     guestRevision = item.guestRevision;
@@ -247,11 +269,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const commentLabel = node('label', 'workplace-approval-comment-label', 'Approver Action Comments');
     commentLabel.htmlFor = 'approvalComments';
-    const comments = inventory
-      ? node('input', 'payroll-approval-comments workplace-approval-comment-input')
-      : node('textarea', 'payroll-approval-comments claim-control');
-    if (inventory) comments.placeholder = 'Add approver action comments (optional)...';
-    else comments.rows = 3;
+    const comments = node('textarea', 'payroll-approval-comments claim-control');
+    comments.rows = 3;
     comments.id = 'approvalComments';
     comments.maxLength = 2000;
     comments.value = item.approverComments;

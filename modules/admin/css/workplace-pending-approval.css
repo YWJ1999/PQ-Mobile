@@ -9,12 +9,11 @@
 #workplaceApprovalDetails .inventory-request-page { flex-shrink: 0; }
 #workplaceApprovalDetails .inventory-request-page .claim-form-card { margin-bottom: 0; }
 .visit-approval-section { margin-bottom: 22px; }
-.workplace-inventory-summary { display: grid; justify-items: start; gap: 6px; margin: 0 2px 14px; }
 .workplace-inventory-value { white-space: pre-wrap; overflow-wrap: anywhere; }
+.inventory-request-section :is(.visit-choice, .visit-switch input:disabled) { cursor: default; }
 .workplace-inventory-attachment-title { margin-bottom: 12px; font-size: 13px; }
 #workplaceApprovalDetails .claim-detail-approver-comments { flex-shrink: 0; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--bg-card); }
 #workplaceApprovalDetails .claim-detail-approver-comments label { margin: 0 0 8px; color: var(--text-secondary); font-size: 11.5px; font-weight: 800; }
-#workplaceApprovalDetails .workplace-approval-comment-input { box-sizing: border-box; height: 34px; min-height: 34px; max-height: 34px; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; line-height: 16px; resize: none; }
 .workplace-approval-comment-label { display: block; margin: 16px 0 8px; color: var(--text-muted); font-size: 12px; font-weight: 700; }
 .workplace-pending-page .pending-action-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .workplace-pending-page .pending-action-grid > button > i { display: none; }
