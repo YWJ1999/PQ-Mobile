@@ -71,14 +71,29 @@
       </section>
       <section id="employeeCareerExpiry" class="employee-career-expiry" aria-labelledby="employeeCareerExpiryTitle" hidden>
         <header class="employee-career-expiry-header">
-          <h2 id="employeeCareerExpiryTitle">Expiry Overview</h2>
+          <h2 id="employeeCareerExpiryTitle">My Event Expiry Status</h2>
         </header>
         <div class="employee-career-expiry-summary" role="group" aria-labelledby="employeeCareerExpiryTitle">
-          <button type="button" data-expiry-group="expired" aria-haspopup="dialog" aria-controls="employeeCareerExpiryDetails"><strong></strong><span>Expired</span></button>
-          <button type="button" data-expiry-group="week" aria-haspopup="dialog" aria-controls="employeeCareerExpiryDetails"><strong></strong><span>Due ≤7 days</span></button>
-          <button type="button" data-expiry-group="month" aria-haspopup="dialog" aria-controls="employeeCareerExpiryDetails"><strong></strong><span>Due 8–30 days</span></button>
-          <button type="button" data-expiry-group="valid" aria-haspopup="dialog" aria-controls="employeeCareerExpiryDetails"><strong></strong><span>Valid</span></button>
+          <button type="button" data-expiry-group="expired" aria-pressed="false" aria-controls="employeeCareerExpiryPreview"><strong></strong><span>Expired</span></button>
+          <button type="button" data-expiry-group="week" aria-pressed="false" aria-controls="employeeCareerExpiryPreview"><strong></strong><span>Due ≤7 days</span></button>
+          <button type="button" data-expiry-group="month" aria-pressed="false" aria-controls="employeeCareerExpiryPreview"><strong></strong><span>Due 8–30 days</span></button>
+          <button type="button" data-expiry-group="valid" aria-pressed="false" aria-controls="employeeCareerExpiryPreview"><strong></strong><span>Valid</span></button>
         </div>
+        <section id="employeeCareerExpiryPreview" class="expiry-preview" aria-label="Events for selected expiry status" hidden>
+          <ul id="employeeCareerExpiryPreviewList" aria-live="polite"></ul>
+          <p id="employeeCareerExpiryPreviewEmpty" class="employee-career-expiry-empty" role="status" hidden>No events in this category.</p>
+          <button id="employeeCareerExpiryViewAll" type="button" aria-controls="employeeCareerExpiryPreviewList" hidden>View all events</button>
+        </section>
+        <template id="employeeCareerExpiryPreviewRow">
+          <li class="expiry-preview-row">
+            <span class="expiry-preview-icon" aria-hidden="true"><i class="fa-solid"></i></span>
+            <div class="expiry-preview-copy">
+              <h3></h3>
+              <p class="expiry-preview-type"></p>
+              <div class="expiry-preview-timing"><time></time><strong class="expiry-preview-days"></strong></div>
+            </div>
+          </li>
+        </template>
       </section>
       <section id="employeeCareerHeadcountActions" class="employee-career-headcount-actions" data-career-scope="team" aria-labelledby="employeeCareerWorkforceTitle" hidden>
         <header class="employee-career-workforce-header">
@@ -109,29 +124,6 @@
         </div>
       </section>
     </main>
-    <div id="employeeCareerExpiryDetails" class="employee-career-sheet-overlay" aria-hidden="true">
-      <section class="employee-career-sheet" role="dialog" aria-modal="true" aria-labelledby="employeeCareerExpiryDetailTitle">
-        <div class="employee-career-sheet-handle" aria-hidden="true"></div>
-        <header class="employee-career-sheet-header">
-          <div class="sheet-title"><h2 id="employeeCareerExpiryDetailTitle"></h2><p id="employeeCareerExpiryDetailCount"></p></div>
-          <button type="button" class="employee-career-sheet-close" aria-label="Close expiry records"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </header>
-        <div id="employeeCareerExpiryCards" tabindex="0" role="region" aria-labelledby="employeeCareerExpiryDetailTitle"></div>
-        <p class="employee-career-expiry-empty" hidden>No records in this category.</p>
-        <template id="employeeCareerExpiryCard">
-          <article class="insight-detail-metric">
-            <header class="insight-detail-metric-header">
-              <span class="insight-detail-metric-icon" aria-hidden="true"><i class="fa-solid"></i></span>
-              <div><h3></h3><p class="expiry-record-type"></p></div>
-            </header>
-            <dl class="insight-detail-metric-body">
-              <div><dt class="insight-detail-value-label">Expiry date</dt><dd><time></time></dd></div>
-              <div class="insight-detail-change-column"><dt class="insight-detail-value-label"></dt><dd class="expiry-record-days"></dd></div>
-            </dl>
-          </article>
-        </template>
-      </section>
-    </div>
     <div id="employeeCareerAllOptions" class="employee-career-sheet-overlay" aria-hidden="true">
       <section class="employee-career-sheet" role="dialog" aria-modal="true" aria-labelledby="employeeCareerAllOptionsTitle">
         <div class="employee-career-sheet-handle" aria-hidden="true"></div>

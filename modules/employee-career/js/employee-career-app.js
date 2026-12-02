@@ -85,43 +85,72 @@
     return 'valid';
   }
 
-  function renderExpiryCard({ type, category, description, expiry, dueDays }) {
-    const card = document.getElementById('employeeCareerExpiryCard').content.firstElementChild.cloneNode(true);
-    card.querySelector('i').classList.add(expiryIcons[type] || 'fa-file-lines');
-    card.querySelector('h3').textContent = description;
-    card.querySelector('.expiry-record-type').textContent = category ? `${type} · ${category}` : type;
-    const date = card.querySelector('time');
+  function renderExpiryPreviewRow({ type, category, description, expiry, dueDays }) {
+    const row = document.getElementById('employeeCareerExpiryPreviewRow').content.firstElementChild.cloneNode(true);
+    const overdue = dueDays < 0;
+    row.classList.toggle('is-overdue', overdue);
+    row.querySelector('i').classList.add(expiryIcons[type] || 'fa-file-lines');
+    row.querySelector('h3').textContent = description;
+    row.querySelector('.expiry-preview-type').textContent = category ? `${type} type · ${category}` : type;
+    const date = row.querySelector('time');
     date.dateTime = expiry;
-    date.textContent = expiryDateFormat.format(new Date(expiry));
-    card.querySelector('.insight-detail-change-column dt').textContent = dueDays < 0 ? 'Days overdue' : 'Days until expiry';
-    card.querySelector('.expiry-record-days').textContent = Math.abs(dueDays).toLocaleString('en-US');
-    card.classList.toggle('is-overdue', dueDays < 0);
-    return card;
+    date.textContent = `${overdue ? 'Expired' : 'Expires'} ${expiryDateFormat.format(new Date(expiry))}`;
+    const days = Math.abs(dueDays);
+    row.querySelector('.expiry-preview-days').textContent = days === 0 ? 'Due today'
+      : `${days.toLocaleString('en-US')} ${days === 1 ? 'day' : 'days'} ${overdue ? 'overdue' : 'remaining'}`;
+    return row;
   }
 
   function initExpiryOverview() {
-    const overlay = document.getElementById('employeeCareerExpiryDetails');
     const buttons = document.querySelectorAll('#employeeCareerExpiry [data-expiry-group]');
-    const cards = document.getElementById('employeeCareerExpiryCards');
-    const recordCount = count => `${count} ${count === 1 ? 'record' : 'records'}`;
+    const preview = document.getElementById('employeeCareerExpiryPreview');
+    const previewList = document.getElementById('employeeCareerExpiryPreviewList');
+    const empty = document.getElementById('employeeCareerExpiryPreviewEmpty');
+    const viewAll = document.getElementById('employeeCareerExpiryViewAll');
+    const previewLimit = 2;
     for (const button of buttons) {
       const group = button.dataset.expiryGroup;
       const matching = expiryRecords.filter(record => expiryGroup(record.dueDays) === group);
       const count = matching.length;
       const label = button.querySelector('span').textContent;
+      const unit = count === 1 ? 'event' : 'events';
+      const eventLabel = {
+        expired: `expired ${unit}`,
+        week: `${unit} due within 7 days`,
+        month: `${unit} due in 8–30 days`,
+        valid: `valid ${unit}`
+      }[group];
       button.querySelector('strong').textContent = count;
-      button.classList.toggle('is-current', group === 'expired');
       button.classList.toggle('is-empty', count === 0);
-      button.setAttribute('aria-label', `${label}, ${recordCount(count)}`);
+      button.setAttribute('aria-label', `${label}, ${count} ${unit}`);
       button.addEventListener('click', () => {
-        for (const tab of buttons) tab.classList.toggle('is-current', tab === button);
-        cards.replaceChildren(...matching.map(renderExpiryCard));
-        cards.hidden = count === 0;
-        cards.scrollTop = 0;
-        overlay.querySelector('.employee-career-expiry-empty').hidden = count > 0;
-        document.getElementById('employeeCareerExpiryDetailTitle').textContent = label;
-        document.getElementById('employeeCareerExpiryDetailCount').textContent = `Expiry overview · ${recordCount(count)}`;
-        openSheet(overlay, button);
+        for (const tab of buttons) {
+          tab.classList.toggle('is-current', tab === button);
+          tab.setAttribute('aria-pressed', String(tab === button));
+        }
+        empty.hidden = count > 0;
+        empty.textContent = `No ${eventLabel}.`;
+        viewAll.hidden = count <= previewLimit;
+        function setExpanded(expanded) {
+          viewAll.setAttribute('aria-expanded', String(expanded));
+          viewAll.textContent = expanded ? 'Show less' : `View all ${count} ${eventLabel}`;
+          if (expanded) {
+            const remaining = matching.slice(previewLimit).map(renderExpiryPreviewRow);
+            previewList.append(...remaining);
+            remaining[0].tabIndex = -1;
+            remaining[0].focus({ preventScroll: true });
+          } else {
+            previewList.replaceChildren(...matching.slice(0, previewLimit).map(renderExpiryPreviewRow));
+          }
+        }
+        viewAll.onclick = () => {
+          const expand = viewAll.getAttribute('aria-expanded') === 'false';
+          setExpanded(expand);
+          if (!expand) preview.scrollIntoView({ block: 'nearest' });
+        };
+        setExpanded(false);
+        preview.hidden = false;
+        preview.scrollIntoView({ block: 'nearest' });
       });
     }
   }
