@@ -16,9 +16,9 @@ guest-visit-fields[readonly] .claim-control { background: var(--bg-input); color
 .visit-select > i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--text-muted); pointer-events: none; }
 .visit-select option { color: var(--text-primary); background: var(--bg-input); }
 .visit-stepper { position: relative; display: flex; align-items: center; padding: 14px 12px 12px; margin-bottom: 16px; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--bg-card); box-shadow: var(--shadow-card); }
-.visit-step-line, .visit-step-fill { position: absolute; left: 12.5%; top: 29px; height: 2px; pointer-events: none; }
-.visit-step-line { width: 75%; background: var(--border-subtle); }
-.visit-step-fill { width: 0; background: linear-gradient(90deg, #10b981, #a855f7); transition: width .2s ease; }
+.visit-step-line, .visit-step-fill { position: absolute; inset-inline: calc(100% / 6 + 8px); top: 29px; height: 2px; pointer-events: none; }
+.visit-step-line { background: var(--border-subtle); }
+.visit-step-fill { transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, #10b981, #a855f7); transition: transform .2s ease; }
 .visit-step { flex: 1; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; border: 0; padding: 0; font-family: inherit; color: var(--text-muted); background: transparent; cursor: pointer; }
 .visit-step-circle { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--border-subtle); border-radius: 50%; background: var(--bg-input); font-size: 13px; font-weight: 800; }
 .visit-step-label { font-size: 11px; font-weight: 700; white-space: nowrap; }

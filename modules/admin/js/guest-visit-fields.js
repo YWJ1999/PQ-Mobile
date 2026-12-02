@@ -68,7 +68,6 @@
           <button id="visitTab-general" class="visit-step active" type="button" role="tab" data-visit-tab="general" aria-controls="visitPanel-general" aria-selected="true" tabindex="0"><span class="visit-step-circle" aria-hidden="true">1</span><span class="visit-step-label">General</span></button>
           <button id="visitTab-guest" class="visit-step" type="button" role="tab" data-visit-tab="guest" aria-controls="visitPanel-guest" aria-selected="false" tabindex="-1"><span class="visit-step-circle" aria-hidden="true">2</span><span class="visit-step-label">Guest</span></button>
           <button id="visitTab-attendee" class="visit-step" type="button" role="tab" data-visit-tab="attendee" aria-controls="visitPanel-attendee" aria-selected="false" tabindex="-1"><span class="visit-step-circle" aria-hidden="true">3</span><span class="visit-step-label">Attendee</span></button>
-          <button id="visitTab-other" class="visit-step" type="button" role="tab" data-visit-tab="other" aria-controls="visitPanel-other" aria-selected="false" tabindex="-1"><span class="visit-step-circle" aria-hidden="true">4</span><span class="visit-step-label">Other</span></button>
         </div>
         <section id="visitPanel-general" role="tabpanel" aria-labelledby="visitTab-general" tabindex="0">
           <div class="claim-form-card">
@@ -82,6 +81,12 @@
               <div class="claim-field"><label class="claim-field-label" for="visitTotalGuest">Total Guest<span class="claim-required" aria-hidden="true">*</span></label><input id="visitTotalGuest" name="visitTotalGuest" class="claim-control" type="number" value="0" min="1" step="1" required></div>
               <div class="claim-field"><label class="claim-field-label" for="visitLocation">Location<span class="claim-required" aria-hidden="true">*</span></label><div class="visit-select"><select id="visitLocation" name="visitLocation" class="claim-control" required><option value="">Select Location</option><option value="head-office">Head Office</option><option value="branch-office">Branch Office</option><option value="meeting-room">Meeting Room</option></select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></div></div>
               <label class="visit-choice" for="visitMeal"><span>Meal?</span><span class="visit-switch"><input id="visitMeal" name="meal" type="checkbox" role="switch"><span class="visit-switch-track" aria-hidden="true"></span></span></label>
+              <div class="claim-form-stack" role="group" aria-label="Other requests">
+                <label class="visit-choice" for="visitRequestFloor"><span>Floor Visit</span><span class="visit-switch"><input id="visitRequestFloor" type="checkbox" role="switch" name="requests" value="floor-visit" data-other-request><span class="visit-switch-track" aria-hidden="true"></span></span></label>
+                <label class="visit-choice" for="visitRequestSitting"><span>Sitting Arrangement</span><span class="visit-switch"><input id="visitRequestSitting" type="checkbox" role="switch" name="requests" value="sitting-arrangement" data-other-request><span class="visit-switch-track" aria-hidden="true"></span></span></label>
+                <label class="visit-choice" for="visitRequestRooms"><span>Multiple Rooms</span><span class="visit-switch"><input id="visitRequestRooms" type="checkbox" role="switch" name="requests" value="multiple-rooms" data-other-request><span class="visit-switch-track" aria-hidden="true"></span></span></label>
+                <label class="visit-choice" for="visitRequestNone"><span>None</span><span class="visit-switch"><input id="visitRequestNone" type="checkbox" role="switch" name="noRequests" checked><span class="visit-switch-track" aria-hidden="true"></span></span></label>
+              </div>
               <div class="claim-field visit-upload-section">
                 <h2 class="form-section-heading visit-upload-heading">Upload Attachments</h2>
                 <div class="visit-upload-actions"><button type="button" class="visit-upload" data-file-picker="visitFiles"><span class="visit-upload-icon"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i></span><span>Select File(s)</span></button><button type="button" class="visit-upload" data-file-picker="visitCamera"><span class="visit-upload-icon visit-camera-icon"><i class="fa-solid fa-camera" aria-hidden="true"></i></span><span>Take Picture</span></button></div>
@@ -109,23 +114,11 @@
           </div>
         </section>
         <section id="visitCategories" aria-labelledby="visitCategoriesHeading" hidden>
-          <h2 id="visitCategoriesHeading" class="form-section-heading">Visit Categories (3)</h2>
+          <h2 id="visitCategoriesHeading" class="form-section-heading">Visit Categories (2)</h2>
           <p class="visit-category-note">Select a category to view or add details.</p>
           <button type="button" class="visit-category-card" data-visit-category="guest"><span class="visit-list-icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></span><span class="visit-category-copy"><strong>Guest</strong><span>Guest details</span></span><strong id="visitGuestCategoryCount">0</strong><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
           <button type="button" class="visit-category-card" data-visit-category="attendee"><span class="visit-list-icon visit-attendee-icon"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></span><span class="visit-category-copy"><strong>Attendee</strong><span>Staff attending the visit</span></span><strong id="visitAttendeeCategoryCount">0</strong><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-          <button type="button" class="visit-category-card" data-visit-category="other"><span class="visit-list-icon visit-other-icon"><i class="fa-solid fa-list-check" aria-hidden="true"></i></span><span class="visit-category-copy"><strong>Other</strong><span>Other requests</span></span><strong id="visitOtherCategoryCount">0</strong><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
           <div class="visit-category-actions"><button id="visitCategoriesBack" type="button" class="claim-button claim-button-primary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Back to Application</span></button><button id="visitCategoriesNext" type="button" class="claim-button claim-button-primary"><span>Next</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
-        </section>
-        <section id="visitPanel-other" role="tabpanel" aria-labelledby="visitTab-other" tabindex="0" hidden>
-          <div class="claim-form-card">
-            <h2 class="form-section-heading">Other Request</h2>
-            <div class="claim-form-stack">
-              <label class="visit-choice" for="visitRequestFloor"><span>Floor Visit</span><span class="visit-switch"><input id="visitRequestFloor" type="checkbox" role="switch" name="requests" value="floor-visit" data-other-request><span class="visit-switch-track" aria-hidden="true"></span></span></label>
-              <label class="visit-choice" for="visitRequestSitting"><span>Sitting Arrangement</span><span class="visit-switch"><input id="visitRequestSitting" type="checkbox" role="switch" name="requests" value="sitting-arrangement" data-other-request><span class="visit-switch-track" aria-hidden="true"></span></span></label>
-              <label class="visit-choice" for="visitRequestRooms"><span>Multiple Rooms</span><span class="visit-switch"><input id="visitRequestRooms" type="checkbox" role="switch" name="requests" value="multiple-rooms" data-other-request><span class="visit-switch-track" aria-hidden="true"></span></span></label>
-              <label class="visit-choice" for="visitRequestNone"><span>None</span><span class="visit-switch"><input id="visitRequestNone" type="checkbox" role="switch" name="noRequests" checked><span class="visit-switch-track" aria-hidden="true"></span></span></label>
-            </div>
-          </div>
         </section>
       `;
       this.querySelector('#visitGuestList').addEventListener('click', toggleRecord);
@@ -140,7 +133,6 @@
       this.querySelector('#visitAttendeeListCount').textContent = window.PeopleHcmRecordSummary.formatCount(attendeeCount);
       this.querySelector('#visitGuestCategoryCount').textContent = String(guestCount);
       this.querySelector('#visitAttendeeCategoryCount').textContent = String(attendeeCount);
-      this.querySelector('#visitOtherCategoryCount').textContent = String(this.querySelectorAll('[data-other-request]:checked').length);
     }
 
     renderPeople(category, people) {
@@ -174,6 +166,12 @@
       }
       $('visitMeal').checked = item.meal;
       $('visitMeal').disabled = true;
+      this.querySelectorAll('[data-other-request]').forEach(input => {
+        input.checked = item.otherRequests.includes(input.value);
+        input.disabled = true;
+      });
+      $('visitRequestNone').checked = item.otherRequests.length === 0;
+      $('visitRequestNone').disabled = true;
       this.querySelectorAll('.claim-required, .visit-upload-actions, input[type="file"]').forEach(element => element.remove());
       if (item.remarks) {
         const field = node('label', 'claim-field');
@@ -196,9 +194,6 @@
 
     fillCategories(item) {
       this.setAttribute('readonly', '');
-      this.querySelectorAll('[data-other-request]').forEach(input => { input.checked = item.otherRequests.includes(input.value); });
-      this.querySelector('#visitRequestNone').checked = item.otherRequests.length === 0;
-      this.querySelectorAll('#visitPanel-other input').forEach(input => { input.disabled = true; });
       this.querySelectorAll('.visit-add-record, .visit-empty-description').forEach(element => element.remove());
       this.renderPeople('guest', item.guests);
       this.renderPeople('attendee', item.attendees);
@@ -250,7 +245,7 @@
 
     showCategoryTabs(item) {
       this.fillCategories(item);
-      const panels = this.querySelectorAll('#visitPanel-guest, #visitPanel-attendee, #visitPanel-other');
+      const panels = this.querySelectorAll('#visitPanel-guest, #visitPanel-attendee');
       const tabs = node('div', 'payroll-pending-tabs');
       tabs.setAttribute('role', 'tablist');
       tabs.setAttribute('aria-label', 'Guest Visit Details');
@@ -302,7 +297,7 @@
       });
       const fill = this.querySelector('#visitStepFill');
       if (fill) {
-        fill.style.width = (100 * step / steps.length) + '%';
+        fill.style.transform = `scaleX(${step / (steps.length - 1)})`;
         this.querySelector('#visitCategories').hidden = true;
       }
     }

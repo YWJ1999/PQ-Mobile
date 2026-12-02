@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const $ = id => document.getElementById(id);
   const fields = form.querySelector('guest-visit-fields');
   const draftKey = 'peoplehcm:guest-visit:draft:v1';
-  const tabs = ['general', 'guest', 'attendee', 'other'];
+  const tabs = [...fields.querySelectorAll('[data-visit-tab]')].map(tab => tab.dataset.visitTab);
   const generalIds = ['visitDate', 'visitStartTime', 'visitEndTime', 'visitTotalGuest', 'visitLocation'];
   const guestIds = ['visitGuestCompany', 'visitGuestRelation', 'visitGuestName', 'visitGuestPosition'];
   const storedIds = [...generalIds, ...guestIds, 'visitStaff', 'visitMeal', 'visitRequestFloor', 'visitRequestSitting', 'visitRequestRooms', 'visitRequestNone'];
@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fields.selectStep(name);
     const listPage = name === 'guest' || name === 'attendee';
     $('visitPageActions').classList.toggle('is-list-page', listPage);
-    $('visitSaveDraft').hidden = listPage;
+    $('visitSaveDraft').hidden = name === 'guest';
     $('visitPrevious').innerHTML = listPage
       ? '<i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Back to Categories</span>'
       : '<span>Cancel</span>';
@@ -98,16 +98,12 @@ document.addEventListener('DOMContentLoaded', () => {
     showEntry('attendee');
   });
   $('visitNext').addEventListener('click', () => showTab(tabs[tabs.indexOf(currentTab) + 1], true));
-  $('visitPrevious').addEventListener('click', () => {
-    if (currentTab === 'guest' || currentTab === 'attendee') showCategories();
-    else showTab(tabs[tabs.indexOf(currentTab) - 1], true);
-  });
+  $('visitPrevious').addEventListener('click', showCategories);
   document.querySelector('.admin-header [data-admin-back]').addEventListener('click', event => {
     if (currentView === 'guest-entry') { event.preventDefault(); cancelGuestEntry(); }
     else if (currentView === 'attendee-entry') { event.preventDefault(); cancelAttendeeEntry(); }
     else if (currentView === 'categories') { event.preventDefault(); showTab('general', true); }
     else if (currentTab === 'guest' || currentTab === 'attendee') { event.preventDefault(); showCategories(); }
-    else if (currentTab === 'other') { event.preventDefault(); showTab('attendee', true); }
   });
 
   function clearError(field) {
@@ -272,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback('Attendee removed.');
   });
   const requestInputs = [...form.querySelectorAll('[data-other-request]')];
-  function syncNone() { $('visitRequestNone').checked = !requestInputs.some(input => input.checked); updateSummaries(); }
+  function syncNone() { $('visitRequestNone').checked = !requestInputs.some(input => input.checked); }
   requestInputs.forEach(input => input.addEventListener('change', syncNone));
   $('visitRequestNone').addEventListener('change', () => {
     if ($('visitRequestNone').checked) requestInputs.forEach(input => { input.checked = false; });
@@ -367,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentView === 'guest-entry') { $('visitGuestAdd').click(); return; }
     if (currentView === 'attendee-entry') { $('visitAttendeeAdd').click(); return; }
     if (currentView === 'categories') { showTab('guest', true); return; }
-    if (currentTab !== 'other') {
+    if (currentTab !== tabs[tabs.length - 1]) {
       showTab(tabs[tabs.indexOf(currentTab) + 1], true);
       return;
     }
