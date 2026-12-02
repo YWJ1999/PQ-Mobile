@@ -79,13 +79,7 @@
   }
 
   function initList() {
-    const toggle = $('newsSearchToggle'), panel = $('newsSearchPanel'), input = $('newsSearch');
-    function setSearchOpen(open) {
-      panel.hidden = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close search' : 'Search news');
-      toggle.querySelector('i').className = 'fa-solid ' + (open ? 'fa-xmark' : 'fa-magnifying-glass');
-    }
+    const panel = $('newsSearchPanel'), input = $('newsSearch');
     function updateQuery() {
       const url = new URL(location.href);
       if (input.value.trim()) url.searchParams.set('q', input.value.trim());
@@ -94,52 +88,47 @@
       renderList();
     }
     input.value = params.get('q') || '';
-    setSearchOpen(Boolean(input.value));
-    toggle.addEventListener('click', () => {
-      setSearchOpen(panel.hidden);
-      if (panel.hidden) { input.value = ''; updateQuery(); toggle.focus(); }
-      else input.focus();
-    });
+    panel.hidden = !input.value;
     input.addEventListener('input', updateQuery);
     input.addEventListener('keydown', event => {
-      if (event.key === 'Escape') { event.preventDefault(); toggle.click(); }
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      input.value = '';
+      updateQuery();
+      panel.hidden = true;
+      document.querySelector('[data-admin-back]').focus();
     });
     renderList();
   }
 
-  function formatAcknowledgement(value) {
-    const date = new Date(value);
-    const options = { timeZone: 'Asia/Kuala_Lumpur' };
-    return date.toLocaleDateString('en-GB', { ...options, day: '2-digit', month: 'short', year: 'numeric' }) + ', ' + date.toLocaleTimeString('en-GB', { ...options, hour: '2-digit', minute: '2-digit', hour12: false });
+  const record = allRecords.find(row => row.id === params.get('id'));
+  const feedbackUpdates = record && window.BroadcastChannel ? new BroadcastChannel('workplace-news-feedback') : null;
+  let storedFeedback;
+
+  function newsPageUrl(page) {
+    const url = new URL(page, location.href);
+    url.search = location.search;
+    url.searchParams.set('theme', theme());
+    return url;
   }
 
-  const record = allRecords.find(row => row.id === params.get('id'));
   function renderDetailState() {
     const row = readState()[record.id] || {};
     const acknowledgedAt = row.acknowledgedAt || record.acknowledgedAt;
     $('newsAckStatus').textContent = acknowledgedAt ? 'Acknowledged' : 'Acknowledgement required';
-    $('newsActionHint').textContent = acknowledgedAt ? 'Acknowledgement saved on this device.' : 'Please acknowledge this announcement. Your response is saved on this device.';
-    $('newsBookmark').setAttribute('aria-pressed', String(!!row.bookmarked));
-    $('newsBookmark').querySelector('i').className = (row.bookmarked ? 'fa-solid' : 'fa-regular') + ' fa-bookmark';
-    $('newsAcknowledged').hidden = !acknowledgedAt;
-    $('newsAcknowledge').hidden = !!acknowledgedAt;
-    if (acknowledgedAt) {
-      const time = $('newsAcknowledged').querySelector('time');
-      time.dateTime = acknowledgedAt;
-      time.textContent = formatAcknowledgement(acknowledgedAt);
-    }
-    const hasFeedback = Boolean(row.feedback);
+    $('newsActionHint').textContent = acknowledgedAt ? 'Acknowledged' : 'Required';
+    $('newsDetailActions').hidden = Boolean(acknowledgedAt);
+    const feedback = storedFeedback?.feedback ?? row.feedback ?? '';
+    const hasFeedback = Boolean(feedback);
+    $('newsFeedbackStatus').textContent = hasFeedback ? 'Saved' : 'Required';
+    $('newsFeedbackPrompt').hidden = hasFeedback;
     $('newsSavedFeedback').hidden = !hasFeedback;
-    $('newsSavedFeedbackText').textContent = row.feedback || '';
-    const feedbackButton = $('newsFeedbackTrigger');
-    feedbackButton.classList.toggle('news-primary-button', !hasFeedback);
-    feedbackButton.classList.toggle('news-secondary-button', !acknowledgedAt && !hasFeedback);
-    feedbackButton.classList.toggle('record-primary-action', hasFeedback);
-    feedbackButton.querySelector('i').hidden = !hasFeedback;
-    feedbackButton.querySelector('span').textContent = hasFeedback ? 'Edit Feedback' : 'Feedback';
+    $('newsSavedFeedbackText').textContent = feedback;
+    $('newsFeedbackTrigger').textContent = hasFeedback ? 'Edit feedback' : 'Write feedback';
   }
 
   function updateBackLinks() {
+    $('newsFeedbackTrigger').href = newsPageUrl('news-feedback.html').href;
     const via = params.get('via');
     const legacy = params.get('from') === 'legacy';
     let path = 'news.html', label = 'Back to News';
@@ -175,20 +164,8 @@
     }
     document.title = `PeopleHCM - ${record.title}`;
     $('newsArticle').hidden = false;
-    $('newsDetailActions').hidden = false;
     $('newsArticleTitle').textContent = record.title;
     $('newsDate').textContent = record.date || 'Management';
-    $('newsBookmark').hidden = false;
-    $('newsBookmark').addEventListener('click', () => {
-      try {
-        saveState(record.id, { bookmarked: !readState()[record.id]?.bookmarked });
-        $('newsStorageError').hidden = true;
-        renderDetailState();
-      } catch {
-        $('newsStorageError').hidden = false;
-        $('newsStorageError').textContent = 'Bookmark could not be saved. Please allow browser storage and try again.';
-      }
-    });
     $('newsArticleBody').replaceChildren(...record.paragraphs.map(text => {
       const paragraph = document.createElement('p');
       paragraph.textContent = text;
@@ -227,40 +204,89 @@
       }
     });
 
-    const dialog = $('newsFeedbackDialog');
+    async function loadFeedback() {
+      try {
+        storedFeedback = await NewsFeedbackStore.get(record.id);
+        renderDetailState();
+      } catch {
+        showFeedbackLoadError();
+      }
+    }
+    loadFeedback();
+    feedbackUpdates?.addEventListener('message', event => {
+      if (event.data === record.id) loadFeedback();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) loadFeedback();
+    });
+  }
+
+  function showFeedbackLoadError() {
+    $('newsStorageError').textContent = 'Saved feedback could not be loaded. Please allow browser storage and try again.';
+    $('newsStorageError').hidden = false;
+  }
+
+  function updateFeedbackBackLink() {
+    const back = $('newsFeedbackBack');
+    if (!record) {
+      const url = new URL('news.html', location.href);
+      url.searchParams.set('theme', theme());
+      back.href = url.href;
+      back.setAttribute('aria-label', 'Back to News');
+      $('newsUnavailable').querySelector('a').href = url.href;
+      return;
+    }
+    const url = newsPageUrl('news-detail.html');
+    url.hash = 'newsFeedbackCardTitle';
+    back.href = url.href;
+    $('newsFeedbackCancel').href = url.href;
+    back.setAttribute('aria-label', 'Back to News details');
+  }
+
+  async function initFeedbackPage() {
+    updateFeedbackBackLink();
+    if (!record) { $('newsUnavailable').hidden = false; return; }
+    const form = $('newsFeedbackForm');
     const field = $('newsFeedbackText');
+    const files = createNewsFeedbackFiles(form);
+    const detailNames = ['title', 'date1', 'date2', 'reference1', 'reference2', 'remarks'];
     const updateCount = () => { $('newsFeedbackCount').textContent = `${field.value.length} / 1,000`; };
-    $('newsFeedbackTrigger').addEventListener('click', () => {
-      field.value = readState()[record.id]?.feedback || '';
-      field.setCustomValidity('');
-      $('newsFeedbackError').hidden = true;
+    $('newsFeedbackArticleTitle').textContent = record.title;
+    try {
+      const entry = await NewsFeedbackStore.get(record.id);
+      for (const name of detailNames) form.elements.namedItem(name).value = entry?.[name] ?? '';
+      field.value = entry?.feedback ?? readState()[record.id]?.feedback ?? '';
+      files.reset(entry?.attachments ?? []);
       updateCount();
-      dialog.showModal();
-      field.focus();
-    });
-    $('newsFeedbackClose').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => $('newsFeedbackTrigger').focus());
-    dialog.addEventListener('click', event => {
-      const bounds = dialog.getBoundingClientRect();
-      if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
-    });
+      form.hidden = false;
+    } catch {
+      showFeedbackLoadError();
+      return;
+    }
+
     field.addEventListener('input', () => { field.setCustomValidity(''); updateCount(); });
-    $('newsFeedbackForm').addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (form.inert) return;
       const feedback = field.value.trim();
       if (!feedback || feedback.length > 1000) {
         field.setCustomValidity(!feedback ? 'Please enter your feedback.' : 'Please keep feedback within 1,000 characters.');
         field.reportValidity();
         return;
       }
+      const entry = { feedback, attachments: files.values() };
+      for (const name of detailNames) entry[name] = form.elements.namedItem(name).value;
+      form.inert = true;
       try {
-        saveState(record.id, { feedback });
-        renderDetailState();
-        dialog.close();
-        showToast('Feedback saved on this device');
-      } catch {
+        await NewsFeedbackStore.save(record.id, entry);
+        feedbackUpdates?.postMessage(record.id);
+        location.replace($('newsFeedbackBack').href);
+      } catch (error) {
         $('newsFeedbackError').hidden = false;
-        $('newsFeedbackError').textContent = 'Feedback could not be saved. Please allow browser storage and try again.';
+        $('newsFeedbackError').textContent = error.name === 'QuotaExceededError'
+          ? 'Device storage is full. Remove an attachment or free up space and try again.'
+          : 'Feedback could not be saved. Please allow browser storage and try again.';
+        form.inert = false;
       }
     });
   }
@@ -268,10 +294,12 @@
   if ($('newsList')) {
     initList();
   } else if ($('newsArticle')) initDetail();
+  else if ($('newsFeedbackForm')) initFeedbackPage();
 
   function refresh() {
     if ($('newsList')) renderList();
     else if ($('newsArticle')) { updateBackLinks(); if (record) renderDetailState(); }
+    else if ($('newsFeedbackForm')) updateFeedbackBackLink();
   }
   new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('popstate', refresh);

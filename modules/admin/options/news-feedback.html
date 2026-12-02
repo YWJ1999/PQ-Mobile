@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PeopleHCM - News Feedback</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../assets/vendor/fontawesome-6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="../../../css/theme.css">
+  <link rel="stylesheet" href="../../../css/app.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <link rel="stylesheet" href="../css/workplace-news.css">
+  <script src="../../../js/components.js"></script>
+  <script src="../../../js/app.js" defer></script>
+  <script src="../../../js/company-news-data.js" defer></script>
+  <script src="../js/news-feedback-store.js" defer></script>
+  <script src="../js/news-feedback-files.js" defer></script>
+  <script src="../js/workplace-news.js" defer></script>
+</head>
+<body class="admin-page news-page news-feedback-page">
+  <preview-top-bar active-page="workplace"></preview-top-bar>
+  <div class="phone-container">
+    <header class="admin-header">
+      <phone-status-bar time="9:41"></phone-status-bar>
+      <div class="admin-header-row">
+        <a id="newsFeedbackBack" class="admin-back" href="news.html" aria-label="Back to News"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+        <div class="admin-heading"><h1>News feedback</h1></div>
+      </div>
+    </header>
+    <main class="main-content admin-content">
+      <form id="newsFeedbackForm" aria-labelledby="newsFeedbackArticleTitle" hidden>
+        <div class="news-feedback-form-card">
+          <p class="news-announcement-label">Announcement</p>
+          <h2 id="newsFeedbackArticleTitle"></h2>
+          <div class="news-feedback-fields">
+            <label class="news-feedback-field news-feedback-wide">
+              Title
+              <input id="newsFeedbackSubject" name="title" type="text" placeholder="Enter feedback title">
+            </label>
+            <label class="news-feedback-field">
+              Feedback Date 1
+              <input name="date1" type="date">
+            </label>
+            <label class="news-feedback-field">
+              Feedback Date 2
+              <input name="date2" type="date">
+            </label>
+            <label class="news-feedback-field">
+              Reference 1
+              <input name="reference1" type="text" placeholder="Enter reference">
+            </label>
+            <label class="news-feedback-field">
+              Reference 2
+              <input name="reference2" type="text" placeholder="Enter reference">
+            </label>
+            <div class="news-feedback-field news-feedback-wide">
+              <label for="newsFeedbackText">Your Feedback</label>
+              <textarea id="newsFeedbackText" rows="3" maxlength="1000" required placeholder="Write your feedback" aria-describedby="newsFeedbackCount"></textarea>
+              <span class="news-feedback-meta" id="newsFeedbackCount">0 / 1,000</span>
+            </div>
+            <label class="news-feedback-field news-feedback-wide">
+              Remarks
+              <textarea name="remarks" rows="3" placeholder="Add remarks"></textarea>
+            </label>
+            <fieldset class="news-feedback-uploads news-feedback-wide">
+              <legend>Upload Attachments</legend>
+              <div class="news-upload-actions">
+                <label class="news-upload-action">
+                  <span class="news-upload-icon"><i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i></span>
+                  Select File(s)
+                  <input id="newsFeedbackFiles" type="file" multiple>
+                </label>
+                <label class="news-upload-action">
+                  <span class="news-upload-icon"><i class="fa-solid fa-camera" aria-hidden="true"></i></span>
+                  Take a Picture
+                  <input id="newsFeedbackCamera" type="file" accept="image/*" capture="environment">
+                </label>
+              </div>
+              <ul id="newsFeedbackAttachments" class="news-feedback-attachments" aria-live="polite"></ul>
+            </fieldset>
+          </div>
+          <p id="newsFeedbackError" class="news-error" role="alert" hidden></p>
+        </div>
+        <div class="form-action-row">
+          <a id="newsFeedbackCancel" class="form-cancel-btn" href="news.html">Cancel</a>
+          <button id="newsFeedbackSave" class="form-primary-btn" type="submit"><span>Submit</span><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></button>
+        </div>
+      </form>
+      <section id="newsUnavailable" class="news-empty" hidden>
+        <span class="news-empty-icon"><i class="fa-regular fa-newspaper" aria-hidden="true"></i></span>
+        <h2>Announcement unavailable</h2>
+        <p>This announcement could not be found. Return to News to choose another one.</p>
+        <a class="news-text-button" href="news.html" data-news-list-link>Back to News</a>
+      </section>
+      <p id="newsStorageError" class="news-error" role="alert" hidden></p>
+      <noscript><p class="news-empty">Enable JavaScript to give feedback on this announcement.</p></noscript>
+    </main>
+    <phone-bottom-nav active="apps" in-flow></phone-bottom-nav>
+    <notification-sheet></notification-sheet>
+  </div>
+</body>
+</html>

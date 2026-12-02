@@ -15,6 +15,7 @@
   <script src="../../../js/components.js"></script>
   <script src="../../../js/app.js" defer></script>
   <script src="../../../js/company-news-data.js" defer></script>
+  <script src="../js/news-feedback-store.js" defer></script>
   <script src="../js/workplace-news.js" defer></script>
 </head>
 <body class="admin-page news-page news-detail-page">
@@ -25,7 +26,6 @@
       <div class="admin-header-row">
         <a id="newsDetailBack" class="admin-back" href="news.html" aria-label="Back to News"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
         <div class="admin-heading"><h1>News details</h1></div>
-        <button id="newsBookmark" class="news-bookmark" type="button" aria-label="Bookmark announcement" aria-pressed="false" hidden><i class="fa-regular fa-bookmark" aria-hidden="true"></i></button>
       </div>
     </header>
     <main class="main-content admin-content news-detail-content">
@@ -38,13 +38,17 @@
           <h3 id="newsAttachmentTitle">Attachment</h3>
           <div id="newsAttachments"></div>
         </section>
-        <section id="newsAcknowledged" class="news-acknowledged" hidden aria-label="Acknowledgement time">
-          <h3>Acknowledged on</h3><time></time>
-        </section>
-        <section id="newsSavedFeedback" class="news-saved-feedback" aria-labelledby="newsSavedFeedbackTitle" hidden>
-          <h3 id="newsSavedFeedbackTitle"><i class="fa-regular fa-comment" aria-hidden="true"></i>Your feedback</h3>
-          <p id="newsSavedFeedbackText"></p>
-          <small>Saved on this device</small>
+        <section class="news-feedback-card" aria-labelledby="newsFeedbackCardTitle">
+          <div class="news-feedback-heading">
+            <h3 id="newsFeedbackCardTitle">Your feedback</h3>
+            <span id="newsFeedbackStatus" class="news-feedback-badge">Required</span>
+          </div>
+          <p id="newsFeedbackPrompt" class="news-feedback-prompt">What would you like management to know about this announcement?</p>
+          <div id="newsSavedFeedback" class="news-saved-feedback" hidden>
+            <p id="newsSavedFeedbackText"></p>
+            <small>Saved on this device</small>
+          </div>
+          <a id="newsFeedbackTrigger" class="news-feedback-button" href="news-feedback.html">Write feedback</a>
         </section>
       </article>
       <section id="newsUnavailable" class="news-empty" hidden>
@@ -57,30 +61,14 @@
       <noscript><p class="news-empty">Enable JavaScript to read this announcement.</p></noscript>
     </main>
     <footer id="newsDetailActions" class="news-detail-actions" hidden>
-      <p id="newsActionHint" class="news-local-status-hint"></p>
-      <div class="news-action-buttons">
-        <button id="newsFeedbackTrigger" class="news-primary-button news-secondary-button" type="button" aria-haspopup="dialog">
-          <i class="fa-solid fa-pen" aria-hidden="true" hidden></i><span>Feedback</span>
-        </button>
-        <button id="newsAcknowledge" class="news-primary-button" type="button">Acknowledge</button>
+      <div class="news-ack-label">
+        <strong>Acknowledgement</strong>
+        <p id="newsActionHint"></p>
       </div>
+      <button id="newsAcknowledge" class="news-primary-button" type="button">Acknowledge</button>
     </footer>
     <phone-bottom-nav active="apps"></phone-bottom-nav>
     <notification-sheet></notification-sheet>
-    <dialog id="newsFeedbackDialog" class="news-feedback-dialog" aria-labelledby="newsFeedbackTitle" aria-describedby="newsFeedbackHint">
-      <form id="newsFeedbackForm">
-        <div class="news-dialog-header">
-          <div><span class="news-dialog-icon"><i class="fa-regular fa-comment" aria-hidden="true"></i></span><h2 id="newsFeedbackTitle">Give feedback</h2></div>
-          <button id="newsFeedbackClose" class="news-dialog-close" type="button" aria-label="Close feedback"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-        </div>
-        <p id="newsFeedbackHint">Share your thoughts about this announcement. Your feedback is saved on this device.</p>
-        <label for="newsFeedbackText">Your feedback</label>
-        <textarea id="newsFeedbackText" rows="5" maxlength="1000" required placeholder="Write your feedback here..."></textarea>
-        <div class="news-feedback-meta"><span>Up to 1,000 characters</span><span id="newsFeedbackCount">0 / 1,000</span></div>
-        <p id="newsFeedbackError" class="news-error" role="alert" hidden></p>
-        <button id="newsFeedbackSave" class="news-primary-button" type="submit"><i class="fa-regular fa-floppy-disk" aria-hidden="true"></i><span>Save feedback</span></button>
-      </form>
-    </dialog>
   </div>
 </body>
 </html>
