@@ -91,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   function action(card, label, actionName) {
-    const button = node('button', 'booking-card-action booking-' + actionName + ' history-submit-btn', label);
+    const button = node('button', 'booking-card-action booking-' + actionName + ' form-primary-btn', label);
     button.type = 'button';
     button.dataset.bookingAction = actionName;
     button.setAttribute('aria-label', `${label} ${store.resources.find(resource => resource.id === card.resource).name} booking on ${card.date}, ${card.startTime} to ${card.endTime}`);
@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const records = store.list();
       list.replaceChildren();
       $('bookingRecordCount').textContent = records.length;
+      $('bookingCountLabel').textContent = recordCountUnit(records.length, 'booking');
       $('bookingEmpty').hidden = records.length !== 0;
       for (const record of records) {
         const planned = record.status === 'plan';
@@ -112,8 +113,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const summary = node('div', 'booking-card-summary');
         summary.tabIndex = 0;
         summary.setAttribute('role', 'button');
-        summary.setAttribute('aria-label', 'Request options for ' + store.resources.find(resource => resource.id === record.resource).name);
+        summary.setAttribute('aria-label', 'View booking details for ' + store.resources.find(resource => resource.id === record.resource).name);
         summary.setAttribute('aria-haspopup', 'dialog');
+        summary.setAttribute('aria-controls', detailsDialog.id);
         const header = node('div', 'history-card-header');
         const heading = node('div', 'history-card-heading');
         heading.append(node('h3', 'history-card-title', store.resources.find(resource => resource.id === record.resource).name));
@@ -121,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const statusIcon = node('i', 'fa-solid ' + (planned ? 'fa-floppy-disk' : 'fa-circle-check'));
         statusIcon.setAttribute('aria-hidden', 'true');
         badge.append(statusIcon, node('span', '', planned ? 'Plan' : 'Confirmed'));
-        header.append(heading, badge, HistoryRecordPage.menuIcon());
+        header.append(heading, badge);
         const details = node('dl', 'history-card-details booking-card-rows');
         row(details, 'Booking Date', formatDate(record.date));
         row(details, 'Time', `${record.startTime} – ${record.endTime}`);
@@ -129,10 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
         row(details, 'Purpose', record.purpose.trim() || '-');
         row(details, 'Remarks', record.remarks);
         summary.append(header, details);
-        const actions = node('div', 'history-card-actions');
+        const actions = node('div', 'booking-card-actions form-action-row');
         const remove = action(record, 'Delete', 'delete');
+        remove.innerHTML = recordCardActionLabels.delete;
         if (planned) actions.append(action(record, 'Confirm', 'confirm'));
-        else remove.innerHTML = recordCardActionLabels.delete;
         actions.append(remove);
         card.append(summary, actions);
         list.append(card);
@@ -143,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
       list.replaceChildren();
       $('bookingEmpty').hidden = true;
       $('bookingRecordCount').textContent = '—';
+      $('bookingCountLabel').textContent = 'bookings';
       add.disabled = true;
       feedback('Unable to load saved bookings. Please check browser storage and try again.', true);
       return false;
@@ -200,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = event.target.closest('[data-record-id]');
       if (card && !busy) {
         const trigger = card.querySelector('.booking-card-summary');
-        HistoryRecordPage.options({ trigger, details: () => openDetails(card.dataset.recordId, trigger) });
+        openDetails(card.dataset.recordId, trigger);
       }
       return;
     }

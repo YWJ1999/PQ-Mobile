@@ -120,6 +120,13 @@
           <div id="workplaceCalendarGrid" class="attendance-schedule-grid" role="group" aria-label="Calendar dates"></div>
           <p id="workplaceCalendarError" class="workplace-calendar-error" role="status" hidden></p>
         </div>
+        <section id="workplaceDayDetails" class="workplace-day-details" aria-labelledby="workplaceDayDate" hidden>
+          <h3 class="workplace-day-heading">
+            <time id="workplaceDayDate"></time>
+            <span id="workplaceDayToday" class="workplace-day-today" hidden>Today</span>
+          </h3>
+          <div id="workplaceDayBookings"></div>
+        </section>
       </section>
     </main>
     <phone-bottom-nav active="apps"></phone-bottom-nav>
@@ -153,18 +160,6 @@
         <footer class="standard-filter-footer"><button type="submit" id="workplaceCalendarApplyFilter" class="standard-filter-apply">Apply Filter</button></footer>
       </form>
     </div>
-    <dialog id="workplaceBookingDetails" class="attendance-schedule-info-dialog workplace-booking-dialog" aria-labelledby="workplaceBookingDetailsTitle">
-      <section class="attendance-schedule-info-panel">
-        <div class="attendance-schedule-info-handle" aria-hidden="true"></div>
-        <div class="attendance-schedule-info-header">
-          <h3 id="workplaceBookingDetailsTitle">Resource Booking Details</h3>
-          <form method="dialog"><button type="submit" class="attendance-schedule-info-close" aria-label="Close booking details"></button></form>
-        </div>
-        <time id="workplaceBookingDate" class="workplace-booking-date"></time>
-        <p id="workplaceBookingFeedback" class="workplace-booking-feedback" role="status" aria-live="polite" hidden></p>
-        <div id="workplaceBookingRecords"></div>
-      </section>
-    </dialog>
     <dialog id="attendanceScheduleInfo" class="attendance-schedule-info-dialog" aria-labelledby="workplaceCalendarInfoTitle">
       <div class="attendance-schedule-info-panel">
         <div class="attendance-schedule-info-handle" aria-hidden="true"></div>
