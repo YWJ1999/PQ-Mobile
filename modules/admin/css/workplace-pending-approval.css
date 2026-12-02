@@ -8,9 +8,7 @@
 #workplaceApprovalDetails .payroll-approval-details-body { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 24px; }
 #workplaceApprovalDetails .inventory-request-page { flex-shrink: 0; }
 #workplaceApprovalDetails .inventory-request-page .claim-form-card { margin-bottom: 0; }
-.visit-approval-section { margin-bottom: 22px; }
 .workplace-inventory-value { white-space: pre-wrap; overflow-wrap: anywhere; }
-.inventory-request-section :is(.visit-choice, .visit-switch input:disabled) { cursor: default; }
 .workplace-inventory-attachment-title { margin-bottom: 12px; font-size: 13px; }
 #workplaceApprovalDetails .claim-detail-approver-comments { flex-shrink: 0; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 16px; background: var(--bg-card); }
 #workplaceApprovalDetails .claim-detail-approver-comments label { margin: 0 0 8px; color: var(--text-secondary); font-size: 11.5px; font-weight: 800; }

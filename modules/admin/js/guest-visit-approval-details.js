@@ -1,19 +1,23 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const id = new URLSearchParams(location.search).get('id');
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const fromHistory = params.get('source') === 'history';
   const body = document.getElementById('guestApprovalDetailsBody');
   const back = document.getElementById('guestApprovalDetailsBack');
-  const approval = new URL(back.href);
-  if (id) approval.hash = PendingApprovalPage.href('details', id);
-  back.href = approval.href;
+  const parentPage = new URL(fromHistory ? 'history.html' : 'pending-approval.html', location.href);
+  parentPage.searchParams.set('theme', getCurrentTheme());
+  if (id) parentPage.hash = fromHistory ? HistoryRecordPage.href('guest-visit', id) : PendingApprovalPage.href('details', id);
+  back.href = parentPage.href;
+  if (fromHistory) back.setAttribute('aria-label', 'Back to Guest Visit history details');
 
-  // Return to the existing review when this page was opened from an approval.
+  // Restore the originating record and its scroll position when possible.
   const entries = window.navigation?.entries();
   const previous = entries?.[window.navigation.currentEntry?.index - 1]?.url;
   const from = previous || document.referrer;
   if (from && history.length > 1) {
     const source = new URL(from);
-    if (source.origin === approval.origin && source.pathname === approval.pathname &&
-        (!source.hash || source.hash === approval.hash)) {
+    if (source.origin === parentPage.origin && source.pathname === parentPage.pathname &&
+        (!source.hash || source.hash === parentPage.hash)) {
       back.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
@@ -24,7 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let item;
   try {
-    item = WorkplacePendingStore.getPending().find(record => record.id === id && record.kind === 'guest-visit');
+    const records = fromHistory ? WorkplaceHistoryStore.list() : WorkplacePendingStore.getPending();
+    const record = records.find(row => row.id === id && row.kind === 'guest-visit');
+    if (record) item = fromHistory ? WorkplaceHistoryStore.guestSubmission(record) : record;
   } catch {
     body.textContent = 'Unable to load Guest Visit Details.';
     return;
@@ -35,5 +41,5 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const fields = document.createElement('guest-visit-fields');
   body.append(fields);
-  fields.showApprovalDetails(item);
+  fields.showCategoryTabs(item);
 });

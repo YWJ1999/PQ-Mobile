@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const legend = $('recordColourKey').content;
   const legendRows = legend.querySelector('ul');
   const statusFilter = $('historyStatus');
-  const { currentEmployee, referenceNumber } = window.WorkplaceHistoryStore;
+  const { currentEmployee, referenceNumber, fieldValue, submissionDate, guestSubmission } = window.WorkplaceHistoryStore;
   const requested = new URLSearchParams(location.search).get('category');
   let kind;
   const emptyFilter = () => ({ from: '', to: '', status: '', type: '' });
@@ -32,8 +32,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(' Sept ', ' Sep ');
   };
   const fieldMap = row => Object.fromEntries(row.fields);
-  const fieldValue = (fields, ...names) => names.map(name => fields[name]).find(value => String(value || '').trim()) || '';
-  const employeeNumber = value => formatEmployeeNumber(value) || emptyValue;
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -71,22 +69,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
-  function submissionDate(row) {
-    const fields = fieldMap(row);
-    const dates = [row.guestVisit?.submitDate, row.submitDate, row.submittedDate,
-      ...row.fields.filter(([label]) => /^(?:submit|submitted) date$/i.test(label.trim())).map(([, value]) => value),
-      row.guestVisit?.submittedAt, row.submittedAt];
-    const sample = row.id.startsWith('sample-');
-    if (row.kind === 'guest-visit' && (row.status !== 'draft' || sample)) {
-      // Local visits are created on submission. Sample creation times only order the list.
-      dates.push(sample ? '' : row.createdAt, row.date);
-    } else if (row.status !== 'draft') {
-      // The letter and inventory forms save the request day in date, separately from Required By.
-      dates.push(fields['Request Date'], row.date, sample ? '' : row.createdAt);
-    }
-    return dates.find(value => recordSubmitDate.format(value, true)) || '';
-  }
-
   function cardContent(row) {
     const fields = fieldMap(row);
     if (row.kind === 'guest-visit') {
@@ -106,7 +88,8 @@ document.addEventListener('DOMContentLoaded', () => {
         rows: [
           ['Type', fieldValue(fields, 'Type', 'Letter Type') || row.title],
           ['Acknowledged On', date(fieldValue(fields, 'Acknowledged On'))],
-          ['Reason', fieldValue(fields, 'Reason') || emptyValue]
+          ['Reason', fieldValue(fields, 'Reason') || emptyValue],
+          ['Response Date', recordSubmitDate.format(fields['Response Date'], true) || emptyValue]
         ]
       };
     }
@@ -116,119 +99,100 @@ document.addEventListener('DOMContentLoaded', () => {
         ...(fields['Request Date'] ? [['Request Date', date(fields['Request Date'])]] : []),
         ['Quantity', fieldValue(fields, 'Quantity') || emptyValue],
         ['UOM', fieldValue(fields, 'UOM', 'Unit') || emptyValue],
+        ['Required By', date(fields['Required By'])],
         ['Reason', fieldValue(fields, 'Reason') || emptyValue]
       ]
     };
   }
 
-  function appendTable(parent, rows, submitDate) {
-    const table = node('table', 'history-detail-table history-detail-main-table');
-    const tbody = table.createTBody();
-    recordSubmitDate.append(tbody, submitDate);
-    for (const [label, value] of rows) {
-      const tr = tbody.insertRow();
-      const th = node('th', '', label);
-      th.scope = 'row';
-      tr.append(th);
-      const cell = tr.insertCell();
-      cell.dataset.detailField = label;
-      if (value instanceof Node) cell.append(value);
-      else cell.textContent = String(value || emptyValue);
-    }
-    parent.append(table);
-  }
-
-  function splitDescription(value) {
-    return String(value || '').split(/\s*(?:\u2022|\u00e2\u20ac\u00a2)\s*/).map(part => part.trim());
-  }
-
-  function guestSubmission(row, fields) {
-    const saved = row.guestVisit || {};
-    // Earlier visits store times, people and requests as display text.
-    const [startTime, endTime] = fieldValue(fields, 'Visit Time', 'Time').split(/[-–—]/)
-      .map(time => time.trim().replace(/^(\d{2})(\d{2})$/, '$1:$2'));
-    const otherRequest = fieldValue(fields, 'Other Request');
-    const yes = value => value.trim().toLowerCase() === 'yes';
-    const people = pattern => row.fields.filter(([label]) => pattern.test(label)).map(([, value]) => value);
-    return {
-      submitDate: submissionDate(row),
-      visitDate: saved.visitDate ?? (fieldValue(fields, 'Visit Date') || row.date),
-      startTime: saved.startTime ?? startTime,
-      endTime: saved.endTime ?? endTime,
-      totalGuest: saved.totalGuest ?? fieldValue(fields, 'Visitor', 'Total Guest'),
-      location: saved.location ?? fieldValue(fields, 'Location'),
-      meal: saved.meal ?? yes(fieldValue(fields, 'Request Meal?', 'Meal')),
-      remarks: saved.remarks ?? fieldValue(fields, 'Remarks', 'Remark'),
-      guests: saved.guests ?? people(/^Guest \d+$/i).map(value => {
-        const [name, company, relation, position] = splitDescription(value);
-        return { name, company, relation, position };
-      }),
-      attendees: saved.attendees ?? people(/^Attendee \d+$/i).map(value => {
-        const [name, empNo, description] = value.split(/\r?\n/);
-        const [department, position] = splitDescription(description);
-        return { name, empNo, department, position };
-      }),
-      otherRequests: saved.otherRequests ?? [
-        ['floor-visit', 'Floor Visit?', /floor visit/i],
-        ['sitting-arrangement', 'Sit Arrange?', /(?:sit|sitting|seating) arrange/i],
-        ['multiple-rooms', 'Multi Room?', /multi(?:ple)? room/i]
-      ].filter(([, label, pattern]) => fields[label]?.trim() ? yes(fields[label]) : pattern.test(otherRequest))
-        .map(([request]) => request),
-      attachments: saved.attachments ?? fieldValue(fields, 'Attachments', 'Attachment', 'FileName')
-        .split(',').map(name => name.trim()).filter(name => name && name.toLowerCase() !== 'none')
-    };
-  }
-
   function guestDetail(row, body) {
-    const fields = fieldMap(row);
-    const empNo = row.guestVisit?.empNo || fieldValue(fields, 'Emp No.', 'Employee No.', 'Emp #', 'Employee #') || currentEmployee.empNo;
-    const name = row.guestVisit?.employeeName || fieldValue(fields, 'Name', 'Employee Name') || currentEmployee.name;
     const form = node('guest-visit-fields', 'guest-visit-page');
     body.append(form);
-    form.showSubmission(guestSubmission(row, fields), date, body, [
-      ['Reference #', referenceNumber(row, fields)],
-      ['Status', recordDetailStatus.create(statuses[row.status]?.[0] || row.status)],
-      ['Requested by', employeeCardHeading.text(empNo, name)]
-    ]);
+    form.showSubmission(guestSubmission(row), date, 'history');
   }
 
-  function letterDetail(row, body) {
-    const fields = fieldMap(row);
-    appendTable(body, [
-      ['Reference #', referenceNumber(row, fields)],
-      ['Status', recordDetailStatus.create(statuses[row.status]?.[0] || row.status)],
-      ['Request Date', date(fieldValue(fields, 'Request Date') || row.date)],
-      ['Type', fieldValue(fields, 'Type', 'Letter Type') || row.title],
-      ['Description', fieldValue(fields, 'Description') || row.title || emptyValue],
-      ['1st Merge Text', fieldValue(fields, '1st Merge Text') || emptyValue],
-      ['2nd Merge Text', fieldValue(fields, '2nd Merge Text') || emptyValue],
-      ['3rd Merge Text', fieldValue(fields, '3rd Merge Text') || emptyValue],
-      ['Reason', fieldValue(fields, 'Reason') || emptyValue],
-      ['Remark', fieldValue(fields, 'Remark', 'Remarks') || emptyValue],
-      ['FileName', fieldValue(fields, 'FileName', 'Attachment', 'Attachments') || emptyValue],
-      ['Acknowledged On', date(fieldValue(fields, 'Acknowledged On'))]
-    ], submissionDate(row));
+  function field(label, value, multiline = false) {
+    const wrapper = node('label', 'claim-field');
+    const control = node(multiline ? 'textarea' : 'input', 'claim-control');
+    control.readOnly = true;
+    if (multiline) control.rows = 3;
+    control.value = value || emptyValue;
+    wrapper.append(node('span', 'claim-field-label', label), control);
+    return wrapper;
   }
 
-  function inventoryDetail(row, body) {
+  function requestDetail(row, body) {
     const fields = fieldMap(row);
-    const detailRows = [
-      ['Reference #', referenceNumber(row, fields)],
-      ['Status', recordDetailStatus.create(statuses[row.status]?.[0] || row.status)],
-      ...(fields['Request Date'] ? [['Request Date', date(fields['Request Date'])]] : []),
-      ['Required By', date(fieldValue(fields, 'Required By'))],
-      ['Inventory Item', fieldValue(fields, 'Inventory Item', 'Request Item', 'Inventory Type') || row.title],
-      ['Quantity', fieldValue(fields, 'Quantity') || emptyValue],
-      ['UOM', fieldValue(fields, 'UOM', 'Unit') || emptyValue],
-      ['Reason', fieldValue(fields, 'Reason') || emptyValue],
-      ['Submitter', employeeNumber(fieldValue(fields, 'Submitter', 'Emp No.', 'Emp #') || currentEmployee.empNo)],
-      ['Remark', fieldValue(fields, 'Remark', 'Remarks') || emptyValue],
-      ['Approver Remark', fieldValue(fields, 'Approver Remark') || emptyValue],
-      ['Is Assigned?', fieldValue(fields, 'Is Assigned?') || 'No']
-    ];
+    const card = node('div', 'claim-form-card');
+    function section(title) {
+      const group = node('section', row.kind + '-section');
+      const stack = node('div', 'claim-form-stack');
+      group.append(node('h2', 'form-section-heading', title), stack);
+      card.append(group);
+      return stack;
+    }
+    const documentInfo = section('Document Information');
+    documentInfo.append(
+      field('Submit Date', recordSubmitDate.format(submissionDate(row), true)),
+      field('Reference No.', referenceNumber(row, fields)),
+      field('Status', statuses[row.status]?.[0] || row.status)
+    );
+    const empNo = formatEmployeeNumber(fieldValue(fields, 'Employee#', 'Employee #', 'Emp No.', 'Employee No.', 'Emp #', 'Submitter') || row.empNo || currentEmployee.empNo);
+    const employeeName = fieldValue(fields, 'Name', 'Employee Name') || row.employeeName || (empNo === currentEmployee.empNo ? currentEmployee.name : '');
+    section('Employee Information').append(
+      field('Employee#', empNo),
+      field('Name', employeeName)
+    );
+    if (row.kind === 'inventory-request') inventoryDetail(row, fields, section('Request Details'));
+    else letterDetail(row, fields, section);
+    body.append(card);
+  }
+
+  function letterDetail(row, fields, section) {
+    const acknowledged = recordSubmitDate.format(fieldValue(fields, 'Acknowledge Date', 'Acknowledged On'), true);
+    section('Response Detail').append(
+      field('Response', fields.Response, true),
+      field('Response Date', recordSubmitDate.format(fields['Response Date'], true)),
+      field('Acknowledgement', fieldValue(fields, 'Acknowledgement', 'Acknowledgment') || (acknowledged && 'Acknowledged')),
+      field('Acknowledge Date', acknowledged)
+    );
+    section('Letter Details').append(
+      field('Letter Type', fieldValue(fields, 'Type', 'Letter Type') || row.title),
+      field('Description', fields.Description ?? row.title),
+      field('1st Merge Text', fields['1st Merge Text'], true),
+      field('2nd Merge Text', fields['2nd Merge Text'], true),
+      field('3rd Merge Text', fields['3rd Merge Text'], true),
+      field('Reason', fields.Reason),
+      field('Remarks', fieldValue(fields, 'Remark', 'Remarks'), true),
+      field('File Name', fieldValue(fields, 'FileName', 'Attachment', 'Attachments'))
+    );
+  }
+
+  function inventoryDetail(row, fields, stack) {
+    const assigned = node('label', 'visit-choice');
+    const toggle = node('span', 'visit-switch');
+    const input = node('input');
+    input.type = 'checkbox';
+    input.setAttribute('role', 'switch');
+    input.checked = /^(yes|true|1)$/i.test(fieldValue(fields, 'Is Assigned?').trim());
+    input.disabled = true;
+    const track = node('span', 'visit-switch-track');
+    track.setAttribute('aria-hidden', 'true');
+    toggle.append(input, track);
+    assigned.append(node('span', '', 'Is Assigned?'), toggle);
+    if (fields['Request Date']) stack.append(field('Request Date', date(fields['Request Date'])));
+    stack.append(
+      field('Request Item', fieldValue(fields, 'Inventory Item', 'Request Item', 'Inventory Type') || row.title),
+      field('Quantity', fields.Quantity),
+      field('Required By', date(fields['Required By'])),
+      field('Unit of Measure', fieldValue(fields, 'UOM', 'Unit', 'Unit of Measure')),
+      field('Reason', fields.Reason),
+      assigned,
+      field('Remarks', fieldValue(fields, 'Remark', 'Remarks'), true),
+      field('Approver Remark', fields['Approver Remark'], true)
+    );
     const attachment = fieldValue(fields, 'Attachment', 'Attachments', 'FileName');
-    if (attachment && attachment.toLowerCase() !== 'none') detailRows.push(['Attachments', attachment]);
-    appendTable(body, detailRows, submissionDate(row));
+    if (attachment && attachment.toLowerCase() !== 'none') stack.append(field('Attachments', attachment));
   }
 
   function recordType(row) {
@@ -326,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const description = actionDescription(row);
       main.setAttribute('aria-label', `Request options for ${description}`);
       HistoryRecordPage.bindOptions(main, {
-        workflow: () => {
+        workflow: row.kind === 'letter-request' ? null : () => {
           const store = window.WorkplacePendingStore;
           const request = store.list().find(item => item.kind === row.kind &&
             (item.id === row.id || (reference !== emptyValue && item.reference === reference)));
@@ -400,11 +364,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderDetails(row) {
     $('historyDetailTitle').textContent = row.kind === 'inventory-request' ? 'Inventory Details' : labels[row.kind] + ' Details';
     const body = $('historyDetailBody');
-    body.toggleAttribute('data-detail-form-layout', row.kind === 'guest-visit');
+    body.classList.toggle('letter-request-page', row.kind === 'letter-request');
+    body.classList.toggle('inventory-request-page', row.kind === 'inventory-request');
     body.replaceChildren();
     if (row.kind === 'guest-visit') guestDetail(row, body);
-    else if (row.kind === 'letter-request') letterDetail(row, body);
-    else inventoryDetail(row, body);
+    else requestDetail(row, body);
     appendHistoryActions($('historyDetailActions'), row, 'detail');
   }
 

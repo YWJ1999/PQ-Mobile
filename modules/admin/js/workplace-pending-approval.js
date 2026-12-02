@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       const fields = document.createElement('guest-visit-fields');
       visit.append(fields);
-      fields.showApproval(item, date);
+      fields.showSubmission(item, date);
     }
     const commentLabel = node('label', 'workplace-approval-comment-label', 'Approver Action Comments');
     commentLabel.htmlFor = 'approvalComments';

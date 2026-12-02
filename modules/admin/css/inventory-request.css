@@ -1,3 +1,4 @@
+.inventory-request-section :is(.visit-choice, .visit-switch input:disabled) { cursor: default; }
 .inventory-request-page [hidden] { display: none !important; }
 .inventory-request-page .admin-content { padding: 18px 18px 106px; scroll-padding-block: 16px; }
 .inventory-request-page .claim-form-card { padding: 20px; border-radius: 24px; margin-bottom: 20px; }

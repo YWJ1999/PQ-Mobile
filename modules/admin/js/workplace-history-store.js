@@ -11,7 +11,7 @@
     return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
   }
   function referenceNumber(row, fields = Object.fromEntries(row.fields)) {
-    const explicit = ['Reference #', 'Reference No.', 'Reference'].map(key => fields[key]).find(value => String(value || '').trim());
+    const explicit = ['Reference #', 'Reference#', 'Reference No.', 'Reference'].map(key => fields[key]).find(value => String(value || '').trim());
     if (explicit) return explicit;
     if (row.id.startsWith('sample-')) return '—';
     const seed = String(row.id || row.createdAt || row.date || row.title);
@@ -24,6 +24,69 @@
     const digits = (timestamp + String(hash >>> 0).padStart(10, '0')).slice(-13).padStart(13, '0');
     return (referencePrefixes[row.kind] || 'REQ') + digits;
   }
+  const fieldValue = (fields, ...names) => names.map(name => fields[name]).find(value => String(value || '').trim()) || '';
+  function submissionDate(row, fields = Object.fromEntries(row.fields)) {
+    const dates = [row.guestVisit?.submitDate, row.submitDate, row.submittedDate,
+      ...row.fields.filter(([label]) => /^(?:submit|submitted) date$/i.test(label.trim())).map(([, value]) => value),
+      row.guestVisit?.submittedAt, row.submittedAt];
+    const sample = row.id.startsWith('sample-');
+    if (row.kind === 'guest-visit' && (row.status !== 'draft' || sample)) {
+      // Local visits are created on submission. Sample creation times only order the list.
+      dates.push(sample ? '' : row.createdAt, row.date);
+    } else if (row.status !== 'draft') {
+      // The letter and inventory forms save the request day in date, separately from Required By.
+      dates.push(fields['Request Date'], row.date, sample ? '' : row.createdAt);
+    }
+    return dates.find(value => recordSubmitDate.format(value, true)) || '';
+  }
+
+  function splitDescription(value) {
+    return String(value || '').split(/\s*(?:\u2022|\u00e2\u20ac\u00a2)\s*/).map(part => part.trim());
+  }
+
+  function guestSubmission(row) {
+    const fields = Object.fromEntries(row.fields);
+    const saved = row.guestVisit || {};
+    // Earlier visits store times, people and requests as display text.
+    const [startTime, endTime] = fieldValue(fields, 'Visit Time', 'Time').split(/[-–—]/)
+      .map(time => time.trim().replace(/^(\d{2})(\d{2})$/, '$1:$2'));
+    const otherRequest = fieldValue(fields, 'Other Request');
+    const yes = value => value.trim().toLowerCase() === 'yes';
+    const people = pattern => row.fields.filter(([label]) => pattern.test(label)).map(([, value]) => value);
+    return {
+      id: row.id,
+      reference: referenceNumber(row, fields),
+      status: recordReviewStatusLabel(row.status.charAt(0).toUpperCase() + row.status.slice(1)),
+      empNo: saved.empNo || fieldValue(fields, 'Emp No.', 'Employee No.', 'Emp #', 'Employee #') || currentEmployee.empNo,
+      employeeName: saved.employeeName || fieldValue(fields, 'Name', 'Employee Name') || currentEmployee.name,
+      submitDate: submissionDate(row, fields),
+      visitDate: saved.visitDate ?? (fieldValue(fields, 'Visit Date') || row.date),
+      startTime: saved.startTime ?? startTime,
+      endTime: saved.endTime ?? endTime,
+      totalGuest: saved.totalGuest ?? fieldValue(fields, 'Visitor', 'Total Guest'),
+      location: saved.location ?? fieldValue(fields, 'Location'),
+      meal: saved.meal ?? yes(fieldValue(fields, 'Request Meal?', 'Meal')),
+      remarks: saved.remarks ?? fieldValue(fields, 'Remarks', 'Remark'),
+      guests: saved.guests ?? people(/^Guest \d+$/i).map(value => {
+        const [name, company, relation, position] = splitDescription(value);
+        return { name, company, relation, position };
+      }),
+      attendees: saved.attendees ?? people(/^Attendee \d+$/i).map(value => {
+        const [name, empNo, description] = value.split(/\r?\n/);
+        const [department, position] = splitDescription(description);
+        return { name, empNo, department, position };
+      }),
+      otherRequests: saved.otherRequests ?? [
+        ['floor-visit', 'Floor Visit?', /floor visit/i],
+        ['sitting-arrangement', 'Sit Arrange?', /(?:sit|sitting|seating) arrange/i],
+        ['multiple-rooms', 'Multi Room?', /multi(?:ple)? room/i]
+      ].filter(([, label, pattern]) => fields[label]?.trim() ? yes(fields[label]) : pattern.test(otherRequest))
+        .map(([request]) => request),
+      attachments: saved.attachments ?? fieldValue(fields, 'Attachments', 'Attachment', 'FileName')
+        .split(',').map(name => name.trim()).filter(name => name && name.toLowerCase() !== 'none')
+    };
+  }
+
   function validRecord(row) {
     return row && kinds.includes(row.kind) && statuses.includes(row.status)
       && typeof row.id === 'string' && typeof row.title === 'string' && typeof row.date === 'string'
@@ -35,6 +98,12 @@
     const records = JSON.parse(raw);
     if (!Array.isArray(records)) throw new Error('Invalid Workplace history data.');
     const rows = records.filter(validRecord);
+    const sample = rows.find(row => row.id === 'sample-guest-0001' && row.kind === 'guest-visit' && !row.guestVisit);
+    const placeholder = sample?.fields.find(([label, value]) => label === 'Guest 1' && value === '66 • 55 • Customer • 77');
+    if (placeholder) {
+      placeholder[1] = 'Aina Rahman • Bayu Office Supplies • Customer • Procurement Manager';
+      localStorage.setItem(key, JSON.stringify(records));
+    }
     if (rows.some(row => row.guestVisit && row.status === 'submitted')) {
       const decisions = guestDecisions || window.WorkplacePendingStore?.guestDecisions() || new Map();
       rows.forEach(row => {
@@ -137,5 +206,6 @@
     localStorage.setItem(key, JSON.stringify(rows));
     return record;
   }
-  window.WorkplaceHistoryStore = { list, save, counts, ensureSamples, migrateCancelledToSubmitted, setStatus, currentEmployee, referenceNumber };
+  window.WorkplaceHistoryStore = { list, save, counts, ensureSamples, migrateCancelledToSubmitted, setStatus, currentEmployee, referenceNumber,
+    fieldValue, submissionDate, guestSubmission };
 })();

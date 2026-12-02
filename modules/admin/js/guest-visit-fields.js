@@ -205,7 +205,7 @@
       this.updateCounts(item.guests.length, item.attendees.length);
     }
 
-    showApproval(item, formatDate) {
+    showSubmission(item, formatDate, source = 'approval') {
       this.fillSubmission(item, formatDate);
       this.updateCounts(item.guests.length, item.attendees.length);
       const general = this.querySelector('#visitPanel-general');
@@ -223,7 +223,7 @@
       ];
       const visitHeading = card.querySelector('h2');
       for (const [title, fields] of sections) {
-        const section = node('section', 'visit-approval-section');
+        const section = node('section', 'visit-submission-section');
         const stack = node('div', 'claim-form-stack');
         for (const [label, value] of fields) {
           const field = node('label', 'claim-field');
@@ -241,13 +241,14 @@
       const link = node('a', summary.className);
       link.id = summary.id;
       const query = new URLSearchParams({ id: item.id, theme: getCurrentTheme() });
+      if (source === 'history') query.set('source', 'history');
       link.href = 'guest-visit-approval-details.html?' + query;
       link.append(...summary.childNodes);
       summary.replaceWith(link);
       this.showPanels([general]);
     }
 
-    showApprovalDetails(item) {
+    showCategoryTabs(item) {
       this.fillCategories(item);
       const panels = this.querySelectorAll('#visitPanel-guest, #visitPanel-attendee, #visitPanel-other');
       const tabs = node('div', 'payroll-pending-tabs');
@@ -272,40 +273,6 @@
         panel.hidden = false;
       }
       this.replaceChildren(...panels);
-    }
-
-    showSubmission(item, formatDate, scrollArea, requestDetails = []) {
-      this.fillSubmission(item, formatDate);
-      this.fillCategories(item);
-      const $ = id => this.querySelector('#' + id);
-      const general = $('visitPanel-general');
-      const stack = general.querySelector('.claim-form-stack');
-      stack.prepend(recordSubmitDate.form(item.submitDate));
-      if (requestDetails.length) {
-        const metadata = detailRows(requestDetails);
-        metadata.className = 'visit-submission-meta';
-        stack.prepend(metadata);
-      }
-
-      const showTab = (name, focus = false) => {
-        this.selectStep(name);
-        scrollArea.scrollTop = 0;
-        if (focus) $('visitTab-' + name).focus({ preventScroll: true });
-      };
-      this.bindSteps(showTab);
-      this.querySelector('.visit-category-note').textContent = 'Select a category to view its details.';
-      $('visitCategoriesBack').querySelector('span').textContent = 'Back to General';
-      $('visitSummaryDetails').addEventListener('click', () => {
-        general.hidden = true;
-        $('visitCategories').hidden = false;
-        scrollArea.scrollTop = 0;
-        this.querySelector('[data-visit-category]').focus({ preventScroll: true });
-      });
-      this.querySelectorAll('[data-visit-category]').forEach(button => {
-        button.addEventListener('click', () => showTab(button.dataset.visitCategory, true));
-      });
-      $('visitCategoriesBack').addEventListener('click', () => showTab('general', true));
-      $('visitCategoriesNext').addEventListener('click', () => showTab('guest', true));
     }
 
     bindSteps(showTab) {
