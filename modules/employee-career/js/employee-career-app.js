@@ -123,7 +123,7 @@
       button.querySelector('strong').textContent = count;
       button.classList.toggle('is-empty', count === 0);
       button.setAttribute('aria-label', `${label}, ${count} ${unit}`);
-      button.addEventListener('click', () => {
+      function selectGroup() {
         for (const tab of buttons) {
           tab.classList.toggle('is-current', tab === button);
           tab.setAttribute('aria-pressed', String(tab === button));
@@ -150,8 +150,12 @@
         };
         setExpanded(false);
         preview.hidden = false;
+      }
+      button.addEventListener('click', () => {
+        selectGroup();
         preview.scrollIntoView({ block: 'nearest' });
       });
+      if (group === 'expired') selectGroup();
     }
   }
 
