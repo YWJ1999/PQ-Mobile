@@ -40,7 +40,7 @@
   let modal = null;
   let opener = null;
   let inerted = [];
-  let pendingWhereaboutDelete = null;
+  let pendingDelete = null;
   const date = value => value ? new Date(value + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '\u2014';
   const months = Array.from({length:12}, (_, index) => new Date(2026,index,1).toLocaleDateString('en-GB',{month:'long'}));
   function statusPill(key, label, icon) {
@@ -132,7 +132,6 @@
       if (kind === 'feedback') {
         return `<article class="history-card-item career-history-feedback-card" data-status="${feedback.statusTones[feedbackLabel]}" data-record-id="${escape(row.id)}">
           <a class="career-history-card-open" aria-label="View ${escape(title)} feedback details" data-history-link href="${escape(HistoryRecordPage.href(kind, row.id))}">${content}</a>
-          <div class="career-history-card-actions"><a class="career-history-edit-btn" data-edit-feedback="${escape(row.id)}" href="individual/feedback.html?edit=${encodeURIComponent(row.id)}&theme=${theme()}" aria-label="Edit ${escape(title)} feedback">${recordCardActionLabels.edit}</a></div>
         </article>`;
       }
       if (kind === 'whereabout') {
@@ -149,21 +148,9 @@
       const type = labels[kind];
       link.querySelector('.history-card-header').append(HistoryRecordPage.menuIcon());
       link.setAttribute('aria-label', 'Request options for ' + (row.reference || row.title || row.description || type));
-      let workflow;
-      if (isRequestKind()) workflow = () => EmployeeCareerApprovalWorkflow.model(row, type);
-      if (kind === 'feedback') {
-        workflow = () => ({
-          status: feedback.statusLabel(row), reviewLabel: 'Feedback review',
-          submittedAt: row.submitDate, actor: row.name,
-          actionDate: row.reviewedDate,
-          ...(typeof row.workflow === 'object' && row.workflow),
-          levels: workflowRecordedLevels(row),
-          approvers: workflowAssignedApprovers(row),
-          approver: row.workflow?.approver || row.approver || row.reviewedBy,
-          history: workflowHistoryResponse(row)
-        });
-      }
-      HistoryRecordPage.bindOptions(link, { workflow });
+      HistoryRecordPage.bindOptions(link, isRequestKind()
+        ? { workflow: () => EmployeeCareerApprovalWorkflow.model(row, type) }
+        : {});
     });
   }
 
@@ -188,44 +175,46 @@
     else (document.querySelector(`[data-history-kind="${kind}"]`) || $('historyFilterTrigger')).focus();
   }
 
-  function requestWhereaboutDelete(row) {
+  function requestDelete(row) {
     if (!row) return;
-    const context = { row, trigger: document.activeElement, fromDetails: HistoryRecordPage.active };
     closeModal();
-    pendingWhereaboutDelete = context;
-    $('whereaboutDeleteMessage').textContent = `Delete "${row.description}" on ${date(row.date)}?`;
+    pendingDelete = { kind, id: row.id, fromDetails: HistoryRecordPage.active };
+    $('whereaboutDeleteTitle').textContent = `Delete ${labels[kind]}?`;
+    $('whereaboutDeleteMessage').textContent = kind === 'feedback'
+      ? `Delete "${row.title}"?` : `Delete "${row.description}" on ${date(row.date)}?`;
     $('whereaboutDeleteError').hidden = true;
     showModal($('whereaboutDeleteOverlay'), $('whereaboutDeleteCancel'));
   }
 
-  function cancelWhereaboutDelete() {
-    const context = pendingWhereaboutDelete;
-    pendingWhereaboutDelete = null;
+  function cancelDelete() {
+    pendingDelete = null;
     closeModal();
-    if (context?.fromDetails) {
-      activeRecord = context.row;
-      renderDetails();
-      $('historyDeleteWhereabout').focus({ preventScroll: true });
-    } else if (context?.trigger?.isConnected) context.trigger.focus({ preventScroll: true });
   }
 
-  function confirmWhereaboutDelete() {
-    if (!pendingWhereaboutDelete) return;
+  function confirmDelete() {
+    if (!pendingDelete) return;
+    const { kind: recordKind, id, fromDetails } = pendingDelete;
     try {
-      const deleted = deletedWhereabouts();
-      deleted.add(pendingWhereaboutDelete.row.id);
-      localStorage.setItem(whereaboutDeletedKey, JSON.stringify([...deleted]));
+      if (recordKind === 'feedback') {
+        feedback.remove(id);
+        records.feedback = feedback.all();
+        refreshFeedbackFilters();
+      } else {
+        const deleted = deletedWhereabouts();
+        deleted.add(id);
+        localStorage.setItem(whereaboutDeletedKey, JSON.stringify([...deleted]));
+        records.whereabout = readWhereabouts();
+      }
     } catch {
       $('whereaboutDeleteError').textContent = 'Unable to delete this record. Please try again.';
       $('whereaboutDeleteError').hidden = false;
       return;
     }
-    if (pendingWhereaboutDelete.fromDetails) HistoryRecordPage.back();
-    records.whereabout = readWhereabouts();
-    pendingWhereaboutDelete = null;
+    pendingDelete = null;
+    closeModal();
     activeRecord = null;
     render();
-    closeModal();
+    if (fromDetails) HistoryRecordPage.back();
   }
 
   function selectOptions(id,label,values) {
@@ -268,14 +257,20 @@
     }
   }
 
-  function formField(label, value) {
+  function formField(label, value, textareaId) {
     const field = document.createElement('div');
     field.className = 'employee-career-field';
-    const caption = document.createElement('span');
+    const caption = document.createElement(textareaId ? 'label' : 'span');
     caption.className = 'employee-career-label';
     caption.textContent = label;
-    const control = document.createElement('div');
+    const control = document.createElement(textareaId ? 'textarea' : 'div');
     control.className = 'employee-career-control';
+    if (textareaId) {
+      control.id = textareaId;
+      control.readOnly = true;
+      control.rows = 3;
+      caption.htmlFor = textareaId;
+    }
     control.textContent = value == null || value === '' ? '—' : String(value);
     field.append(caption, control);
     return field;
@@ -302,18 +297,39 @@
     return card;
   }
 
+  function feedbackTabs(card, review) {
+    const layout = $('historyFeedbackTabs').content.cloneNode(true);
+    const editor = layout.querySelector('#historyFeedbackEditor');
+    editor.prepend(card);
+    editor.append($('historyDetailActions'));
+    layout.querySelector('#historyReviewPanel').append(review);
+    const tabs = [...layout.querySelectorAll('[role="tab"]')];
+    function selectTab(selected) {
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        $(tab.getAttribute('aria-controls')).hidden = !active;
+      }
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', event => {
+        const other = tabs[1 - index];
+        const next = { ArrowLeft: other, ArrowRight: other, Home: tabs[0], End: tabs[1] }[event.key];
+        if (!next) return;
+        event.preventDefault();
+        selectTab(next);
+        next.focus();
+      });
+    });
+    return layout;
+  }
+
   function renderRequestForm(row, isFeedback) {
     const view = document.createElement('div');
     view.className = 'employee-career-form-page career-history-request-form';
-    const header = document.createElement('header');
-    header.className = 'career-history-form-identity';
-    const employee = employeeCardHeading.text(row.empNo, row.name ?? row.employeeName);
-    if (employee) {
-      const heading = document.createElement('h2');
-      heading.textContent = employee;
-      header.append(heading);
-    }
-    header.append(recordDetailStatus.create(isFeedback ? feedback.statusLabel(row) : row.status || 'Pass'));
 
     const form = formCard(isFeedback ? 'Feedback Details' : 'Whereabout Details');
     const submitDate = recordSubmitDate.form(row.submitDate || row.submittedDate);
@@ -321,49 +337,43 @@
     form.append(submitDate);
     const reference = row.referenceNo || row.reference || row.docRef;
     if (reference) form.append(formField('Reference No.', reference));
-    view.append(header, form);
 
     if (isFeedback) {
-      const attachments = [].concat(row.attachments || [])
-        .map(file => typeof file === 'string' ? file : file?.name).filter(Boolean);
-      form.append(
-        formGrid(formField('Feedback Type', row.type), formField('Category', row.category)),
-        formField('Title', row.title),
-        formGrid(formField('Feedback Date 1', date(row.feedbackDate1)), formField('Feedback Date 2', date(row.feedbackDate2))),
-        formGrid(formField('Reference 1', row.reference1), formField('Reference 2', row.reference2)),
-        formField('Your Feedback', row.note ?? row.feedbackNote ?? row.feedback),
-        formField('Remarks', row.remarks ?? row.feedbackRemarks),
-        formField('Attachments', attachments.join('\n') || 'No attachments')
+      const fields = document.createElement('employee-feedback-fields');
+      fields.loadRecord(row);
+      form.append(formField('Status', feedback.statusLabel(row)), fields);
+      const review = formCard('Review Information');
+      review.append(
+        formGrid(formField('Rating', row.rating), formField('Reward', row.reward)),
+        formGrid(formField('Reviewed By', row.reviewedBy), formField('Reviewed Date', date(row.reviewedDate))),
+        formField('Reviewer Comment', row.reviewerComment, 'historyReviewerComment')
       );
-      const reviewFields = [
-        ['Reviewer Comment', row.reviewerComment], ['Reviewed By', row.reviewedBy],
-        ['Reviewed Date', row.reviewedDate && date(row.reviewedDate)], ['Rating', row.rating], ['Reward', row.reward]
-      ].filter(([, value]) => value != null && value !== '');
-      if (reviewFields.length) {
-        const review = formCard('Review Information');
-        review.append(...reviewFields.map(([label, value]) => formField(label, value)));
-        view.append(review);
-      }
+      view.append(feedbackTabs(form, review));
     } else {
       form.append(
+        formField('Status', row.status || 'Pass'),
         formGrid(formField('Start Date', date(row.startDate || row.fromDate || row.date)), formField('End Date', date(row.endDate || row.toDate || row.date))),
         formGrid(formField('Start Time', row.startTime), formField('End Time', row.endTime)),
         formField('Location', row.location || row.description),
         formField('State', row.state),
         formGrid(formField('Project', row.project), formField('Task', row.task)),
-        formField('Remarks', row.remarks)
+        formField('Remarks', row.remarks, 'historyWhereaboutRemarks')
       );
       if (row.location && row.description && row.location !== row.description) form.append(formField('Description', row.description));
+      view.append(form, $('historyDetailActions'));
     }
     return view;
   }
 
   function renderDetails() {
     const row = activeRecord;
-    $('historyDetailActions').hidden = isRequestKind();
+    const body = $('historyDetailBody');
+    const actions = $('historyDetailActions');
+    if (isRequestKind() && body.contains(actions)) body.after(actions);
+    actions.hidden = isRequestKind();
     $('historyEditFeedback').hidden = kind !== 'feedback';
+    $('historyDeleteFeedback').hidden = kind !== 'feedback';
     $('historyDeleteWhereabout').hidden = kind !== 'whereabout';
-    if (kind === 'feedback') $('historyEditFeedback').href = `individual/feedback.html?edit=${encodeURIComponent(row.id)}&theme=${theme()}`;
     $('historyDetailsModal').classList.toggle('cv-history-mobile-sheet', kind === 'cv-change-request');
     $('historyDetailsModal').classList.toggle('career-plan-history-details', kind === 'career-plan');
     $('historyDetailTitle').textContent = kind === 'feedback' ? 'Feedback Detail' : kind === 'whereabout' ? 'Whereabout History Details' : kind === 'career-plan' ? 'Career Plan Details' : 'CV Change Request Details';
@@ -372,7 +382,7 @@
       return;
     }
     if (kind === 'feedback' || kind === 'whereabout') {
-      $('historyDetailBody').replaceChildren(renderRequestForm(row, kind === 'feedback'));
+      body.replaceChildren(renderRequestForm(row, kind === 'feedback'));
       return;
     }
     const fields = [['Name',row.name],['Status',row.status || 'Submitted'],['Emp No.',row.empNo],['Position',row.position],['Department',row.department],['Career Path',row.careerPath],['Next Position',row.nextPosition],['Target Date',date(row.targetDate)],['Justification',row.justification],['Action Plan',row.actionPlan],['Development Needs',row.developmentNeeds],['Remarks',row.remarks],['Attachments',row.attachments?.length ? row.attachments.map(file=>file.name).join(', ') : 'No Data of Attachments']];
@@ -398,26 +408,29 @@
     $('careerHistoryList').addEventListener('click',event => {
       const deleteButton = event.target.closest('[data-delete-whereabout]');
       if (deleteButton && kind === 'whereabout') {
-        requestWhereaboutDelete(records.whereabout.find(row => row.id === deleteButton.dataset.deleteWhereabout));
-        return;
-      }
-      if (event.target.closest('[data-edit-feedback]')) {
-        const link = event.target.closest('[data-edit-feedback]');
-        const url = new URL(link.href);
-        url.searchParams.set('theme', theme());
-        link.href = url.href;
-        return;
+        requestDelete(records.whereabout.find(row => row.id === deleteButton.dataset.deleteWhereabout));
       }
     });
     $('historyFilterTrigger').addEventListener('click',() => {fillFilter(); showModal($('historyFilterModal'),$('closeHistoryFilter'));});
-    $('historyDeleteWhereabout').addEventListener('click', () => { if (kind === 'whereabout') requestWhereaboutDelete(activeRecord); });
-    $('whereaboutDeleteConfirm').addEventListener('click', confirmWhereaboutDelete);
-    [$('whereaboutDeleteCancel'), $('whereaboutDeleteClose')].forEach(button => button.addEventListener('click', cancelWhereaboutDelete));
-    $('whereaboutDeleteOverlay').addEventListener('click', event => { if (event.target === $('whereaboutDeleteOverlay')) cancelWhereaboutDelete(); });
-    $('historyEditFeedback').addEventListener('click', event => {
-      if (kind !== 'feedback' || !activeRecord) { event.preventDefault(); return; }
-      $('historyEditFeedback').href = `individual/feedback.html?edit=${encodeURIComponent(activeRecord.id)}&theme=${theme()}`;
-      closeModal();
+    $('historyDeleteFeedback').addEventListener('click', () => { if (kind === 'feedback') requestDelete(activeRecord); });
+    $('historyDeleteWhereabout').addEventListener('click', () => { if (kind === 'whereabout') requestDelete(activeRecord); });
+    $('whereaboutDeleteConfirm').addEventListener('click', confirmDelete);
+    [$('whereaboutDeleteCancel'), $('whereaboutDeleteClose')].forEach(button => button.addEventListener('click', cancelDelete));
+    $('whereaboutDeleteOverlay').addEventListener('click', event => { if (event.target === $('whereaboutDeleteOverlay')) cancelDelete(); });
+    $('historyDetailBody').addEventListener('submit', event => {
+      const editor = event.target;
+      if (editor.id !== 'historyFeedbackEditor') return;
+      event.preventDefault();
+      try {
+        feedback.update(activeRecord.id, editor.querySelector('employee-feedback-fields').readChanges());
+      } catch {
+        editor.querySelector('[role="alert"]').hidden = false;
+        return;
+      }
+      records.feedback = feedback.all();
+      refreshFeedbackFilters();
+      render();
+      HistoryRecordPage.back();
     });
     $('historyDetailBody').addEventListener('click', event => {
       const familyMember = event.target.closest('[data-cv-family-member]');
@@ -473,7 +486,7 @@
     $('historyFilterModal').addEventListener('click', event => { if (event.target === event.currentTarget) closeModal(); });
     document.addEventListener('keydown',event => {
       if (!modal) return;
-      if (event.key === 'Escape') {event.preventDefault(); if (modal === $('whereaboutDeleteOverlay')) cancelWhereaboutDelete(); else closeModal();}
+      if (event.key === 'Escape') {event.preventDefault(); if (modal === $('whereaboutDeleteOverlay')) cancelDelete(); else closeModal();}
       if (event.key !== 'Tab' || !modal) return;
       const focusable = Array.from(modal.querySelectorAll('button, input, select, textarea, a[href]')).filter(node=>!node.disabled && node.tabIndex >= 0 && node.getClientRects().length);
       const first = focusable[0], last = focusable.at(-1);

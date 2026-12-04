@@ -56,14 +56,15 @@
 
       const name = document.createElement('span');
       if (sharedStyle) name.className = 'form-attachment-file-name';
-      name.textContent = file.name;
-      name.title = file.name;
+      const fileName = typeof file === 'string' ? file : file.name;
+      name.textContent = fileName;
+      name.title = fileName;
 
       const remove = document.createElement('button');
       remove.type = 'button';
       if (sharedStyle) remove.className = 'form-attachment-remove';
       remove.dataset.removeFile = String(index);
-      remove.setAttribute('aria-label', `Remove ${file.name}`);
+      remove.setAttribute('aria-label', `Remove ${fileName}`);
       remove.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
 
       row.append(icon, name, remove);
@@ -71,18 +72,17 @@
     });
   }
 
-  function initAttachments(form, fileIds, listId, initialFiles = []) {
-    const list = document.getElementById(listId);
-    if (!form || !list) return;
-    let files = [...initialFiles];
-    if (files.length) renderAttachments(list, files);
+  function initAttachments(form, fileIds, listId) {
+    const list = form.querySelector('#' + listId);
+    if (!list) return;
+    let files = [];
 
     form.querySelectorAll('[data-file-picker]').forEach(button => {
-      button.addEventListener('click', () => document.getElementById(button.dataset.filePicker)?.click());
+      button.addEventListener('click', () => form.querySelector('#' + button.dataset.filePicker)?.click());
     });
 
     fileIds.forEach(id => {
-      document.getElementById(id)?.addEventListener('change', event => {
+      form.querySelector('#' + id)?.addEventListener('change', event => {
         files = files.concat(Array.from(event.target.files || []));
         renderAttachments(list, files);
         event.target.value = '';
@@ -95,7 +95,15 @@
       files.splice(Number(button.dataset.removeFile), 1);
       renderAttachments(list, files);
     });
-    return () => files;
+    return {
+      load(attachments) {
+        files = [...attachments];
+        renderAttachments(list, files);
+      },
+      read() {
+        return files.map(file => file instanceof File ? { name: file.name, size: file.size, type: file.type } : file);
+      }
+    };
   }
 
   function bindSubmit(form, message) {
@@ -126,7 +134,7 @@
     if (!form) return;
     const editId = params.get('edit');
     const record = editId ? window.EmployeeCareerFeedbackStore?.all().find(row => row.id === editId) : null;
-    const attachments = initAttachments(form, ['feedbackFiles', 'feedbackCamera'], 'feedbackAttachments', record?.attachments || []);
+    const fields = form.querySelector('employee-feedback-fields');
     if (!editId) { bindSubmit(form, 'Feedback submitted successfully'); return; }
     document.querySelector('h1').textContent = 'Edit Feedback';
     const submit = document.getElementById('feedbackSubmit');
@@ -141,25 +149,12 @@
       showToast('Feedback record not found');
       return;
     }
-    const fields = {
-      feedbackType: 'type', feedbackCategory: 'category', feedbackTitle: 'title',
-      feedbackDate1: 'feedbackDate1', feedbackDate2: 'feedbackDate2',
-      feedbackReference1: 'reference1', feedbackReference2: 'reference2',
-      feedbackBody: 'note', feedbackRemarks: 'remarks'
-    };
-    Object.entries(fields).forEach(([id, property]) => {
-      const field = document.getElementById(id);
-      const value = record[property] || '';
-      if (field.tagName === 'SELECT' && value && ![...field.options].some(option => option.value === value)) field.add(new Option(value, value));
-      field.value = value;
-    });
+    fields.loadRecord(record);
     form.addEventListener('submit', event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const changes = Object.fromEntries(Object.entries(fields).map(([id, property]) => [property, document.getElementById(id).value.trim()]));
-      changes.attachments = attachments().map(file => file instanceof File ? { name: file.name, size: file.size, type: file.type } : file);
       try {
-        window.EmployeeCareerFeedbackStore.update(editId, changes);
+        window.EmployeeCareerFeedbackStore.update(editId, fields.readChanges());
         window.location.href = document.querySelector('.form-cancel-btn').href;
       } catch {
         showToast('Unable to save feedback. Please try again.');
@@ -266,14 +261,16 @@
   }
 
   function init() {
+    if (!document.body.classList.contains('employee-career-form-page')) return;
     setBackTheme();
     document.querySelectorAll('.employee-career-form-page select.employee-career-control').forEach(select => {
+      if (select.parentElement.classList.contains('employee-career-form-select')) return;
       const wrapper = document.createElement('div');
       wrapper.className = 'employee-career-form-select';
       select.before(wrapper);
       wrapper.append(select);
     });
-    initFeedback();
+    if (document.getElementById('feedbackForm')) customElements.whenDefined('employee-feedback-fields').then(initFeedback);
     initWhereabout();
     initCareerPlan();
     initConfirmStaff();
@@ -283,6 +280,6 @@
     initStaffEngagement();
   }
 
-  window.EmployeeCareerForms = { showToast };
+  window.EmployeeCareerForms = { showToast, initAttachments };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
 })();

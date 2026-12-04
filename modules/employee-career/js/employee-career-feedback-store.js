@@ -12,14 +12,22 @@
     return Object.fromEntries(fields.filter(field => Object.hasOwn(row, field) && (field === 'attachments' ? Array.isArray(row[field]) : typeof row[field] === 'string')).map(field => [field, row[field]]));
   }
   function all() {
-    const edits = new Map(saved().map(row => [row.id, editable(row)]));
-    return (window.EMPLOYEE_CAREER_HISTORY_DATA?.feedback || []).map(row => ({ ...row, ...edits.get(row.id) }));
+    const edits = new Map(saved().map(row => [row.id, row]));
+    return (window.EMPLOYEE_CAREER_HISTORY_DATA?.feedback || [])
+      .filter(row => edits.get(row.id)?.deleted !== true)
+      .map(row => ({ ...row, ...editable(edits.get(row.id) || {}) }));
+  }
+  function save(id, changes) {
+    const rows = saved().filter(row => row.id !== id);
+    rows.push({ id, ...changes });
+    localStorage.setItem(key, JSON.stringify(rows));
   }
   function update(id, changes) {
     if (!all().some(row => row.id === id)) throw new Error('Feedback record not found.');
-    const rows = saved().filter(row => row.id !== id);
-    rows.push({ id, ...editable(changes) });
-    localStorage.setItem(key, JSON.stringify(rows));
+    save(id, editable(changes));
+  }
+  function remove(id) {
+    save(id, { deleted: true });
   }
   const statusTones = { Pending: 'submitted', Responded: 'draft' };
   function statusLabel(row) {
@@ -27,5 +35,5 @@
     if (status) return ['responded', 'in progress', 'resolved'].includes(status) ? 'Responded' : 'Pending';
     return row.reviewedBy || row.reviewedDate || row.reviewerComment ? 'Responded' : 'Pending';
   }
-  window.EmployeeCareerFeedbackStore = { all, update, statusLabel, statusTones };
+  window.EmployeeCareerFeedbackStore = { all, update, remove, statusLabel, statusTones };
 })();

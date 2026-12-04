@@ -23,6 +23,8 @@
   <script src="../../../js/app.js" defer></script>
   <script src="../js/employee-career-history-data.js" defer></script>
   <script src="../js/employee-career-feedback-store.js" defer></script>
+  <script src="../js/employee-career-forms.js" defer></script>
+  <script src="../js/employee-career-feedback-fields.js" defer></script>
   <script src="../js/employee-career-cv-history-data.js" defer></script>
   <script src="../js/employee-career-cv-family-details.js" defer></script>
   <script src="../js/employee-career-cv-history-details.js" defer></script>
@@ -104,10 +106,22 @@
           </div>
         </header>
         <div id="historyDetailBody" class="history-record-content history-detail-body"></div>
+        <template id="historyFeedbackTabs">
+          <div class="employee-career-scope" role="tablist" aria-label="Feedback Detail">
+            <button id="historyFeedbackTab" class="employee-career-scope-tab active" type="button" role="tab" aria-selected="true" aria-controls="historyFeedbackPanel">Feedback</button>
+            <button id="historyReviewTab" class="employee-career-scope-tab" type="button" role="tab" aria-selected="false" aria-controls="historyReviewPanel" tabindex="-1">Review</button>
+          </div>
+          <div id="historyFeedbackPanel" role="tabpanel" aria-labelledby="historyFeedbackTab">
+            <form id="historyFeedbackEditor">
+              <p class="history-filter-error" role="alert" hidden>Unable to save feedback. Please try again.</p>
+            </form>
+          </div>
+          <div id="historyReviewPanel" role="tabpanel" aria-labelledby="historyReviewTab" hidden></div>
+        </template>
         <footer id="historyDetailActions" class="history-detail-actions career-history-detail-actions" hidden>
-          <a id="historyEditFeedback" class="record-primary-action" href="individual/feedback.html">
-            <i class="fa-solid fa-pen" aria-hidden="true"></i><span>Edit Feedback</span>
-          </a>
+          <button id="historyEditFeedback" type="submit">Update</button>
+          <button id="historyDeleteFeedback" type="button" aria-haspopup="dialog" aria-controls="whereaboutDeleteOverlay">Delete</button>
+          <button type="button" data-history-back>Cancel</button>
           <button id="historyDeleteWhereabout" class="record-primary-action" type="button" hidden>
             <i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Delete Record</span>
           </button>

@@ -46,6 +46,7 @@
   font-size: 16px;
   overflow-wrap: anywhere;
 }
+.career-history-request-form .employee-career-scope { margin: 0 0 14px; }
 .career-history-request-form .employee-career-label {
   margin-bottom: 6px;
   color: var(--text-muted);
