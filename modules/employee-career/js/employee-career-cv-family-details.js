@@ -3,7 +3,7 @@
   const unwrap = value => value && typeof value === 'object' && Object.hasOwn(value, 'value') ? value.value : value;
   const fields = [
     ['Name', ['name', 'Member Full Name']],
-    ['Relation', ['relation']],
+    ['Relation', ['relation', 'relationship']],
     ['Birth Date', ['birthDate', 'dateOfBirth']],
     ['Status', ['status']],
     ['Rank', ['rank']],
@@ -28,11 +28,33 @@
     return String(value);
   }
 
-  function renderRows(member, table) {
+  function memberFields(member) {
     const values = new Map(Object.entries({ ...member, ...(member.fields || {}) }).map(([key, value]) => [normalize(key), value]));
-    for (const [label, aliases] of fields) {
-      const key = aliases.map(normalize).find(alias => values.has(alias));
-      const field = values.get(key);
+    return new Map(fields.map(([label, aliases]) => [label, values.get(aliases.map(normalize).find(alias => values.has(alias)))]));
+  }
+
+  function attachmentNames(field) {
+    const value = unwrap(field);
+    return (Array.isArray(value) ? value : value ? [value] : [])
+      .map(file => typeof file === 'string' ? file : file?.name || file?.fileName || file?.filename).filter(Boolean);
+  }
+
+  function historyValues(member) {
+    const result = {};
+    for (const [label, field] of memberFields(member)) {
+      const raw = unwrap(field);
+      let value = display(field, label);
+      if (label === 'Birth Date' && /^\d{4}-\d{2}-\d{2}$/.test(raw)) value = raw.split('-').reverse().join('/');
+      if (label === 'Allocation%' && /^\d+(\.\d+)?$/.test(raw)) value = Number(raw).toFixed(2) + '%';
+      if (label === 'Beneficiary' && /^(true|yes|1|false|no|0)$/i.test(raw)) value = /^(true|yes|1)$/i.test(raw) ? 'Yes' : 'No';
+      if (label === 'Attachment') value = attachmentNames(field).join('\n');
+      result[label] = {value, changed: Boolean(field?.changed || (member.changed && ['Name', 'Relation'].includes(label)))};
+    }
+    return result;
+  }
+
+  function renderRows(member, table) {
+    for (const [label, field] of memberFields(member)) {
       const row = document.createElement('tr');
       const heading = document.createElement('th');
       heading.scope = 'row';
@@ -41,9 +63,7 @@
       const cell = document.createElement('td');
       cell.className = 'detail-popout-value';
       if (label === 'Attachment') {
-        const value = unwrap(field);
-        const attachments = (Array.isArray(value) ? value : value ? [value] : [])
-          .map(file => typeof file === 'string' ? file : file?.name || file?.fileName || file?.filename).filter(Boolean);
+        const attachments = attachmentNames(field);
         if (attachments.length) {
           const list = document.createElement('ul');
           list.className = 'cv-family-member-attachments';
@@ -88,5 +108,5 @@
     dialog.querySelector('button').focus({ preventScroll: true });
   }
 
-  window.EmployeeCareerCVFamilyDetails = { open, renderRows };
+  window.EmployeeCareerCVFamilyDetails = { open, renderRows, historyValues };
 })();

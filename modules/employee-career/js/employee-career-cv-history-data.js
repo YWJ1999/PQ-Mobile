@@ -1,6 +1,10 @@
 // Readable records from the supplied CV history screenshots, used by the UI preview.
 window.EMPLOYEE_CAREER_CV_HISTORY_DATA = window.EMPLOYEE_CAREER_CV_HISTORY_DATA || (() => {
   const changed = value => ({value, changed: true});
+  // Preview requests need explicit changes as well as the family snapshot used by approvals.
+  const previewFamily = ({added, unchanged = [], deleted = []}) => ({
+    added, deleted, existing: [...unchanged, ...added]
+  });
   // Fictional preview data for history records whose original screenshots had no profile details.
   const exampleProfile = {
     personal: {
@@ -39,10 +43,11 @@ window.EMPLOYEE_CAREER_CV_HISTORY_DATA = window.EMPLOYEE_CAREER_CV_HISTORY_DATA 
       'Contact City': 'Petaling Jaya', 'Contact State': 'SELANGOR', 'Contact Country': 'MALAYSIA',
       'Remarks': 'Husband — emergency contact'
     },
-    family: {
-      deleted: [],
-      existing: [{name: 'Ahmad Rahmat', relation: 'HUSBAND'}, {name: 'Nur Aina', relation: 'DAUGHTER'}]
-    }
+    family: previewFamily({
+      unchanged: [{name: 'Ahmad Rahmat', relation: 'HUSBAND'}],
+      added: [{name: 'Nur Aina', relation: 'DAUGHTER'}],
+      deleted: [{name: 'Amir Rahmat', relation: 'BROTHER'}]
+    })
   };
   const approvedProfile = {
     personal: {
@@ -78,13 +83,12 @@ window.EMPLOYEE_CAREER_CV_HISTORY_DATA = window.EMPLOYEE_CAREER_CV_HISTORY_DATA 
       'Contact Address': 'AS CORRESPONDENCE ADDRESS', 'Contact Postal Code': '',
       'Contact City': '', 'Contact State': '', 'Contact Country': 'MALAYSIA', 'Remarks': changed('FATHER')
     },
-    family: {
-      deleted: [],
-      existing: [
+    family: previewFamily({
+      added: [
         {name: 'TAI KIM CHUAN', relation: 'BROTHER', changed: true},
         {name: 'ABU KADIR BIN MAHMUD', relation: 'HUSBAND', changed: true}
       ]
-    }
+    })
   };
   return [
     [98, '2019-11-13', 'Cancelled'], [99, '2019-11-13', 'Cancelled'],

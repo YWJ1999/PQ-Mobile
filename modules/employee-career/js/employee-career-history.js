@@ -36,7 +36,6 @@
   let kind = [...document.querySelectorAll('[data-history-kind]')].some(button => button.dataset.historyKind === initialKind) ? initialKind : 'feedback';
   const isRequestKind = () => kind === 'career-plan' || kind === 'cv-change-request';
   let activeRecord = null;
-  let familyRecordId = null;
   let modal = null;
   let opener = null;
   let inerted = [];
@@ -85,6 +84,11 @@
   const detailRow = (label,value,markup = false) => `<tr><th scope="row">${escape(label)}</th><td>${markup ? value : escape(value === '' || value == null ? '\u2014' : value)}</td></tr>`;
   const theme = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 
+  function cvCardSummary(row) {
+    const {total, affectedSections} = window.EmployeeCareerCVHistoryDetails.changeSummary(row);
+    return summaryRow('Total Changes', String(total)) + summaryRow('Sections Affected', affectedSections.join(', ') || 'None');
+  }
+
   function render() {
     document.querySelectorAll('[data-history-kind]').forEach(button => {
       const active = button.dataset.historyKind === kind;
@@ -116,7 +120,7 @@
         ? summaryRow('Feedback Date',date(row.feedbackDate1)) + summaryRow('Type',row.type) + summaryRow('Category',row.category)
         : kind === 'whereabout' ? summaryRow('Date',date(row.date)) + summaryRow('Time',`${row.startTime} - ${row.endTime}`) + summaryRow('Project',row.project) + summaryRow('Task',row.task)
         : kind === 'career-plan' ? summaryRow('Career Path',row.careerPath) + summaryRow('Next Position',row.nextPosition) + summaryRow('Target Date',date(row.targetDate))
-        : '';
+        : kind === 'cv-change-request' ? cvCardSummary(row) : '';
       const reference = kind === 'cv-change-request' ? '' : row.reference;
       const heading = kind === 'career-plan'
         ? `<span class="history-card-title-row"><span class="cv-history-card-employee history-card-title"><span class="history-employee-name">${employeeCardHeading.html(row.empNo, row.name || row.employeeName)}</span></span></span>`
@@ -128,7 +132,7 @@
       const content = `
         <span class="history-card-header"><span class="history-card-heading">${heading}${reference ? `<span class="history-card-ref">Ref: ${escape(reference)}</span>` : ''}</span>${badge}</span>
         ${kind === 'whereabout' ? '' : recordSubmitDate.cardHTML(submitDate)}
-        ${details ? `<span class="history-card-details career-history-card-rows">${details}</span>` : ''}`;
+        ${details ? `<span class="history-card-details ${kind === 'cv-change-request' ? 'cv-request-change-summary' : 'career-history-card-rows'}">${details}</span>` : ''}`;
       if (kind === 'feedback') {
         return `<article class="history-card-item career-history-feedback-card" data-status="${feedback.statusTones[feedbackLabel]}" data-record-id="${escape(row.id)}">
           <a class="career-history-card-open" aria-label="View ${escape(title)} feedback details" data-history-link href="${escape(HistoryRecordPage.href(kind, row.id))}">${content}</a>
@@ -140,7 +144,7 @@
           <div class="career-history-card-actions"><button type="button" class="career-history-delete-btn" data-delete-whereabout="${escape(row.id)}" aria-label="Delete ${escape(title)} Whereabout" aria-haspopup="dialog" aria-controls="whereaboutDeleteOverlay">${recordCardActionLabels.delete}</button></div>
         </article>`;
       }
-      return `<a class="history-card-item" data-status="${isRequestKind() ? escape(cvStatusGroup(row)) : 'approved'}" data-record-id="${escape(row.id)}" data-history-link href="${escape(HistoryRecordPage.href(kind, row.id))}">${content}
+      return `<a class="history-card-item${kind === 'cv-change-request' ? ' cv-request-history-card' : ''}" data-status="${isRequestKind() ? escape(cvStatusGroup(row)) : 'approved'}" data-record-id="${escape(row.id)}" data-history-link href="${escape(HistoryRecordPage.href(kind, row.id))}">${content}
       </a>`;
     }).join('');
     $('careerHistoryList').querySelectorAll('[data-history-link]').forEach((link, index) => {
@@ -154,8 +158,8 @@
     });
   }
 
-  function showModal(target,focusTarget) {
-    opener = document.activeElement;
+  function showModal(target,focusTarget,returnFocus = document.activeElement) {
+    opener = returnFocus;
     modal = target;
     target.classList.add('is-open');
     target.setAttribute('aria-hidden','false');
@@ -365,9 +369,10 @@
     return view;
   }
 
-  function renderDetails() {
+  function renderDetails(sectionKey) {
     const row = activeRecord;
     const body = $('historyDetailBody');
+    body.toggleAttribute('data-detail-form-layout', kind === 'cv-change-request');
     const actions = $('historyDetailActions');
     if (isRequestKind() && body.contains(actions)) body.after(actions);
     actions.hidden = isRequestKind();
@@ -375,10 +380,19 @@
     $('historyDeleteFeedback').hidden = kind !== 'feedback';
     $('historyDeleteWhereabout').hidden = kind !== 'whereabout';
     $('historyDetailsModal').classList.toggle('cv-history-mobile-sheet', kind === 'cv-change-request');
+    $('historyDetailsModal').classList.toggle('change-request-page', kind === 'cv-change-request');
     $('historyDetailsModal').classList.toggle('career-plan-history-details', kind === 'career-plan');
+    $('closeHistoryDetails').setAttribute('aria-label', sectionKey ? 'Back to CV Change Request Details' : 'Back to history');
+    if (sectionKey) {
+      $('historyDetailsModal').dataset.historyParent = HistoryRecordPage.href('cv-change-request', row.id);
+      $('historyDetailTitle').textContent = window.EmployeeCareerCVHistoryDetails.sectionTitle(sectionKey);
+      body.innerHTML = window.EmployeeCareerCVHistoryDetails.renderSection(row, sectionKey);
+      return;
+    }
+    delete $('historyDetailsModal').dataset.historyParent;
     $('historyDetailTitle').textContent = kind === 'feedback' ? 'Feedback Detail' : kind === 'whereabout' ? 'Whereabout History Details' : kind === 'career-plan' ? 'Career Plan Details' : 'CV Change Request Details';
     if (kind === 'cv-change-request') {
-      $('historyDetailBody').innerHTML = window.EmployeeCareerCVHistoryDetails.render(row, recordDetailStatus.html(row.status || 'Submitted'), date(recordDate(row)), {qualificationLayout: 'numbered-cards'});
+      body.innerHTML = window.EmployeeCareerCVHistoryDetails.render(row, recordDetailStatus.html(row.documentStatus || row.status || 'Submitted'), date(recordDate(row)));
       return;
     }
     if (kind === 'feedback' || kind === 'whereabout') {
@@ -500,24 +514,29 @@
         const request = memberKey && records['cv-change-request'].find(row => row.id === memberKey[1]);
         const member = request && window.EmployeeCareerCVHistoryDetails.familyMembers(request)[memberKey[2]][Number(memberKey[3])];
         if (!member) return;
-        familyRecordId = request.id;
         const rows = $('historyFamilyRows');
         rows.replaceChildren();
         window.EmployeeCareerCVFamilyDetails.renderRows(member, rows);
-        $('historyFamilyDetails').dataset.historyParent = HistoryRecordPage.href('cv-change-request', request.id);
+        $('historyFamilyDetails').dataset.historyParent = HistoryRecordPage.href('cv-section', request.id + '/family');
         return $('historyFamilyDetails');
+      }
+      let sectionKey;
+      if (category === 'cv-section') {
+        const split = id.lastIndexOf('/');
+        sectionKey = id.slice(split + 1);
+        if (split < 1 || !window.EmployeeCareerCVHistoryDetails.sectionTitle(sectionKey)) return;
+        category = 'cv-change-request';
+        id = id.slice(0, split);
       }
       const record = Object.hasOwn(records, category) && records[category].find(row => row.id === id);
       if (!record) return;
       if (kind !== category) { kind = category; render(); }
       activeRecord = record;
-      renderDetails();
-      if (category === 'cv-change-request' && familyRecordId === id) {
-        window.EmployeeCareerCVHistoryDetails.selectTab($('historyDetailBody'), 'family');
-      }
-      familyRecordId = null;
+      renderDetails(sectionKey);
       return $('historyDetailsModal');
-    }, () => { activeRecord = null; });
+    }, () => {
+      activeRecord = null;
+    });
   }
   document.addEventListener('DOMContentLoaded',init);
   window.addEventListener('pageshow', event => {

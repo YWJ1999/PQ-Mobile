@@ -119,3 +119,36 @@ body.employee-career-page,body.employee-career-option-page{font-family:'Plus Jak
 @media(prefers-reduced-motion:reduce){.employee-career-option,.employee-career-sheet-overlay,.employee-career-sheet,.employee-career-toast{transition:none}}
 
 .cv-history-contact-group + .cv-history-contact-group { margin-top: 20px; }
+
+.cv-approval-field { min-width: 0; }
+.cv-approval-field dd { margin: 5px 0 0; }
+.cv-approval-field textarea[readonly] {
+  display: block;
+  field-sizing: content;
+  resize: none;
+  font-family: inherit;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.cv-approval-field textarea[readonly]:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+#historyDetailsModal .cv-history-change-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--purple-subtle);
+  color: var(--purple-text);
+  font-size: 10px;
+}
+#historyDetailsModal .cv-history-field-changed .cv-history-field-value {
+  color: var(--cv-change-text);
+}
+#historyDetailsModal .cv-history-field-changed small {
+  display: block;
+  margin: 5px 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}

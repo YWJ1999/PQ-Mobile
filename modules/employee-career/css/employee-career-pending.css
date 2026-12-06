@@ -597,20 +597,6 @@
   background: transparent;
 }
 
-.cv-approval-field { min-width: 0; }
-.cv-approval-field dd { margin: 5px 0 0; }
-.cv-approval-field textarea[readonly] {
-  display: block;
-  field-sizing: content;
-  resize: none;
-  font-family: inherit;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-.cv-approval-field textarea[readonly]:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
 #careerPendingDetails .cv-approval-field .cv-history-field-changed textarea {
   border-color: var(--purple-border);
   color: var(--text-primary);

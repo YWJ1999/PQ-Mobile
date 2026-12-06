@@ -1280,10 +1280,12 @@ DAMANSARA KOTA</textarea>
       const removed = qualificationRecords.splice(index, 1)[0];
       if (!removed) return;
       const addKey = 'qual_add_' + removed.id;
+      modifiedFields.delete('qual_update_' + removed.id);
       if (modifiedFields.has(addKey)) {
         modifiedFields.delete(addKey);
       } else {
         modifiedFields.set('qual_delete_' + removed.id, {
+          deletedQualification: removed,
           element: null,
           label: 'Delete qualification',
           oldVal: removed.qualification,
@@ -1368,10 +1370,12 @@ DAMANSARA KOTA</textarea>
         const previous = qualificationRecords[editingQualificationIndex];
         record.id = previous.id;
         qualificationRecords[editingQualificationIndex] = record;
-        modifiedFields.set('qual_update_' + record.id, {
+        const added = modifiedFields.has('qual_add_' + record.id);
+        const key = (added ? 'qual_add_' : 'qual_update_') + record.id;
+        modifiedFields.set(key, {
           element: null,
-          label: 'Update qualification',
-          oldVal: qualificationRecordSummary(previous),
+          label: added ? 'Add qualification' : 'Update qualification',
+          oldVal: modifiedFields.get(key)?.oldVal ?? qualificationRecordSummary(previous),
           newVal: qualificationRecordSummary(record)
         });
       } else {
@@ -1733,6 +1737,15 @@ DAMANSARA KOTA</textarea>
       return document.getElementById('changeHistoryDetails');
     });
 
+    function qualificationSnapshot(record) {
+      return {
+        id: record.id, Qualification: record.qualification, Status: record.status, Description: record.description,
+        Major: record.major, Institute: record.institute, CGPA: record.cgpa, 'Certificate #': record.certificate,
+        'Start Date': record.startDate, 'End Date': record.endDate, Highest: record.highest ? 'Yes' : 'No',
+        Notes: record.notes, Attachments: record.attachments || []
+      };
+    }
+
     function submittedProfile() {
       const profile = {};
       for (const section of ['personal', 'payroll', 'contacts']) {
@@ -1746,12 +1759,9 @@ DAMANSARA KOTA</textarea>
         }
         profile[section] = fields;
       }
-      profile.qualifications = qualificationRecords.map(record => ({
-        id: record.id, Qualification: record.qualification, Status: record.status, Description: record.description,
-        Major: record.major, Institute: record.institute, CGPA: record.cgpa, 'Certificate #': record.certificate,
-        'Start Date': record.startDate, 'End Date': record.endDate, Highest: record.highest ? 'Yes' : 'No',
-        Notes: record.notes, Attachments: record.attachments || []
-      }));
+      profile.qualifications = qualificationRecords.map(qualificationSnapshot);
+      profile.deletedQualifications = [...modifiedFields.values()].filter(item => item.deletedQualification)
+        .map(item => qualificationSnapshot(item.deletedQualification));
       profile.family = {
         existing: familyRecords,
         deleted: [...modifiedFields.values()].filter(item => item.member).map(item => item.member)
