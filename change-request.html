@@ -397,7 +397,7 @@ DAMANSARA KOTA</textarea>
             <label class="change-field-label">Remarks</label>
             <span class="change-modified-badge">MODIFIED</span>
           </div>
-          <input type="text" class="change-input-box" data-field-id="em_remarks" data-original="FATHER" value="FATHER" oninput="handleFieldInput(this)">
+          <textarea class="change-input-box" data-field-id="em_remarks" data-original="FATHER" rows="3" oninput="handleFieldInput(this)">FATHER</textarea>
         </div>
       </div>
 
@@ -553,16 +553,16 @@ DAMANSARA KOTA</textarea>
             <div class="form-attachment-list" id="qualificationAttachments" aria-live="polite"></div>
           </div>
 
-          <div class="qualification-editor-actions form-action-row">
-            <button class="qualification-editor-cancel" type="button" onclick="toggleQualificationForm(false)">
-              <span>Cancel</span>
-            </button>
-            <button id="saveQualificationButton" class="qualification-editor-save" type="button" onclick="saveQualificationRecord()">
-              <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-              <span>Save Item</span>
-            </button>
-          </div>
         </div>
+      </div>
+      <div class="qualification-editor-actions form-action-row">
+        <button class="qualification-editor-cancel" type="button" onclick="toggleQualificationForm(false)">
+          <span>Cancel</span>
+        </button>
+        <button id="saveQualificationButton" class="qualification-editor-save" type="button" onclick="saveQualificationRecord()">
+          <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+          <span>Save Item</span>
+        </button>
       </div>
     </div>
 
@@ -696,16 +696,16 @@ DAMANSARA KOTA</textarea>
             <div class="form-attachment-list" id="familyAttachments" aria-live="polite"></div>
           </div>
 
-          <div class="family-editor-actions form-action-row">
-            <button class="family-editor-cancel" type="button" onclick="toggleFamilyForm(false)">
-              <span>Cancel</span>
-            </button>
-            <button id="saveFamilyButton" class="family-editor-save" type="button" onclick="saveFamilyMember()">
-              <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-              <span>Save Item</span>
-            </button>
-          </div>
         </div>
+      </div>
+      <div class="family-editor-actions form-action-row">
+        <button class="family-editor-cancel" type="button" onclick="toggleFamilyForm(false)">
+          <span>Cancel</span>
+        </button>
+        <button id="saveFamilyButton" class="family-editor-save" type="button" onclick="saveFamilyMember()">
+          <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+          <span>Save Item</span>
+        </button>
       </div>
     </div>
 
@@ -1059,10 +1059,7 @@ DAMANSARA KOTA</textarea>
           : 'CV Change Request';
       }
       if (formTitle) formTitle.textContent = 'Qualification Details';
-      if (open) {
-        const sheet = editor.querySelector('.qualification-editor-shell');
-        if (sheet) sheet.scrollTop = 0;
-      }
+      if (open) editor.scrollTop = 0;
     }
 
     // Dedicated Family Member Editor Page Toggle
@@ -1082,10 +1079,7 @@ DAMANSARA KOTA</textarea>
           : 'CV Change Request';
       }
       if (formTitle) formTitle.textContent = 'Family Member Details';
-      if (open) {
-        const sheet = editor.querySelector('.family-editor-shell');
-        if (sheet) sheet.scrollTop = 0;
-      }
+      if (open) editor.scrollTop = 0;
     }
 
     // Input Change Handler

@@ -307,9 +307,10 @@
     return {added, existing, deleted: [...removed.values()], unscoped: remaining};
   }
 
-  function qualificationHistoryCards(row, groups) {
-    const {added, deleted, unscoped} = historyQualificationGroups(row, groups);
-    const count = `${added.length} added · ${deleted.length} deleted`;
+  function qualificationHistoryCards(row, groups, review) {
+    const {added, deleted, existing, unscoped} = historyQualificationGroups(row, groups);
+    const updated = review ? existing.filter(({record, changes}, index) => qualificationSummary(record, index, changes).changeCount > 0) : [];
+    const count = `${added.length} added · ${deleted.length} deleted${updated.length ? ' · ' + updated.length + ' updated' : ''}`;
     const heading = `<header class="qualification-manager-header"><div class="qualification-manager-heading"><span class="qualification-manager-icon">${qualificationIcon}</span><div><h3 class="form-section-heading">Qualification</h3><span class="qualification-record-count">${count}</span></div></div></header>`;
     let index = 0;
     function group(title, entries, empty) {
@@ -320,7 +321,8 @@
       return `<section class="cv-history-record-group"><h4>${title}</h4>${cards || `<p class="cv-history-record-empty">${empty}</p>`}</section>`;
     }
     return heading + '<div class="qualification-items">' + group('Added Qualifications', added, 'No qualifications added.')
-      + group('Deleted Qualifications', deleted, 'No qualifications deleted.') + '</div>'
+      + group('Deleted Qualifications', deleted, 'No qualifications deleted.')
+      + (updated.length ? group('Updated Qualifications', updated) : '') + '</div>'
       + requestedQualificationChanges(row, unscoped, false);
   }
 
@@ -328,8 +330,8 @@
     return unscoped.length ? `<section class="cv-history-qualification-unscoped"><h4>Requested Qualification Changes</h4><dl class="cv-history-fields">${unscoped.map(change => fieldRows(row, 'qualification', {}, [change], {onlyChanges: true, approval})).join('')}</dl></section>` : '';
   }
 
-  function qualificationRecords(row, groups, layout = 'tabs', approval = false) {
-    if (layout === 'cards' && !approval) return qualificationHistoryCards(row, groups);
+  function qualificationRecords(row, groups, layout = 'tabs', approval = false, review = false) {
+    if (layout === 'cards' && !approval) return qualificationHistoryCards(row, groups, review);
     const {records, assigned, unscoped} = groups;
     const multiple = records.length > 1;
     const recordKey = (record, index) => String(record?.id ?? `qualification-${index + 1}`);
@@ -395,9 +397,10 @@
     const stillPresent = member => !deleted.some(other => matches(other, member));
     const additions = added.filter(stillPresent);
     const existing = current.filter(member => stillPresent(member) && !additions.some(other => matches(other, member)));
-    const count = additions.length + deleted.length + fieldChanges
-      + existing.filter(member => member.changed || updated.some(other => matches(other, member))).length;
-    return {added: additions, deleted, existing, requested, count};
+    const modified = existing.filter(member => member.changed || updated.some(other => matches(other, member))
+      || Object.values(member.fields || member).some(field => field?.changed));
+    const count = additions.length + deleted.length + fieldChanges + modified.length;
+    return {added: additions, deleted, existing, updated: modified, requested, count};
   }
 
   function familyMemberCard(member, deleted, open) {
@@ -424,9 +427,10 @@
     </details>`;
   }
 
-  function familyHistoryCards({added, deleted}) {
-    const count = `${added.length} added · ${deleted.length} deleted`;
+  function familyHistoryCards({added, deleted, updated}, review) {
+    const count = `${added.length} added · ${deleted.length} deleted${review && updated.length ? ' · ' + updated.length + ' updated' : ''}`;
     const groups = [['Added Family Members', added, 'No added family members'], ['Deleted Family Members', deleted, 'No deleted family members']];
+    if (review && updated.length) groups.push(['Updated Family Members', updated]);
     const first = groups.find(([, members]) => members.length)?.[1];
     const content = groups.map(([title, members, empty]) => {
       const cards = members.map((member, index) => familyMemberCard(member, members === deleted, members === first && index === 0)).join('');
@@ -474,16 +478,16 @@
     </section>`;
   }
 
-  function sectionContent(row, key, {approval = false, qualificationLayout, submitted} = {}) {
+  function sectionContent(row, key, {approval = false, review = false, qualificationLayout, submitted} = {}) {
     if (key === 'family') {
       const groups = approval ? familyMembers(row) : familyHistoryGroups(row);
       const requested = fieldRows(row, 'family', {}, approval ? row.changes : groups.requested, {approval});
       const members = approval
         ? familyTable('Deleted Family Member', groups.deleted, 'No deleted family members', 'deleted') + familyTable('Existing Family Member', groups.existing, 'No family members recorded', 'existing')
-        : familyHistoryCards(groups);
+        : familyHistoryCards(groups, review);
       return members + (requested ? `<section class="cv-history-family-section"><h3>Requested Family Changes</h3><dl class="cv-history-fields">${requested}</dl></section>` : '');
     }
-    if (key === 'qualification') return qualificationRecords(row, qualificationGroups(row), qualificationLayout, approval);
+    if (key === 'qualification') return qualificationRecords(row, qualificationGroups(row), qualificationLayout, approval, review);
     if (key === 'contacts') return contactDetails(row, approval);
     if (key === 'personal' && !approval) return historyFormCard('Personal', fieldRows(row, key));
     const fields = fieldRows(row, key, row.profile?.[key], row.changes, {approval});
@@ -524,46 +528,36 @@
     return {total, affectedSections};
   }
 
-  function sectionLink(row, key) {
+  function sectionLink(row, key, sectionHref) {
     const count = sectionChangeCount(row, key);
     const caption = count === 0 ? 'No changes' : count === 1 ? '1 change' : `${count} changes`;
-    return `<a data-history-link class="cv-history-section-link" href="${escape(HistoryRecordPage.href('cv-section', row.id + '/' + key))}">
+    const href = sectionHref ? sectionHref(key) : HistoryRecordPage.href('cv-section', row.id + '/' + key);
+    return `<a ${sectionHref ? `data-approval-section="${key}"` : 'data-history-link'} class="cv-history-section-link" href="${escape(href)}">
       <i class="cv-history-section-icon fa-solid ${historySectionIcons[key]}" aria-hidden="true"></i>
       <span>${sectionTitle(key)}</span><span class="cv-history-section-count${count ? ' has-changes' : ''}">${caption}</span>
       <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
     </a>`;
   }
 
-  function renderSection(row, key) {
+  function renderSection(row, key, {review = false} = {}) {
     const title = sectionTitle(key);
     if (!title) return '';
-    const content = sectionContent(row, key, {qualificationLayout: 'cards'});
+    const content = sectionContent(row, key, {qualificationLayout: 'cards', review});
     return `<div class="cv-history-detail-scroll"><section class="cv-history-detail-panel" id="cv-panel-${key}" aria-label="${title}">${content}</section></div>`;
   }
 
-  function render(row, statusMarkup, submittedDate, options = {}) {
-    if (!options.approval) {
-      const links = Object.keys(sections).map(key => sectionLink(row, key)).join('');
-      return `<div class="cv-history-detail-scroll">${historySummary(row, statusMarkup, submittedDate)}
+  function render(row, statusMarkup, submittedDate, {sectionHref, editableRemarks = false} = {}) {
+    const links = Object.keys(sections).map(key => sectionLink(row, key, sectionHref)).join('');
+    const remarks = editableRemarks
+      ? `<textarea class="change-input-box cv-history-field-value" rows="3" aria-labelledby="cv-history-remarks-title" placeholder="Add remarks for this decision">\n${escape(row.approverRemarks)}</textarea>`
+      : readOnlyTextbox('Approver Remarks', row.approverRemarks, 3);
+    return `<div class="cv-history-detail-scroll">${historySummary(row, statusMarkup, submittedDate)}
         <nav aria-label="CV request sections">${links}</nav>
         <section class="cv-history-form-card cv-history-remarks" aria-labelledby="cv-history-remarks-title">
           <h3 id="cv-history-remarks-title" class="cv-history-panel-title">Approver Remarks</h3>
-          ${readOnlyTextbox('Approver Remarks', row.approverRemarks, 3)}
+          ${remarks}
         </section>
       </div>`;
-    }
-    const steps = Object.entries(sections).map(([key, section], index) => {
-      const active = index === 0;
-      const attributes = `id="cv-tab-${key}" role="tab" aria-selected="${active}" aria-controls="cv-panel-${key}" tabindex="${active ? '0' : '-1'}" data-cv-tab="${key}"`;
-      const label = key === 'contacts' ? 'Contact' : section.title;
-      return `<li role="presentation"><button type="button" class="cv-step${active ? ' active' : ''}" ${attributes} aria-label="Step ${index + 1} of 5: ${label}"${active ? ' aria-current="step"' : ''}><span class="cv-step-circle" aria-hidden="true">${index + 1}</span><span class="cv-step-label">${label}</span></button></li>`;
-    }).join('');
-    const submitted = recordSubmitDate.format(submittedDate);
-    const panels = Object.keys(sections).map(key => {
-      const content = sectionContent(row, key, {...options, submitted});
-      return `<section class="cv-history-detail-panel" id="cv-panel-${key}" role="tabpanel" aria-labelledby="cv-tab-${key}"${key === 'personal' ? '' : ' hidden'}>${content}</section>`;
-    }).join('');
-    return `<nav class="cv-stepper" aria-label="CV request sections"><ol class="cv-step-track" role="tablist" aria-label="CV details">${steps}</ol></nav><div class="cv-history-detail-scroll">${panels}</div>`;
   }
 
   function selectTab(body, key, focus = false) {

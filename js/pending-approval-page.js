@@ -4,10 +4,11 @@ const PendingApprovalPage = (() => {
   let page;
   let opener;
   let listTitle;
+  let parentHref;
   let returning = false;
 
-  function href(view, id) {
-    return '#approval/' + view + '/' + encodeURIComponent(id);
+  function href(view, id, section) {
+    return '#approval/' + view + '/' + encodeURIComponent(id) + (section ? '/section/' + encodeURIComponent(section) : '');
   }
 
   function link(id, content) {
@@ -25,6 +26,7 @@ const PendingApprovalPage = (() => {
     page.closest('.phone-container').classList.remove('showing-approval-record');
     document.title = listTitle;
     page = null;
+    parentHref = null;
     document.dispatchEvent(new Event('approval-list-return'));
     const target = opener?.isConnected && opener.getClientRects().length
       ? opener
@@ -35,16 +37,21 @@ const PendingApprovalPage = (() => {
   function showRoute() {
     returning = false;
     hidePage();
-    const match = /^#approval\/(details|workflow)\/(.+)$/.exec(location.hash);
+    const sectionMatch = config.sections && /^#approval\/(details)\/([^/]+)\/section\/([^/]+)$/.exec(location.hash);
+    const match = sectionMatch || /^#approval\/(details|workflow)\/(.+)$/.exec(location.hash);
     if (!match) return;
     const view = match[1];
-    let id;
-    try { id = decodeURIComponent(match[2]); } catch { /* Invalid record URL. */ }
-    if (!id || !config.render(view, id)) {
+    let id, section;
+    try {
+      if (sectionMatch) section = decodeURIComponent(match[3]);
+      id = decodeURIComponent(match[2]);
+    } catch { /* Invalid record URL. */ }
+    if (!id || !config.render(view, id, section)) {
       history.replaceState(null, '', location.href.split('#')[0]);
       return;
     }
     page = document.querySelector('[data-approval-view="' + view + '"]');
+    parentHref = section ? href(view, id) : null;
     page.closest('.phone-container').classList.add('showing-approval-record');
     page.hidden = false;
     const title = page.querySelector('h1');
@@ -53,11 +60,11 @@ const PendingApprovalPage = (() => {
     title.focus({ preventScroll: true });
   }
 
-  function open(view, id, trigger) {
+  function open(view, id, trigger, section) {
     if (id == null) return;
-    const hash = href(view, id);
+    const hash = href(view, id, section);
     if (page && location.hash === hash) return;
-    opener = trigger || document.activeElement;
+    if (!section || !page) opener = trigger || document.activeElement;
     history.pushState({ approvalReturn: true }, '', hash);
     showRoute();
   }
@@ -67,6 +74,9 @@ const PendingApprovalPage = (() => {
     if (history.state?.approvalReturn) {
       returning = true;
       history.back();
+    } else if (parentHref) {
+      history.replaceState(null, '', parentHref);
+      showRoute();
     } else {
       history.replaceState(null, '', location.href.split('#')[0]);
       hidePage();

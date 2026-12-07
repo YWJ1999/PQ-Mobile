@@ -8636,7 +8636,8 @@ select option {
   display: none;
 }
 
-.change-request-page.qualification-editor-open > #qualSheetOverlay {
+.change-request-page.qualification-editor-open > #qualSheetOverlay,
+.change-request-page.family-editor-open > #familySheetOverlay {
   position: relative;
   inset: auto;
   z-index: 10;
@@ -8648,12 +8649,15 @@ select option {
   opacity: 1;
   pointer-events: auto;
   align-items: stretch;
+  flex-direction: column;
+  overflow-y: auto;
 }
 
-.change-request-page.qualification-editor-open .qualification-editor-shell {
+.change-request-page.qualification-editor-open .qualification-editor-shell,
+.change-request-page.family-editor-open .family-editor-shell {
   position: static;
+  flex: none;
   width: 100%;
-  height: 100%;
   max-height: none;
   padding: 0;
   border: 1px solid var(--border-subtle);
@@ -8661,7 +8665,6 @@ select option {
   background: var(--bg-card);
   box-shadow: var(--shadow-card);
   transform: none;
-  overflow-y: auto;
 }
 
 .qualification-editor-page .sheet-handle,
@@ -8723,8 +8726,10 @@ select option {
   box-shadow: none;
 }
 
-.qualification-editor-actions {
-  margin-top: 4px;
+.qualification-editor-actions,
+.family-editor-actions {
+  flex: none;
+  margin-top: 16px;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -9019,34 +9024,6 @@ select option {
   display: none;
 }
 
-.change-request-page.family-editor-open > #familySheetOverlay {
-  position: relative;
-  inset: auto;
-  z-index: 10;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  padding: 16px;
-  background: transparent;
-  opacity: 1;
-  pointer-events: auto;
-  align-items: stretch;
-}
-
-.change-request-page.family-editor-open .family-editor-shell {
-  position: static;
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  padding: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 22px;
-  background: var(--bg-card);
-  box-shadow: var(--shadow-card);
-  transform: none;
-  overflow-y: auto;
-}
-
 .family-editor-page .sheet-handle,
 .family-editor-page .sheet-close-btn {
   display: none;
@@ -9173,13 +9150,6 @@ select option {
   outline: 3px solid rgba(124, 58, 237, 0.24);
   outline-offset: 4px;
   border-radius: 12px;
-}
-
-.family-editor-actions {
-  margin-top: 4px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
 }
 
 .family-editor-actions button {

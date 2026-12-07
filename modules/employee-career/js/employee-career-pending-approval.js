@@ -3,6 +3,7 @@
   const actions = [['approve', 'Approve'], ['resubmit', 'Resubmit'], ['reject', 'Reject']];
   const records = (window.EMPLOYEE_CAREER_PENDING_DATA || []).map(item => ({ ...item, status: item.status || 'pending' }));
   const selected = new Set();
+  const cvRemarkDrafts = new Map();
   let category = '';
   let visible = [];
   let filter;
@@ -54,7 +55,9 @@
   }
   function renderCard(item) {
     const isEngagement = item.type === 'Staff Engagement';
+    const isCV = item.type === 'CV Change Request';
     const card = node('article', 'approval-request-card');
+    if (isCV) card.classList.add('cv-request-approval-card');
     card.dataset.approvalId = item.id;
     card.dataset.careerRequestId = item.id;
     const header = node('header', 'payroll-approval-card-header');
@@ -69,15 +72,22 @@
     menu.setAttribute('aria-haspopup', 'dialog');
     menu.append(icon('fa-ellipsis-vertical'));
     menu.addEventListener('click', () => { currentId = item.id; openSheet('careerPendingMenu', menu); });
-    header.append(checkbox, identity(employeeCardHeading.text(item.empNo, item.employeeName), null, isEngagement ? null : item.position),
-      node('span', 'payroll-approval-status', 'Pending Approval'), menu);
+    const employee = employeeCardHeading.text(item.empNo, item.employeeName);
+    const heading = identity(employee, null, isCV || isEngagement ? null : item.position);
+    const status = node('span', 'payroll-approval-status', 'Pending Approval');
+    if (isCV) status.prepend(icon('fa-paper-plane'));
+    header.append(checkbox, heading, status, menu);
     const body = node('div', 'approval-card-body payroll-approval-card-body');
     const review = PendingApprovalPage.link(item.id);
     review.classList.add('career-pending-review');
     review.setAttribute('aria-label', `View ${item.type || 'request'} details for ${item.employeeName}`);
-    const details = isEngagement
+    let details = isEngagement
       ? [['Interview Date', date(item.interviewDate)], ['Position', item.position]]
       : [['Reference #', item.reference || item.id]];
+    if (isCV) {
+      const {total, affectedSections} = window.EmployeeCareerCVHistoryDetails.changeSummary(item);
+      details = [['Total Changes', total], ['Sections Affected', affectedSections.join(', ') || 'None']];
+    }
     review.append(createApprovalCardDetails([['Submit Date', date(item.submitDate)], ...details]));
     body.append(review);
     body.append(createApprovalCardActions('careerApprovalAction'));
@@ -91,6 +101,14 @@
     const ids = new Set(visible.map(item => item.id));
     [...selected].forEach(id => { if (!ids.has(id)) selected.delete(id); });
     $('careerPendingQueue').replaceChildren(...visible.map(renderCard));
+    const isCV = category === 'CV Change Request';
+    const panel = $('careerPendingPanel');
+    panel.classList.toggle('cv-approval-list', isCV);
+    panel.querySelector('.payroll-pending-list-heading').classList.toggle('record-summary-card', isCV);
+    const cvCount = panel.querySelector('.cv-approval-record-count');
+    cvCount.hidden = !isCV;
+    $('careerPendingCountHeading').hidden = isCV;
+    if (isCV) window.PeopleHcmRecordSummary.renderCount(cvCount, visible.length);
     $('careerPendingCount').textContent = String(visible.length);
     $('careerPendingEmpty').hidden = visible.length > 0;
     $('careerPendingEmptyText').textContent = records.some(item => item.status === 'pending') ? 'Try another request type or filter.' : 'Employee & Career requests awaiting review will appear here.';
@@ -203,30 +221,36 @@
     remarks.append(label, comments);
     body.append(header, form, remarks);
   }
-  function renderDetails(item) {
+  function renderDetails(item, sectionKey) {
     const isEngagement = item.type === 'Staff Engagement';
     const overlay = $('careerPendingDetails');
-    $('careerPendingDetailsActions').classList.toggle('detail-popout-footer', isEngagement);
-    $('careerPendingDetailsTitle').textContent = item.approvalTitle || `${item.type || 'Request'} Approval`;
+    const footer = $('careerPendingDetailsActions');
+    footer.classList.toggle('detail-popout-footer', isEngagement);
+    footer.hidden = Boolean(sectionKey);
+    $('careerPendingDetailsTitle').textContent = sectionKey ? window.EmployeeCareerCVHistoryDetails.sectionTitle(sectionKey) : item.approvalTitle || `${item.type || 'Request'} Approval`;
+    overlay.querySelector('[data-approval-back]').setAttribute('aria-label', sectionKey ? 'Back to CV Change Request Approval' : 'Back to pending approvals');
     const body = overlay.querySelector('.payroll-approval-details-body');
     body.replaceChildren();
     const isProfile = item.type === 'CV Change Request';
     overlay.classList.toggle('change-request-page', isProfile);
+    overlay.classList.toggle('cv-history-mobile-sheet', isProfile);
+    body.classList.toggle('career-pending-cv-details', isProfile);
     body.classList.toggle('career-pending-record-details', !isProfile);
     if (isProfile) {
-      body.innerHTML = window.EmployeeCareerCVHistoryDetails.render(
-        item,
-        recordDetailStatus.html(item.documentStatus || 'Submitted'),
-        date(item.submitDate),
-        {qualificationLayout: 'cards', approval: true}
-      );
-      const remarks = node('section', 'career-pending-remarks approval-comments-card');
-      const label = node('label', '', 'Approver Remarks');
-      label.htmlFor = 'careerPendingComments';
-      const comments = remarksControl(item);
-      comments.placeholder = 'Add approver action comments (optional)...';
-      remarks.append(label, comments);
-      body.querySelector('#cv-panel-family').append(remarks);
+      const cv = window.EmployeeCareerCVHistoryDetails;
+      if (sectionKey) {
+        body.innerHTML = cv.renderSection(item, sectionKey, {review: true});
+      } else {
+        const iso = window.PendingApprovalFilter.toISO(item.submitDate);
+        const submitted = iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) : date(item.submitDate);
+        body.innerHTML = cv.render(item, recordDetailStatus.html(item.documentStatus || 'Submitted'), submitted, {
+          sectionHref: key => PendingApprovalPage.href('details', item.id, key), editableRemarks: true
+        });
+        const comments = body.querySelector('.cv-history-remarks textarea');
+        comments.id = 'careerPendingComments';
+        if (cvRemarkDrafts.has(item.id)) comments.value = cvRemarkDrafts.get(item.id);
+        comments.addEventListener('input', () => cvRemarkDrafts.set(item.id, comments.value));
+      }
     } else if (isEngagement) {
       renderEngagementDetails(item, body);
     } else {
@@ -252,7 +276,7 @@
       table.append(tbody);
       body.append(table);
     }
-    $('careerPendingDetailsActions').replaceChildren(detailActionButtons(isEngagement));
+    footer.replaceChildren(...(sectionKey ? [] : [detailActionButtons(isEngagement)]));
     body.scrollTop = 0;
     body.querySelector('.cv-history-detail-scroll')?.scrollTo(0, 0);
   }
@@ -275,7 +299,7 @@
         return;
       }
     }
-    items.forEach(item => { item.status = decided.includes(item) ? status : 'closed'; selected.delete(item.id); });
+    items.forEach(item => { item.status = decided.includes(item) ? status : 'closed'; selected.delete(item.id); cvRemarkDrafts.delete(item.id); });
     PendingApprovalPage.back();
     closeSheet();
     render();
@@ -331,24 +355,16 @@
     $('careerPendingBack').addEventListener('click', () => { const url = new URL($('careerPendingBack').href); url.searchParams.set('theme', document.documentElement.dataset.theme); $('careerPendingBack').href = url.href; });
     document.addEventListener('click', event => {
       if (event.target.closest('[data-close-career-sheet]') || event.target === sheet) { closeSheet(); return; }
-      const familyMember = event.target.closest('[data-cv-family-member]');
-      if (familyMember && current()) {
-        window.EmployeeCareerCVHistoryDetails.openFamilyMember(current(), familyMember);
+      const sectionLink = event.target.closest('a[data-approval-section]');
+      if (sectionLink && current()) {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        PendingApprovalPage.open('details', currentId, sectionLink, sectionLink.dataset.approvalSection);
         return;
       }
       const qualificationCard = event.target.closest('[data-qualification-card-toggle]');
       if (qualificationCard && window.EmployeeCareerCVHistoryDetails) {
         window.EmployeeCareerCVHistoryDetails.toggleQualificationCard($('careerPendingDetails').querySelector('.payroll-approval-details-body'), qualificationCard.dataset.qualificationCardToggle);
-        return;
-      }
-      const qualificationTab = event.target.closest('[data-qualification-tab]');
-      if (qualificationTab && window.EmployeeCareerCVHistoryDetails) {
-        window.EmployeeCareerCVHistoryDetails.selectQualificationTab($('careerPendingDetails').querySelector('.payroll-approval-details-body'), qualificationTab.dataset.qualificationTab, true);
-        return;
-      }
-      const cvTab = event.target.closest('[data-cv-tab]');
-      if (cvTab && window.EmployeeCareerCVHistoryDetails) {
-        window.EmployeeCareerCVHistoryDetails.selectTab($('careerPendingDetails').querySelector('.payroll-approval-details-body'), cvTab.dataset.cvTab);
         return;
       }
       const button = event.target.closest('[data-career-approval-action]');
@@ -363,11 +379,6 @@
     });
     document.addEventListener('keydown', event => {
       if (!sheet && !PendingApprovalPage.active) return;
-      if (event.target.closest('[data-qualification-tab]') && window.EmployeeCareerCVHistoryDetails) {
-        window.EmployeeCareerCVHistoryDetails.qualificationKeydown(event, $('careerPendingDetails').querySelector('.payroll-approval-details-body'));
-      } else if (event.target.closest('[data-cv-tab]') && window.EmployeeCareerCVHistoryDetails) {
-        window.EmployeeCareerCVHistoryDetails.keydown(event, $('careerPendingDetails').querySelector('.payroll-approval-details-body'));
-      }
       if (sheet && event.key === 'Escape') { event.preventDefault(); closeSheet(); }
       if (event.key === 'Tab' && sheet) {
         const controls = [...sheet.querySelectorAll('button, input, textarea, a')].filter(element => !element.disabled && element.getClientRects().length);
@@ -378,13 +389,14 @@
     });
     setCategory(category, false);
     PendingApprovalPage.register({
-      render(view, id) {
+      sections: true,
+      render(view, id, section) {
         const item = records.find(record => record.id === id && record.status === 'pending');
-        if (!item) return false;
+        if (!item || (section && (item.type !== 'CV Change Request' || !window.EmployeeCareerCVHistoryDetails.sectionTitle(section)))) return false;
         closeSheet(false);
         if (category !== item.type) setCategory(item.type, false);
         currentId = id;
-        if (view === 'details') renderDetails(item);
+        if (view === 'details') renderDetails(item, section);
         else renderWorkflow(item);
         return true;
       },

@@ -142,10 +142,10 @@ body.employee-career-page,body.employee-career-option-page{font-family:'Plus Jak
   color: var(--purple-text);
   font-size: 10px;
 }
-#historyDetailsModal .cv-history-field-changed .cv-history-field-value {
+.cv-history-mobile-sheet .cv-history-field-changed .cv-history-field-value {
   color: var(--cv-change-text);
 }
-#historyDetailsModal .cv-history-field-changed small {
+.cv-history-mobile-sheet .cv-history-field-changed small {
   display: block;
   margin: 5px 0;
   color: var(--text-muted);
