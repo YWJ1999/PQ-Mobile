@@ -42,7 +42,7 @@
     ? { keyword: '', start: startISO, end: dateISO, branch: '', department: '', section: '', job: '', skillGroup: '' }
     : isRetention
     ? { keyword: '', serviceYears: '0', branch: '', department: '', section: '', job: '', skillGroup: '' }
-    : { keyword: '', asAt: dateISO, category: '', company: '', branch: '', division: '', department: '', section: '', costCenter: '', grade: '', job: '', skillGroup: '', hireDateFrom: '', hireDateTo: '', yosFrom: '', yosTo: '', type: '' };
+    : { keyword: '', asAt: dateISO, company: '', branch: '', division: '', department: '', section: '', costCenter: '', grade: '', job: '', skillGroup: '', hireDateFrom: '', hireDateTo: '', yosFrom: '', yosTo: '', type: '' };
   const filterDimensions = isRetention || isAttrition ? ['branch', 'department', 'section', 'job', 'skillGroup'] : ['company', 'branch', 'division', 'department', 'section', 'costCenter', 'grade', 'job', 'skillGroup', 'type'];
   const columns = [['empNo', 'Emp No.'], ['name', 'Name'], ...(isAttrition ? [['reason', 'Reason']] : [...(!isRetention ? [['age', 'Age']] : []), ['yos', 'YOS']]), ['branch', 'Branch'], ['department', 'Department'], ['position', 'Position']];
   const state = { filters: { ...defaults }, rows: [], summaryRows: [], view: 'table', metric: 'branch', showAll: false, selectedMonth: null, analysisMetric: 'branch', analysisShowAll: false, chartScroll: 0, trendScroll: 0 };
@@ -217,7 +217,6 @@
     $('staffListFilterTrigger').focus({ preventScroll: true });
   }
   function initSummary() {
-    staffCategories.forEach(category => $('staffListFilterCategory').add(new Option(category.label, category.id)));
     $('staffListViewSummary').addEventListener('click', () => {
       state.chartScroll = document.querySelector('main').scrollTop;
       renderSummary();
@@ -433,7 +432,7 @@
     $('staffListResetFilter').addEventListener('click', () => applyFilters({ ...defaults }));
     $('staffListFilterForm').addEventListener('submit', event => {
       event.preventDefault();
-      const filters = {};
+      const filters = { ...state.filters };
       Object.keys(defaults).forEach(key => { filters[key] = $('staffListFilter' + key[0].toUpperCase() + key.slice(1)).value.trim(); });
       if (isAttrition && filters.end < filters.start) {
         $('staffListFilterError').textContent = 'End Date must be on or after Start Date.';
