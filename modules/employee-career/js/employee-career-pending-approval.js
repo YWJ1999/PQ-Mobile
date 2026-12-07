@@ -82,7 +82,7 @@
     review.classList.add('career-pending-review');
     review.setAttribute('aria-label', `View ${item.type || 'request'} details for ${item.employeeName}`);
     let details = isEngagement
-      ? [['Interview Date', date(item.interviewDate)], ['Position', item.position]]
+      ? [['Interview Date', date(item.interviewDate)], ['Recommendation', item.recommendation]]
       : [['Reference #', item.reference || item.id]];
     if (isCV) {
       const {total, affectedSections} = window.EmployeeCareerCVHistoryDetails.changeSummary(item);
@@ -179,21 +179,30 @@
     return field;
   }
   function renderEngagementDetails(item, body) {
-    const header = node('header', 'career-pending-engagement-header');
-    header.append(node('h2', '', employeeCardHeading.text(item.empNo, item.employeeName)),
-      recordDetailStatus.create('Pending Approval'));
-
     const form = node('div', 'employee-career-form-card career-pending-engagement-form');
-    const employee = node('section', 'employee-career-form-section');
+    const documentInfo = node('section', 'employee-career-form-section');
     const submitDate = recordSubmitDate.form(item.submitDate);
     submitDate.classList.add('employee-career-field');
+    documentInfo.append(
+      node('h2', 'form-section-heading', 'Document Information'),
+      engagementField('Document Reference', item.reference || item.id),
+      engagementField('Document Status', recordReviewStatusLabel(item.documentStatus || item.status)),
+      submitDate
+    );
+
+    const employee = node('section', 'employee-career-form-section');
     employee.append(
       node('h2', 'form-section-heading', 'Employee Details'),
-      submitDate,
-      engagementField('Reference No.', item.reference || item.id),
       engagementField('Employee No.', formatEmployeeNumber(item.empNo)),
       engagementField('Name', item.employeeName),
       engagementField('Position', item.position)
+    );
+
+    const submitter = node('section', 'employee-career-form-section');
+    submitter.append(
+      node('h2', 'form-section-heading', 'Submitter Details'),
+      engagementField('Employee No.', formatEmployeeNumber(item.submitterNo || item.submitterEmpNo)),
+      engagementField('Name', item.submitterName || item.submitterEmpName)
     );
 
     const details = node('section', 'employee-career-form-section');
@@ -210,7 +219,7 @@
       engagementField('Remarks', item.remarks),
       engagementField('Attachments', engagementAttachments(item.attachments))
     );
-    form.append(employee, details);
+    form.append(documentInfo, submitter, employee, details);
 
     const remarks = node('section', 'detail-popout-comments approval-comments-card');
     const label = node('label', '', 'Approver Remarks');
@@ -219,7 +228,7 @@
     comments.classList.add('detail-popout-comment-control');
     comments.placeholder = 'Add approver action comments (optional)...';
     remarks.append(label, comments);
-    body.append(header, form, remarks);
+    body.append(form, remarks);
   }
   function renderDetails(item, sectionKey) {
     const isEngagement = item.type === 'Staff Engagement';

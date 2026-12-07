@@ -86,7 +86,7 @@ html body :is(
   .project-history-card-actions, .incident-history-actions, .career-history-card-actions,
   .staff-feedback-card-actions, .summary-history-actions, .clocking-card-actions,
   .staff-card-actions, .goal-progress-card-footer, .evaluation-card-footer,
-  .ld-card-footer, .prior-record-footer, .confirm-new-user-actions,
+  .ld-card-footer, .prior-record-footer,
   .news-action-buttons, .detail-popout-actions
 ):not([hidden]):has(> :nth-child(2 of :is(button, a):not([hidden]))):not(:has(> :nth-child(3 of :is(button, a):not([hidden])))) {
   display: grid !important;

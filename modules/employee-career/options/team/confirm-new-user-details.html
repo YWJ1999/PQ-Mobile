@@ -46,62 +46,60 @@
       </div>
 
       <section role="tabpanel" id="employeePanel" aria-labelledby="employeeTab">
-        <p class="new-user-note"><i class="fa-solid fa-lock" aria-hidden="true"></i>Read-only employee information</p>
-        <details class="new-user-section" name="employee-details">
-          <summary>Personal details</summary>
-          <dl class="new-user-facts">
-            <div class="wide"><dt>Name</dt><dd data-field="name"></dd></div>
-            <div><dt>NRIC / Passport</dt><dd data-field="identity"></dd></div>
-            <div><dt>Birth date</dt><dd data-field="birthDate"></dd></div>
-            <div><dt>Gender</dt><dd data-field="gender"></dd></div>
-            <div><dt>Nationality</dt><dd data-field="nationality"></dd></div>
-            <div><dt>Alias</dt><dd data-field="alias"></dd></div>
-            <div><dt>Race</dt><dd data-field="race"></dd></div>
-            <div><dt>Religion</dt><dd data-field="religion"></dd></div>
-            <div><dt>Marital status</dt><dd data-field="maritalStatus"></dd></div>
-            <div class="wide"><dt>Qualification</dt><dd data-field="qualification"></dd></div>
-          </dl>
-        </details>
-        <details class="new-user-section" name="employee-details">
-          <summary>Contact details</summary>
-          <dl class="new-user-facts">
-            <div><dt>Name</dt><dd data-field="name"></dd></div>
-            <div><dt>Phone</dt><dd data-field="mobile"></dd></div>
-            <div class="wide"><dt>Email</dt><dd data-field="email"></dd></div>
-            <div class="wide"><dt>Address</dt><dd data-field="address"></dd></div>
-            <div><dt>Postcode</dt><dd data-field="postCode"></dd></div>
-          </dl>
-        </details>
-        <details class="new-user-section" name="employee-details">
-          <summary>Emergency contact</summary>
-          <dl class="new-user-facts">
-            <div><dt>Contact name</dt><dd data-field="emergencyName"></dd></div>
-            <div><dt>Contact phone</dt><dd data-field="emergencyPhone"></dd></div>
-            <div class="wide"><dt>Address</dt><dd data-field="emergencyAddress"></dd></div>
-            <div><dt>Postcode</dt><dd data-field="emergencyPostCode"></dd></div>
-          </dl>
-        </details>
-        <details class="new-user-section" name="employee-details">
-          <summary>Payment details</summary>
-          <dl class="new-user-facts">
-            <div><dt>Payment mode</dt><dd data-field="paymentMode"></dd></div>
-            <div><dt>Bank</dt><dd data-field="bank"></dd></div>
-            <div class="wide"><dt>Bank account</dt><dd data-field="bankAccount"></dd></div>
-            <div><dt>EPF number</dt><dd data-field="epf"></dd></div>
-            <div><dt>Income tax number</dt><dd data-field="incomeTax"></dd></div>
-          </dl>
-        </details>
-        <details class="new-user-section" name="employee-details">
-          <summary>Attachments <span class="new-user-count" id="newUserAttachmentCount">0</span></summary>
-          <ul class="new-user-attachment-list" id="newUserAttachmentList"></ul>
-        </details>
+        <div class="new-user-accordion">
+          <details class="new-user-section" name="employee-details">
+            <summary><i class="fa-solid fa-user" aria-hidden="true"></i><span class="new-user-row-label">Personal details</span></summary>
+            <dl class="new-user-facts">
+              <div><dt>Name</dt><dd data-field="name"></dd></div>
+              <div><dt>NRIC / Passport</dt><dd data-field="identity"></dd></div>
+              <div><dt>Birth date</dt><dd data-field="birthDate"></dd></div>
+              <div><dt>Gender</dt><dd data-field="gender"></dd></div>
+              <div><dt>Nationality</dt><dd data-field="nationality"></dd></div>
+              <div><dt>Alias</dt><dd data-field="alias"></dd></div>
+              <div><dt>Race</dt><dd data-field="race"></dd></div>
+              <div><dt>Religion</dt><dd data-field="religion"></dd></div>
+              <div><dt>Marital status</dt><dd data-field="maritalStatus"></dd></div>
+              <div><dt>Qualification</dt><dd data-field="qualification"></dd></div>
+            </dl>
+          </details>
+          <details class="new-user-section" name="employee-details">
+            <summary><i class="fa-solid fa-address-book" aria-hidden="true"></i><span class="new-user-row-label">Contact details</span></summary>
+            <dl class="new-user-facts">
+              <div><dt>Mobile number</dt><dd data-field="mobile"></dd></div>
+              <div><dt>Email</dt><dd data-field="email"></dd></div>
+              <div class="new-user-address"><dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Residential address</dt><dd data-field="address"></dd></div>
+              <div><dt>Postcode</dt><dd data-field="postCode"></dd></div>
+            </dl>
+          </details>
+          <details class="new-user-section" name="employee-details">
+            <summary><i class="fa-solid fa-phone" aria-hidden="true"></i><span class="new-user-row-label">Emergency contact</span></summary>
+            <dl class="new-user-facts">
+              <div><dt>Contact name</dt><dd data-field="emergencyName"></dd></div>
+              <div><dt>Contact phone</dt><dd data-field="emergencyPhone"></dd></div>
+              <div class="new-user-address"><dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Address</dt><dd data-field="emergencyAddress"></dd></div>
+              <div><dt>Postcode</dt><dd data-field="emergencyPostCode"></dd></div>
+            </dl>
+          </details>
+          <details class="new-user-section" name="employee-details">
+            <summary><i class="fa-solid fa-credit-card" aria-hidden="true"></i><span class="new-user-row-label">Payment details</span></summary>
+            <dl class="new-user-facts">
+              <div><dt>Payment mode</dt><dd data-field="paymentMode"></dd></div>
+              <div><dt>Bank</dt><dd data-field="bank"></dd></div>
+              <div><dt>Bank account</dt><dd data-field="bankAccount"></dd></div>
+              <div><dt>EPF number</dt><dd data-field="epf"></dd></div>
+              <div><dt>Income tax number</dt><dd data-field="incomeTax"></dd></div>
+            </dl>
+          </details>
+          <details class="new-user-section" name="employee-details">
+            <summary><i class="fa-solid fa-paperclip" aria-hidden="true"></i><span class="new-user-row-label">Attachments</span> <span class="new-user-count" id="newUserAttachmentCount">0</span></summary>
+            <ul class="new-user-attachment-list" id="newUserAttachmentList"></ul>
+          </details>
+        </div>
       </section>
 
       <section role="tabpanel" id="employmentPanel" aria-labelledby="employmentTab" hidden>
         <form class="new-user-section" id="newUserDetailsForm">
-          <h2 class="new-user-section-title">Employment setup</h2>
           <div class="new-user-details-grid">
-            <p class="new-user-note">Complete the fields marked *.</p>
             <label class="new-user-details-field"><span>Hire Date <b>*</b></span><input class="new-user-details-control" id="newUserHireDate" name="hireDate" type="date" required></label>
             <label class="new-user-details-field"><span>Basic Pay <b>*</b></span><input class="new-user-details-control" id="newUserBasicPay" name="basicPay" type="number" step="0.01" required></label>
             <label class="new-user-details-field"><span>Company <b>*</b></span><select class="new-user-details-control" id="newUserCompany" name="company" required><option value="">Select company</option><option>PeopleQuest</option></select></label>
@@ -118,7 +116,7 @@
       </section>
     </main>
 
-    <footer class="employee-career-form-actions form-action-row new-user-footer">
+    <footer class="employee-career-form-actions form-action-row new-user-footer" id="newUserActions" hidden>
       <a class="form-cancel-btn" id="newUserCancel" href="confirm-new-user.html"><span>Cancel</span></a>
       <a class="employee-career-button primary" id="newUserSubmit" href="../../index.html?scope=team"><span>Submit</span><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></a>
     </footer>

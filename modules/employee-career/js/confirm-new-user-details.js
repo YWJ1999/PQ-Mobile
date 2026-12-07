@@ -87,7 +87,9 @@ function renderAttachments(attachments) {
 
 function initTabs() {
   const tabs = Array.from(document.querySelectorAll('.new-user-tabs [role="tab"]'));
+  const actions = document.getElementById('newUserActions');
   function selectTab(selected) {
+    actions.hidden = selected.id !== 'employmentTab';
     for (const tab of tabs) {
       const active = tab === selected;
       tab.classList.toggle('active', active);
