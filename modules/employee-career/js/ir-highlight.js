@@ -217,13 +217,20 @@
 
   function openDetails(employee) {
     $('irHighlightDetailName').textContent = employee.name;
-    const tbody = $('irHighlightDetailsTable').tBodies[0];
-    tbody.replaceChildren();
-    [...employee.cases].sort((a, b) => a.date.localeCompare(b.date)).forEach(record => {
-      const row = node('tr');
-      [formatDate(record.date), record.offence, record.action].forEach(value => row.append(node('td', '', value)));
-      tbody.append(row);
-    });
+    const cases = [...employee.cases].sort((a, b) => b.date.localeCompare(a.date));
+    $('irHighlightDetailCount').textContent = cases.length;
+    $('irHighlightCaseList').replaceChildren(...cases.map(record => {
+      const item = node('li', 'ir-highlight-case');
+      const icon = node('i', 'ir-highlight-case-icon fa-regular fa-file-lines');
+      icon.setAttribute('aria-hidden', 'true');
+      const offence = node('h3', 'ir-highlight-case-offence', record.offence);
+      const date = node('time', 'ir-highlight-case-date', formatDate(record.date));
+      date.dateTime = record.date;
+      const action = node('p', 'ir-highlight-case-action');
+      action.append(node('span', '', 'Action: '), record.action);
+      item.append(icon, offence, date, action);
+      return item;
+    }));
     detailsOverlay.hidden = false;
     setBackgroundInert(true);
     $('irHighlightCloseDetails').focus();
