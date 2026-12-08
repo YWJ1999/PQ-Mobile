@@ -238,22 +238,6 @@
     const form = document.getElementById('staffEngagementForm');
     if (!form) return;
     bindEmployee('engagementEmployee', { engagementName: 'name', engagementPosition: 'position' });
-    const select = document.getElementById('engagementEmployee');
-    const interviewee = document.getElementById('engagementInterviewee');
-    const interviewees = {
-      EBB47: { name: 'Mira Zainal', position: 'Training Coordinator' },
-      EBB48: { name: 'Evan Teoh', position: 'Operations Analyst' },
-      EBB49: { name: 'Anitha Siva', position: 'Accounts Executive' }
-    };
-    for (const [empNo, person] of Object.entries(interviewees)) {
-      interviewee.add(new Option(`${person.name} (${formatEmployeeNumber(empNo)})`, empNo));
-    }
-    bindEmployee('engagementInterviewee', { engagementIntervieweePosition: 'position' }, interviewees);
-    const id = document.getElementById('engagementEmployeeId');
-    select.addEventListener('change', () => {
-      id.textContent = employees[select.value] ? formatEmployeeNumber(select.value) : '';
-      id.hidden = !id.textContent;
-    });
     const today = new Date();
     document.getElementById('engagementInterviewDate').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
     initAttachments(form, ['engagementFiles', 'engagementCamera'], 'engagementAttachments');
