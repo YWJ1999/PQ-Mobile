@@ -71,7 +71,7 @@
       reviewedBy: edit.reviewedBy ?? record.reviewedBy, reviewedDate: edit.reviewedDate ?? record.reviewedDate, status: edit.status };
   });
   const statusBadge = label => {
-    const badge = element('span', 'status-pill staff-feedback-status ' + feedback.statusTones[label]);
+    const badge = element('span', 'staff-feedback-status');
     const icon = element('i', 'fa-solid ' + (label === 'Pending' ? 'fa-clock' : 'fa-reply'));
     icon.setAttribute('aria-hidden', 'true');
     badge.append(icon, document.createTextNode(label));
@@ -97,30 +97,32 @@
       const detailsTrigger = element('a', 'staff-feedback-details-trigger');
       detailsTrigger.href = recordPageUrl('details', key);
       detailsTrigger.setAttribute('aria-label', `View feedback details for ${row.name}: ${row.title}`);
-      const header = element('header', 'history-card-header staff-feedback-card-header');
-      const identity = element('div', 'history-card-heading');
-      identity.append(element('h3', 'history-card-title history-time-row staff-feedback-name', employeeCardHeading.text(row.empNo, row.name)));
-      const end = element('div', 'staff-feedback-card-end');
-      end.append(statusBadge(label));
-      header.append(identity, end);
-      const body = element('dl', 'history-card-details staff-feedback-card-body');
-      [['Title', row.title, ''], ['Feedback', row.feedbackNote ?? row.feedback, 'is-feedback'], ['Type', row.type, ''], ['Category', row.category, '']].forEach(([label, value, extra]) => {
-        const field = element('div', 'staff-feedback-field ' + extra);
-        field.append(element('dt', '', label), element('dd', '', value || '-'));
-        body.append(field);
-      });
-      const actions = element('footer', 'staff-feedback-card-actions');
-      const reviewButton = element('button', 'staff-feedback-review-button');
-      reviewButton.type = 'button';
-      reviewButton.setAttribute('aria-label', `Review feedback from ${row.name}: ${row.title}`);
-      reviewButton.append(element('span', '', 'Review'));
-      reviewButton.addEventListener('click', () => {
-        rememberRecord(row, 'review');
-        window.location.href = recordPageUrl('review', key);
-      });
-      actions.append(reviewButton);
-      detailsTrigger.append(header, recordSubmitDate.cardLine(row.submitDate), body);
-      card.append(detailsTrigger, actions);
+      const responded = label === 'Responded';
+      card.classList.toggle('has-reply', responded);
+      const header = element('header', 'staff-feedback-card-header');
+      header.append(
+        element('h3', 'staff-feedback-name', employeeCardHeading.text(row.empNo, row.name)),
+        statusBadge(label)
+      );
+      const body = element('div', 'staff-feedback-card-body');
+      body.append(
+        element('h2', 'staff-feedback-subject', row.title || 'Untitled feedback'),
+        element('p', 'staff-feedback-preview', row.feedbackNote ?? row.note ?? row.feedback ?? '')
+      );
+      const footer = element('footer', 'staff-feedback-card-footer');
+      const tags = element('div', 'staff-feedback-tags');
+      for (const tag of [row.type, row.category]) {
+        if (tag) tags.append(element('span', '', tag));
+      }
+      const actionLabel = responded ? 'View reply' : 'Review';
+      const action = element('a', 'staff-feedback-review-button', actionLabel);
+      action.classList.toggle('is-reply', responded);
+      action.href = responded ? detailsTrigger.href + '#staffFeedbackReply' : recordPageUrl('review', key);
+      action.setAttribute('aria-label', `${actionLabel} for ${row.name}: ${row.title}`);
+      action.addEventListener('click', () => rememberRecord(row, responded ? 'reply' : 'review'));
+      footer.append(tags, action);
+      detailsTrigger.append(header, body);
+      card.append(detailsTrigger, footer);
       detailsTrigger.addEventListener('click', () => rememberRecord(row, 'details'));
       detailsTrigger.addEventListener('keydown', event => {
         if (event.key === ' ') { event.preventDefault(); detailsTrigger.click(); }
@@ -160,6 +162,17 @@
     return field;
   }
 
+  function detailsTextArea(label, value) {
+    const field = element('label', 'employee-career-field');
+    const control = element('textarea', 'employee-career-control');
+    control.readOnly = true;
+    control.rows = 3;
+    control.value = value ?? '';
+    control.placeholder = '—';
+    field.append(element('span', 'employee-career-label', label), control);
+    return field;
+  }
+
   function detailsGrid(...fields) {
     const grid = element('div', 'employee-career-form-grid');
     grid.append(...fields);
@@ -177,12 +190,6 @@
   }
 
   function renderDetails(record) {
-    const header = element('header', 'staff-feedback-details-identity');
-    header.append(
-      element('h2', '', employeeCardHeading.text(record.empNo, record.name)),
-      recordDetailStatus.create(feedback.statusLabel(record))
-    );
-
     const form = detailsCard('Feedback Details');
     const submitDate = recordSubmitDate.form(record.submitDate || record.submittedDate);
     submitDate.classList.add('employee-career-field');
@@ -198,12 +205,12 @@
       ),
       detailsGrid(detailsField('Reference 1', record.reference1), detailsField('Reference 2', record.reference2)),
       detailsField('Your Feedback', record.feedbackNote ?? record.note ?? record.feedback),
-      detailsField('Remarks', record.feedbackRemarks ?? record.remarks),
+      detailsTextArea('Remarks', record.feedbackRemarks ?? record.remarks),
       detailsField('Attachments', attachmentList(record.attachments))
     );
 
     const content = $('staffFeedbackDetailsForm');
-    content.replaceChildren(header, form);
+    content.replaceChildren(form);
     const reviewFields = [
       ['Reviewer Comment', record.reviewerComment],
       ['Reviewed By', record.reviewedBy],
@@ -211,9 +218,13 @@
       ['Rating', record.rating],
       ['Reward', record.reward]
     ].filter(([, value]) => value != null && value !== '');
-    if (reviewFields.length) {
+    if (reviewFields.length || feedback.statusLabel(record) === 'Responded') {
       const review = detailsCard('Review Information');
-      review.append(...reviewFields.map(([label, value]) => detailsField(label, value)));
+      review.id = 'staffFeedbackReply';
+      review.tabIndex = -1;
+      review.setAttribute('aria-label', 'Review Information');
+      if (reviewFields.length) review.append(...reviewFields.map(([label, value]) => detailsField(label, value)));
+      else review.append(element('p', '', 'No reply details are available.'));
       content.append(review);
     }
   }
@@ -270,7 +281,13 @@
     new MutationObserver(syncLinks).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if ($('staffFeedbackDetailsForm')) {
       renderDetails(record);
-      $('staffFeedbackDetailsTitle').focus({ preventScroll: true });
+      const reply = location.hash === '#staffFeedbackReply' && $('staffFeedbackReply');
+      if (reply) {
+        reply.focus({ preventScroll: true });
+        reply.scrollIntoView({ block: 'start' });
+      } else {
+        $('staffFeedbackDetailsTitle').focus({ preventScroll: true });
+      }
       return;
     }
     initReviewPage(record);
