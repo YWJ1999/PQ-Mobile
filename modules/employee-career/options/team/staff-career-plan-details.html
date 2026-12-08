@@ -7,11 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../../../assets/vendor/fontawesome-6.7.2/css/all.min.css">
   <link rel="stylesheet" href="../../../../css/theme.css"><link rel="stylesheet" href="../../../../css/app.css">
-  <link rel="stylesheet" href="../../css/employee-career.css"><link rel="stylesheet" href="../../css/confirm-new-user-details.css"><link rel="stylesheet" href="../../css/staff-career-plan.css">
+  <link rel="stylesheet" href="../../css/employee-career.css"><link rel="stylesheet" href="../../css/employee-career-forms.css"><link rel="stylesheet" href="../../../../css/form-section-headings.css"><link rel="stylesheet" href="../../css/staff-career-plan.css">
   <script src="../../../../js/components.js"></script><script src="../../../../js/app.js" defer></script>
   <script src="../../js/staff-career-plan-data.js" defer></script><script src="../../js/staff-career-plan.js" defer></script>
 </head>
-<body class="employee-career-option-page staff-career-plan-page">
+<body class="employee-career-option-page employee-career-form-page career-plan-page staff-career-plan-page">
   <preview-top-bar active-page="v2"></preview-top-bar>
   <div class="phone-container">
     <header class="employee-career-header">
@@ -23,22 +23,24 @@
       </div>
     </header>
     <main class="main-content employee-career-content">
-      <section class="new-user-profile-card staff-career-plan-profile" aria-labelledby="staffCareerPlanDetailName">
-        <span id="staffCareerPlanInitials" class="new-user-profile-avatar" aria-hidden="true"></span>
-        <div class="new-user-profile-copy">
-          <h2 id="staffCareerPlanDetailName" class="new-user-profile-name"></h2>
-        </div>
-        <dl class="new-user-facts">
-          <div><dt>Position</dt><dd id="staffCareerPlanDetailPosition"></dd></div>
-          <div><dt>Department</dt><dd id="staffCareerPlanDetailDepartment"></dd></div>
-        </dl>
-      </section>
-      <dl class="employee-career-form-card new-user-facts staff-career-plan-outlook" aria-label="Career plan details">
-        <div><dt>Next Job</dt><dd id="staffCareerPlanDetailJob"></dd></div>
-        <div><dt>Target Year</dt><dd id="staffCareerPlanDetailYear"></dd></div>
-        <div class="wide"><dt>Career Goal</dt><dd id="staffCareerPlanDetailGoal"></dd></div>
-        <div class="wide"><dt>Development Needs / Notes</dt><dd id="staffCareerPlanDetailNotes"></dd></div>
-      </dl>
+      <div class="employee-career-form-card">
+        <section class="employee-career-form-section" aria-labelledby="staffCareerPlanEmployeeHeading">
+          <h2 id="staffCareerPlanEmployeeHeading" class="form-section-heading">Employee Details</h2>
+          <div class="employee-career-form-grid career-plan-profile-grid">
+            <div class="employee-career-field"><label for="staffCareerPlanDetailEmployeeNo">Employee No.</label><input id="staffCareerPlanDetailEmployeeNo" class="employee-career-control employee-career-readonly career-plan-employee-no" type="text" readonly></div>
+            <div class="employee-career-field"><label for="staffCareerPlanDetailName">Name</label><input id="staffCareerPlanDetailName" class="employee-career-control employee-career-readonly" type="text" readonly></div>
+            <div class="employee-career-field"><label for="staffCareerPlanDetailPosition">Position</label><input id="staffCareerPlanDetailPosition" class="employee-career-control employee-career-readonly" type="text" readonly></div>
+            <div class="employee-career-field"><label for="staffCareerPlanDetailDepartment">Department</label><input id="staffCareerPlanDetailDepartment" class="employee-career-control employee-career-readonly" type="text" readonly></div>
+          </div>
+        </section>
+        <section class="employee-career-form-section" aria-labelledby="staffCareerPlanDetailsHeading">
+          <h2 id="staffCareerPlanDetailsHeading" class="form-section-heading">Career Plan</h2>
+          <div class="employee-career-field"><label for="staffCareerPlanDetailJob">Next Job</label><input id="staffCareerPlanDetailJob" class="employee-career-control" type="text" readonly></div>
+          <div class="employee-career-field"><label for="staffCareerPlanDetailYear">Target Year</label><input id="staffCareerPlanDetailYear" class="employee-career-control" type="text" readonly></div>
+          <div class="employee-career-field"><label for="staffCareerPlanDetailGoal">Career Goal</label><textarea id="staffCareerPlanDetailGoal" class="employee-career-control" rows="3" readonly></textarea></div>
+          <div class="employee-career-field"><label for="staffCareerPlanDetailNotes">Development Needs / Notes</label><textarea id="staffCareerPlanDetailNotes" class="employee-career-control" rows="3" readonly></textarea></div>
+        </section>
+      </div>
     </main>
     <phone-bottom-nav active="apps"></phone-bottom-nav><left-profile-drawer></left-profile-drawer><notification-sheet></notification-sheet><favourite-sheet></favourite-sheet>
   </div>

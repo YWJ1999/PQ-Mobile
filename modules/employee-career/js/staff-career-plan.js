@@ -188,15 +188,14 @@
         history.back();
       });
     }
-    const names = String(row.name || '').trim().split(/\s+/);
-    $('staffCareerPlanInitials').textContent = (names[0].slice(0, 1) + (names.length > 1 ? names.at(-1).slice(0, 1) : '')).toUpperCase();
-    $('staffCareerPlanDetailName').textContent = employeeCardHeading.text(row.empNo, row.name);
-    $('staffCareerPlanDetailPosition').textContent = row.position || '—';
-    $('staffCareerPlanDetailDepartment').textContent = row.department || '—';
-    $('staffCareerPlanDetailJob').textContent = row.nextPosition || '—';
-    $('staffCareerPlanDetailYear').textContent = targetYear(row) || '—';
-    $('staffCareerPlanDetailGoal').textContent = row.careerGoal || 'Not provided';
-    $('staffCareerPlanDetailNotes').textContent = row.developmentNotes || row.developmentNeeds || 'Not provided';
+    $('staffCareerPlanDetailEmployeeNo').value = row.empNo ? formatEmployeeNumber(row.empNo) : '—';
+    $('staffCareerPlanDetailName').value = row.name || '—';
+    $('staffCareerPlanDetailPosition').value = row.position || '—';
+    $('staffCareerPlanDetailDepartment').value = row.department || '—';
+    $('staffCareerPlanDetailJob').value = row.nextPosition || '—';
+    $('staffCareerPlanDetailYear').value = targetYear(row) || '—';
+    $('staffCareerPlanDetailGoal').value = row.careerGoal || 'Not provided';
+    $('staffCareerPlanDetailNotes').value = row.developmentNotes || row.developmentNeeds || 'Not provided';
     document.title = `Career Plan – ${row.name} | PeopleHCM`;
   }
 
