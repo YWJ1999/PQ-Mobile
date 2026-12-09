@@ -26,6 +26,7 @@
   const defaultKind = 'staff-confirmation';
   const requestedKind = new URLSearchParams(location.search).get('category');
   let kind = Object.hasOwn(labels, requestedKind) ? requestedKind : defaultKind;
+  let categoryPicker;
   const confirmationDefaults = { startDate: '', endDate: '' };
   let confirmationFilter = { ...confirmationDefaults };
   const exitDefaults = { keyword: '', startDate: '', endDate: '', status: '' };
@@ -103,7 +104,7 @@
       const { keyword, startDate, endDate, status } = engagementFilter;
       const query = formatEmployeeNumber(keyword).toLowerCase();
       return records.filter(record => {
-        const text = [record.reference, record.id, record.interviewerName, record.interviewerPosition, record.employeeName,
+        const text = [record.reference, record.id, record.intervieweeName || record.interviewerName, record.employeeName,
           formatEmployeeNumber(record.empNo), record.position, formatEmployeeNumber(record.intervieweeNo), record.intervieweePosition,
           formatEmployeeNumber(record.submitterNo), record.reason, record.flightRisk, record.recommendation].join(' ').toLowerCase();
         const interviewDate = String(record.interviewDate || '');
@@ -174,13 +175,13 @@
     const tag = hasDetails ? 'a' : 'article';
     const fields = isConfirmation
       ? [['Recommendation', record.recommendation], ['Adjustment', record.adjustment]]
-      : isExit || isEngagement ? [['Notice Date', formatDate(record.noticeDate)], ['Last Paid Date', formatDate(record.lastPaidDate)], ['Reason', record.reason]]
-      : isRequest ? [['Request Date', formatDate(record.requestDate)], ['Require Date', formatDate(record.requiredBy)], ['Reason', record.reason]]
+      : isExit ? [
+          ['Exit Type', record.exitType], ['Reason', record.reason],
+          ['Notice Date', formatDate(record.noticeDate)], ['Last Paid Date', formatDate(record.lastPaidDate)]
+        ]
+      : isEngagement ? [['Interview Date', formatDate(record.interviewDate)], ['Recommendation', record.recommendation]]
+      : isRequest ? [['Require Date', formatDate(record.requiredBy)], ['Reason', record.reason]]
       : record.fields;
-    if (isRequest || isEngagement) fields.push(['Reference #', record.reference || record.id]);
-    if (isEngagement && record.interviewerName) {
-      fields.push(['Interviewer', [record.interviewerName, record.interviewerPosition].filter(Boolean).join(' · ')]);
-    }
     const triggerAttributes = isConfirmation
       ? `data-confirmation-id="${escape(record.id || '')}" data-history-link href="${escape(HistoryRecordPage.href(kind, record.id))}"`
       : isExit ? `data-exit-id="${escape(record.id || '')}" data-history-link href="${escape(HistoryRecordPage.href(kind, record.id))}"`
@@ -204,11 +205,7 @@
 
   function render() {
     const records = visibleRecords();
-    document.querySelectorAll('[data-team-history-kind]').forEach(button => {
-      const active = button.dataset.teamHistoryKind === kind;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
+    categoryPicker.setActive(kind);
 
     const title = $('teamHistoryCategoryTitle');
     const count = $('teamHistoryRecordCount');
@@ -337,8 +334,36 @@
     );
   }
 
+  function multilineField(id, label, value) {
+    const field = document.createElement('div');
+    field.className = 'employee-career-field';
+    const caption = document.createElement('label');
+    caption.className = 'employee-career-label';
+    caption.htmlFor = id;
+    caption.textContent = label;
+    const control = document.createElement('textarea');
+    control.id = id;
+    control.className = 'employee-career-control';
+    control.rows = 3;
+    control.readOnly = true;
+    control.value = value ?? '';
+    field.append(caption, control);
+    return field;
+  }
+
   function exitDetails(record) {
-    const blacklist = record.isBlacklist ?? record.blacklist;
+    const blacklist = String(record.isBlacklist ?? record.blacklist ?? '').trim().toLowerCase();
+    const isListed = ['true', 'yes', 'y', '1'].includes(blacklist);
+    const isRecorded = isListed || ['false', 'no', 'n', '0'].includes(blacklist);
+    const blacklistField = document.createElement('div');
+    blacklistField.className = 'employee-career-field';
+    blacklistField.innerHTML = `<label class="employee-career-switch-row">
+      <span>Blacklist?</span>
+      <span class="employee-career-switch"${isRecorded ? '' : ' aria-hidden="true"'}>
+        <input type="checkbox" role="switch" disabled${isListed ? ' checked' : ''}>
+        <span class="employee-career-switch-track" aria-hidden="true"></span>
+      </span>
+    </label>`;
     return formSection('Termination Detail',
       formGrid(
         formField('Notice Date', formatDate(record.noticeDate)),
@@ -348,16 +373,15 @@
       formField('Reason', record.reason),
       formField('Recommendation', record.recommendedAction ?? record.recommendation),
       formField('Replace Deadline', formatDate(record.replacementDeadline ?? record.replaceDeadline)),
-      formField('Blacklist?', typeof blacklist === 'boolean' ? (blacklist ? 'Yes' : 'No') : blacklist),
-      formField('Remarks', record.remarks),
-      ...optionalFields([['HR Remarks', record.hrRemarks ?? record.hrRemark]])
+      blacklistField,
+      multilineField('teamExitHistoryRemarks', 'Remarks', record.remarks),
+      multilineField('teamExitHistoryHrRemarks', 'HR Remarks', record.hrRemarks ?? record.hrRemark)
     );
   }
 
-  function requestDetails(record, metadata) {
+  function requestDetails(record) {
     const request = record.request ?? record.title;
     return formSection('Request Detail',
-      ...metadata,
       formGrid(
         formField('Request Period', formatPeriod(record.period)),
         formField('Type', record.requestType ?? record.type)
@@ -378,30 +402,25 @@
       ),
       formField('Required By', formatDate(record.requiredBy)),
       formField('Reason', record.reason),
-      formField('Remarks', record.remarks)
+      multilineField('teamRequestHistoryRemarks', 'Remarks', record.remarks)
     );
   }
 
   function engagementDetails(record) {
     return formSection('Engagement Details',
-      formField('Interviewee No.', formatEmployeeNumber(record.intervieweeNo)),
+      formField('Interviewee Emp No', formatEmployeeNumber(record.intervieweeNo)),
+      formField('Interviewee', record.intervieweeName || record.interviewerName),
       formField('Interviewee Position', record.intervieweePosition),
-      ...optionalFields([
-        ['Interviewer', record.interviewerName],
-        ['Interviewer Position', record.interviewerPosition]
-      ]),
       formField('Interview Date', formatDate(record.interviewDate)),
-      formField('Positive Feedback', record.positiveFeedback),
-      formField('Negative Feedback', record.negativeFeedback),
+      multilineField('teamEngagementHistoryPositiveFeedback', 'Positive Feedback', record.positiveFeedback),
+      multilineField('teamEngagementHistoryNegativeFeedback', 'Negative Feedback', record.negativeFeedback),
       formField('Flight Risk', record.flightRisk),
       formField('Recommendation', record.recommendation),
-      formField('Mitigation Action', record.mitigationAction),
-      formField('Remarks', record.remarks ?? record.applicantRemark),
-      ...optionalFields([
-        ['Notes', record.notes],
-        ['Applicant Remark', record.remarks && record.remarks !== record.applicantRemark ? record.applicantRemark : ''],
-        ['Approver Remark', record.approverRemark]
-      ])
+      multilineField('teamEngagementHistoryMitigationAction', 'Mitigation Action', record.mitigationAction),
+      multilineField('teamEngagementHistoryRemarks', 'Remarks', record.remarks),
+      multilineField('teamEngagementHistoryApproverRemark', 'Approver Remark', record.approverRemark ?? record.approverRemarks),
+      multilineField('teamEngagementHistoryApplicantRemark', 'Applicant Remark', record.applicantRemark ?? record.applicantRemarks),
+      ...optionalFields([['Notes', record.notes]])
     );
   }
 
@@ -444,44 +463,39 @@
     const view = historyDetailViews[category];
     const overlay = $(view.id);
     const body = overlay.querySelector('.history-record-content');
-    const header = document.createElement('header');
-    header.className = 'team-history-form-header';
-    const employeeName = employeeCardHeading.text(record.empNo, record.employeeName);
-    if (employeeName) {
-      const heading = document.createElement('h2');
-      heading.textContent = employeeName;
-      header.append(heading);
-    }
-    if (record.status) header.append(recordDetailStatus.create(record.status));
-
     const form = document.createElement('div');
     form.className = 'employee-career-form-card team-history-form';
-    const submitDate = recordSubmitDate.form(record.submittedDate || record.submitDate);
-    submitDate.classList.add('employee-career-field');
-    const metadata = [submitDate, formField('Reference No.', record.reference || record.id)];
-    if (category === 'staff-request') {
-      form.append(view.details(record, metadata));
-    } else {
-      const employee = formSection('Employee Details',
-        ...metadata,
-        formField('Employee No.', formatEmployeeNumber(record.empNo)),
-        formField('Name', record.employeeName),
-        formField('Position', record.position)
+    const submitDate = recordSubmitDate.format(record.submittedDate || record.submitDate, true);
+    const reference = record.reference || record.id;
+    const employee = formSection('Employee Details',
+      formField('Employee No.', formatEmployeeNumber(record.empNo)),
+      formField('Name', record.employeeName),
+      formField('Position', record.position)
+    );
+    if (category === 'staff-confirmation') {
+      employee.append(
+        formGrid(
+          formField('Hire Date', formatDate(record.hireDate)),
+          formField('Employment Type', record.employmentType)
+        ),
+        formField('Confirmation Due', formatDate(record.confirmDue))
       );
-      if (category === 'staff-confirmation') {
-        employee.append(
-          formGrid(
-            formField('Hire Date', formatDate(record.hireDate)),
-            formField('Employment Type', record.employmentType)
-          ),
-          formField('Confirmation Due', formatDate(record.confirmDue))
-        );
-      }
-      form.append(employee, view.details(record));
     }
-    form.append(formSection('Attachments', formValue(historyAttachments(record.attachments))));
+    form.append(
+      formSection('Document Information',
+        formField('Document Reference', reference),
+        formField('Document Status', recordReviewStatusLabel(record.status)),
+        formField('Submit Date', submitDate)
+      ),
+      formSection('Submitter Details',
+        formField('Employee No.', formatEmployeeNumber(record.submitterNo || record.submitterEmpNo)),
+        formField('Name', record.submitterName || record.submitterEmpName)
+      ),
+      ...(category === 'staff-request' ? [] : [employee]),
+      view.details(record),
+      formSection('Attachments', formValue(historyAttachments(record.attachments)))
+    );
     body.replaceChildren(form);
-    if (header.childElementCount) body.prepend(header);
     return overlay;
   }
 
@@ -533,7 +547,6 @@
     kind = nextKind;
     updateUrl();
     render();
-    document.querySelector(`[data-team-history-kind="${kind}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function fillExitFilter(values) {
@@ -659,9 +672,9 @@
 
   function init() {
     updateUrl();
-    document.querySelector('.team-history-tabs')?.addEventListener('click', event => {
-      const button = event.target.closest('[data-team-history-kind]');
-      if (button) selectKind(button.dataset.teamHistoryKind);
+    categoryPicker = ClaimCategoryPicker.mount(document.querySelector('.team-history-tabs'), selectKind, {
+      items: Object.entries(labels).map(([id, name]) => ({ id, name })),
+      moreLabel: 'More staff history categories'
     });
     $('teamConfirmationFilterTrigger')?.addEventListener('click', openConfirmationFilter);
     $('teamExitFilterTrigger')?.addEventListener('click', openExitFilter);
@@ -743,7 +756,6 @@
       if (kind !== category) { kind = category; render(); }
       return renderRecordDetails(record, category);
     });
-    document.querySelector(`[data-team-history-kind="${kind}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();

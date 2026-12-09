@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="../../css/employee-career-forms.css">
   <link rel="stylesheet" href="../../../../css/form-section-headings.css">
   <link rel="stylesheet" href="../../css/employee-career-team-history.css">
+  <link rel="stylesheet" href="../../../../css/claim-category-picker.css">
   <link rel="stylesheet" href="../../../../css/history-record-page.css">
   <script src="../../../../js/history-record-page.js"></script>
   <script src="../../../../js/components.js"></script>
@@ -25,6 +26,7 @@
   <script src="../../js/employee-career-option.js" defer></script>
   <script src="../../js/employee-career-team-history-data.js" defer></script>
   <script src="../../js/employee-career-approval-workflow.js" defer></script>
+  <script src="../../../../js/claims/claim-category-picker.js" defer></script>
   <script src="../../js/employee-career-team-history.js" defer></script>
 </head>
 <body class="employee-career-option-page team-history-page">
@@ -39,14 +41,14 @@
       </div>
     </header>
     <main class="main-content employee-career-content" data-record-colour-view>
-      <div class="history-categories team-history-categories" aria-label="Team history categories">
-        <div class="me-jump-bar team-history-tabs">
-          <button class="me-jump-pill active" type="button" data-team-history-kind="staff-confirmation" aria-pressed="true">Staff Confirmation</button>
-          <button class="me-jump-pill" type="button" data-team-history-kind="staff-exit" aria-pressed="false">Staff Exit</button>
-          <button class="me-jump-pill" type="button" data-team-history-kind="staff-request" aria-pressed="false">Staff Request</button>
-          <button class="me-jump-pill" type="button" data-team-history-kind="staff-engagement" aria-pressed="false">Staff Engagement</button>
-        </div>
-      </div>
+      <nav class="me-jump-bar-container me-jump-bar claim-history-tabs team-history-tabs" aria-label="Team history categories">
+        <button class="me-jump-pill active" type="button" data-tab="staff-confirmation" aria-label="Staff Confirmation" aria-pressed="true">Confirmation</button>
+        <button class="me-jump-pill" type="button" data-tab="staff-exit" aria-label="Staff Exit" aria-pressed="false">Exit</button>
+        <button class="me-jump-pill" type="button" data-tab="staff-request" aria-label="Staff Request" aria-pressed="false">Request</button>
+        <button class="me-jump-pill" type="button" id="teamHistoryMoreButton" aria-haspopup="dialog" aria-controls="teamHistoryMoreSheet" aria-expanded="false">
+          <span>More</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </button>
+      </nav>
       <section id="teamConfirmationFilterBar" class="team-history-filter-summary filter-summary-bar" aria-label="Current Staff Confirmation filter">
         <div>
           <small>Current Filter</small>
@@ -78,6 +80,16 @@
       </div>
     </main>
     <phone-bottom-nav active="apps"></phone-bottom-nav>
+    <div id="teamHistoryMoreSheet" class="claim-category-overlay" aria-hidden="true" inert>
+      <section class="claim-category-sheet" role="dialog" aria-modal="true" aria-labelledby="teamHistoryMoreTitle">
+        <div class="claim-filter-handle" aria-hidden="true"></div>
+        <div class="claim-category-sheet-header">
+          <h2 id="teamHistoryMoreTitle">More history categories</h2>
+          <button type="button" class="claim-category-close" aria-label="Close categories"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+        <div data-more-categories></div>
+      </section>
+    </div>
     <main id="teamConfirmationDetailsOverlay" class="approval-record-page" data-history-page aria-labelledby="teamConfirmationDetailsTitle" hidden>
       <section class="approval-record-layout">
         <header class="approval-page-header">

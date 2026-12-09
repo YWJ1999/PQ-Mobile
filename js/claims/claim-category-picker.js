@@ -10,7 +10,7 @@ const ClaimCategoryPicker = (() => {
     { id: 'expense', name: 'Expense', type: 'Expense Claim' }
   ];
 
-  function mount(nav, choose) {
+  function mount(nav, choose, { items = categories, moreLabel = 'More claim categories' } = {}) {
     const primary = [...nav.querySelectorAll('[data-tab]')];
     const more = nav.querySelector('[aria-haspopup="dialog"]');
     const overlay = document.getElementById(more.getAttribute('aria-controls'));
@@ -27,7 +27,7 @@ const ClaimCategoryPicker = (() => {
     }
 
     primary.forEach(button => button.addEventListener('click', () => choose(button.dataset.tab)));
-    for (const category of categories.filter(item => !primary.some(button => button.dataset.tab === item.id))) {
+    for (const category of items.filter(item => !primary.some(button => button.dataset.tab === item.id))) {
       const option = document.createElement('button');
       option.type = 'button';
       option.className = 'claim-category-option';
@@ -70,7 +70,7 @@ const ClaimCategoryPicker = (() => {
       }
       const selected = options.find(button => button.dataset.tab === key);
       more.classList.toggle('active', Boolean(selected));
-      more.setAttribute('aria-label', selected ? 'More claim categories, current category ' + selected.textContent : 'More claim categories');
+      more.setAttribute('aria-label', selected ? moreLabel + ', current category ' + selected.textContent : moreLabel);
     }
 
     return { setActive };
