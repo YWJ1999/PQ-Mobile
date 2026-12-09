@@ -139,13 +139,21 @@
       const strip = node('div', 'recruitment-card-strip');
       const details = node('dl', 'recruitment-card-details');
       strip.append(node('h2', '', row.job));
+      const created = node('p', 'vacancy-card-date', 'Created On: ');
+      const createdDate = node('time', '', date(row.createdOn));
+      createdDate.dateTime = row.createdOn;
+      created.append(createdDate);
       item.href = applicantUrl(row.id);
       item.dataset.vacancyId = row.id;
-      item.setAttribute('aria-label', `View applicants for ${row.job}, ${row.department}, created ${date(row.createdOn)}`);
+      item.setAttribute('aria-label', `View applicants for ${row.job}, ${row.department}, created ${createdDate.textContent}`);
       const offered = row.applicants.filter(person => ['Offered', 'Accepted'].includes(person.applicationStatus)).length;
       const accepted = row.applicants.filter(person => person.applicationStatus === 'Accepted').length;
-      details.append(field('Company', row.company, true), field('Department', row.department), field('Created On', date(row.createdOn)), field('Total Vacancies', String(row.vacancies)), field('Total Application', String(row.applicants.length)), field('Total Offered', String(offered)), field('Total Accepted', String(accepted)));
-      item.append(strip, details);
+      details.append(
+        field('Company', row.company), field('Department', row.department),
+        field('Total Vacancies', String(row.vacancies)), field('Total Application', String(row.applicants.length)),
+        field('Total Offered', String(offered)), field('Total Accepted', String(accepted))
+      );
+      item.append(strip, created, details);
     }
     return item;
   }

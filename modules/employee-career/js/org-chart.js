@@ -2,7 +2,8 @@
   const source = window.EMPLOYEE_CAREER_ORG_CHART;
   const $ = id => document.getElementById(id);
   const defaults = { keyword: '', unit: '', maximumLevel: '', skipVacant: 'no' };
-  const state = { filters: { ...defaults }, marginX: 26, marginY: 14 };
+  const defaultSpacing = { marginX: 26, marginY: 14 };
+  const state = { filters: { ...defaults }, ...defaultSpacing };
   let activeSheet, sheetTrigger;
 
   function element(tag, className, text) {
@@ -91,8 +92,8 @@
     const tree = $('orgChartTree');
     tree.style.setProperty('--org-margin-x', `${state.marginX}px`);
     tree.style.setProperty('--org-margin-y', `${state.marginY}px`);
-    $('orgChartMarginXValue').textContent = String(state.marginX);
-    $('orgChartMarginYValue').textContent = String(state.marginY);
+    $('orgChartMarginXValue').textContent = `${state.marginX} px`;
+    $('orgChartMarginYValue').textContent = `${state.marginY} px`;
     $('orgChartMarginXDecrease').disabled = state.marginX <= 14;
     $('orgChartMarginXIncrease').disabled = state.marginX >= 40;
     $('orgChartMarginYDecrease').disabled = state.marginY <= 8;
@@ -185,7 +186,10 @@
       setControls(state.filters);
       openSheet(event.currentTarget, $('orgChartFilterKeyword'));
     });
-    $('orgChartLayoutTrigger').addEventListener('click', event => openSheet(event.currentTarget, $('orgChartLayoutTitle')));
+    $('orgChartResetSpacing').addEventListener('click', () => {
+      Object.assign(state, defaultSpacing);
+      setSpacing();
+    });
     document.querySelectorAll('.org-chart-sheet').forEach(sheet => sheet.addEventListener('click', event => {
       if (event.target === sheet || event.target.closest('[data-close-chart-sheet]')) closeSheet();
     }));
