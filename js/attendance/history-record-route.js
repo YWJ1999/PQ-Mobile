@@ -21,7 +21,18 @@ window.addEventListener('DOMContentLoaded', () => {
 
   for (const card of document.querySelectorAll('.history-card-item[data-history-link], .history-card-item[data-history-kind]')) {
     const [kind, id] = card.hash ? card.hash.slice(1).split('/').slice(1) : [card.dataset.historyKind, card.dataset.historyId];
-    if (!attendanceHistoryFields[kind]?.[id]) continue;
+    const fields = attendanceHistoryFields[kind]?.[id];
+    if (!fields) continue;
+    if (kind === 'ot') {
+      const [startTime, endTime] = fields.slice(7, 9);
+      const fact = document.createElement('div');
+      const label = document.createElement('dt');
+      const value = document.createElement('dd');
+      label.textContent = 'Time Range';
+      value.textContent = startTime || endTime ? `${startTime || '—'} – ${endTime || '—'}` : '—';
+      fact.append(label, value);
+      card.querySelector('.ot-plan-history-facts').firstElementChild.after(fact);
+    }
     const header = card.querySelector('.history-card-header');
     const actions = header.querySelector('.attendance-history-card-end') || header;
     actions.querySelector('.fa-chevron-right')?.remove();

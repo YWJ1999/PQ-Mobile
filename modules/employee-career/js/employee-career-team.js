@@ -9,6 +9,8 @@
   const params = new URLSearchParams(location.search);
   const dashboard = Boolean($('employeeCareerStaffEvents'));
   const eventPage = dashboard ? 'options/team/staff-event-details.html' : 'staff-event-details.html';
+  const eventPreviewCount = 5;
+  let eventsExpanded = false;
   let appliedEvent = events.find(item => item.id === params.get('staffEvent'))?.id || '';
   let filterBackground = [];
   const element = (tag, className, text) => {
@@ -40,10 +42,13 @@
     const selected = events.find(item => item.id === appliedEvent);
     $('employeeCareerEventFilterTrigger').setAttribute('aria-label', `Open Staff Events filter. Current filter: ${selected?.title || 'All Events'}`);
     $('employeeCareerStaffEventCount').textContent = selected ? '1' : String(events.length);
-    $('employeeCareerStaffEventRows').replaceChildren(...(selected ? [selected] : events.slice(0, 5)).map(eventRow));
+    const matching = selected ? [selected] : events;
+    const visible = eventsExpanded ? matching : matching.slice(0, eventPreviewCount);
+    $('employeeCareerStaffEventRows').replaceChildren(...visible.map(eventRow));
     const all = $('employeeCareerAllEvents');
-    all.textContent = `View all events (${events.length})`;
-    setLink(all, eventPage);
+    all.hidden = matching.length <= eventPreviewCount;
+    all.setAttribute('aria-expanded', String(eventsExpanded));
+    all.textContent = eventsExpanded ? 'Show fewer events' : `View all events (${events.length})`;
   }
   function closeEventFilter() {
     const overlay = $('employeeCareerEventFilterOverlay');
@@ -73,6 +78,7 @@
   }
   function applyEventFilter() {
     appliedEvent = $('employeeCareerEventFilter').value;
+    eventsExpanded = false;
     const url = new URL(location.href);
     if (appliedEvent) url.searchParams.set('staffEvent', appliedEvent);
     else url.searchParams.delete('staffEvent');
@@ -84,10 +90,15 @@
     $('employeeCareerEventFilter').value = '';
     applyEventFilter();
   }
-  function employeeRow(record) {
+  function employeeRow(record, eventId) {
     const row = element('li', 'career-event-person');
     const person = element('div');
     person.append(element('strong', 'career-event-person-name', employeeCardHeading.text(record.empNo, record.name)));
+    if (eventId === 'active') {
+      person.append(element('span', 'career-event-person-subtitle', record.department || 'Department not provided'));
+    } else {
+      person.append(element('span', 'career-event-person-subtitle', record.position || 'Job position not provided'));
+    }
     row.append(person);
     if (record.date) {
       const date = element('time', 'career-event-person-date', new Date(record.date + 'T12:00:00').toLocaleDateString('en-GB'));
@@ -131,13 +142,18 @@
       $('staffEventEmpty').hidden = false;
       return;
     }
-    list.replaceChildren(...item.records.map(employeeRow));
+    list.classList.toggle('career-event-active-list', item.id === 'active');
+    list.replaceChildren(...item.records.map(record => employeeRow(record, item.id)));
     if (item.records.length < item.total) {
       $('staffEventAvailable').textContent = `Showing ${item.records.length} of ${item.total} employee records.`;
       $('staffEventAvailable').hidden = false;
     }
   }
   function initDashboard() {
+    $('employeeCareerAllEvents').addEventListener('click', () => {
+      eventsExpanded = !eventsExpanded;
+      renderEvents();
+    });
     $('employeeCareerActiveHeadcountTotal').textContent = String(events.find(item => item.id === 'active').total);
     events.forEach(item => { const option = element('option', '', item.title); option.value = item.id; $('employeeCareerEventFilter').append(option); });
     $('employeeCareerEventFilterTrigger').addEventListener('click', openEventFilter);

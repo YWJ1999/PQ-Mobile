@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="../../../css/theme.css">
   <link rel="stylesheet" href="../../../css/app.css">
   <link rel="stylesheet" href="../../../css/history-cards.css">
+  <link rel="stylesheet" href="../../../css/ot-plan-history-detail.css">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background-color: var(--bg-page); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-primary); padding: 20px 0; }
@@ -448,9 +449,9 @@
           </div>
           <dl class="history-card-details ot-plan-history-facts">
             <div><dt>OT Type</dt><dd>1.5 OT</dd></div>
-            <div><dt>Approved Date</dt><dd><time datetime="2026-09-05">5 Sep 2026</time></dd></div>
             <div><dt>Plan Hours</dt><dd>3.00 hrs</dd></div>
             <div><dt>Actual Hours</dt><dd>3.00 hrs</dd></div>
+            <div><dt>Approved Date</dt><dd><time datetime="2026-09-05">5 Sep 2026</time></dd></div>
           </dl>
         </a>
 
@@ -465,9 +466,9 @@
           </div>
           <dl class="history-card-details ot-plan-history-facts">
             <div><dt>OT Type</dt><dd>1.5 OT</dd></div>
-            <div><dt>Declined Date</dt><dd><time datetime="2026-08-10">10 Aug 2026</time></dd></div>
             <div><dt>Plan Hours</dt><dd>2.00 hrs</dd></div>
             <div><dt>Actual Hours</dt><dd>0.00 hrs</dd></div>
+            <div><dt>Declined Date</dt><dd><time datetime="2026-08-10">10 Aug 2026</time></dd></div>
           </dl>
         </a>
 
@@ -486,7 +487,7 @@
               <i class="fa-solid fa-chevron-right feedback-chevron" aria-hidden="true"></i>
             </div>
             <div class="history-card-details feedback-history-facts">
-              <dl><dt>Shift</dt><dd data-feedback-shift></dd></dl>
+              <dl><dt>Amended Shift</dt><dd data-feedback-shift></dd></dl>
               <dl><dt>Amended clock times</dt><dd data-feedback-times data-icon-system-ignore></dd></dl>
               <dl class="feedback-history-dates"></dl>
             </div>
@@ -569,107 +570,131 @@
             <h1 id="otDetailsModalTitle" tabindex="-1">OT Plan Details</h1>
           </div>
         </header>
-        <div style="padding: 16px; overflow-y: auto; flex: 1; background: var(--bg-sheet);" class="history-record-content">
-          <table class="detail-table-card">
-            <tbody>
-              <tr id="modalOtSubmitDate" class="record-submit-date" hidden></tr>
-              <tr>
-                <td class="detail-label">Reference #</td>
-                <td class="detail-value" id="modalOtDocRef">OTB000000001604</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Status</td>
-                <td class="detail-value" id="modalOtPlanStatus" data-record-detail-status>Approved</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Emp No.</td>
-                <td class="detail-value" id="modalOtEmpNo">SP013</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Name</td>
-                <td class="detail-value" id="modalOtEmpName">Angeline loren alan</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Supervisor</td>
-                <td class="detail-value" id="modalOtSupervisor">EBB04</td>
-              </tr>
-              <tr>
-                <td class="detail-label">OT Date</td>
-                <td class="detail-value" id="modalOtDate">24 Oct 2023</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Shift</td>
-                <td class="detail-value" id="modalOtShift">8.00AM-5.30PM</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Clocking Times</td>
-                <td class="detail-value" id="modalOtClockingTimes" style="color: var(--purple-primary); font-weight: 800;">0758</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Start Time</td>
-                <td class="detail-value" id="modalOtStartTime">20:00</td>
-              </tr>
-              <tr>
-                <td class="detail-label">End Time</td>
-                <td class="detail-value" id="modalOtEndTime">23:00</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Break Hours</td>
-                <td class="detail-value" id="modalOtBreakHours">—</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Plan Hours</td>
-                <td class="detail-value" id="modalOtPlanHours" style="font-weight: 800;">3.00</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Actual Hours</td>
-                <td class="detail-value" id="modalOtActualHours">—</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Approved Hours</td>
-                <td class="detail-value" id="modalOtApprovedHours">—</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Approval Method</td>
-                <td class="detail-value" id="modalOtApprovalMethod">—</td>
-              </tr>
-              <tr>
-                <td class="detail-label">OT Type</td>
-                <td class="detail-value" id="modalOtType">—</td>
-              </tr>
-              <tr>
-                <td class="detail-label">OT Reason</td>
-                <td class="detail-value" id="modalOtReason">MATERIAL</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Task</td>
-                <td class="detail-value" id="modalOtTask">Material handling & inventory check</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Allow Leave Credit</td>
-                <td class="detail-value" id="modalOtCredit">—</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Need Transport</td>
-                <td class="detail-value" id="modalOtTransport">—</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Remarks</td>
-                <td class="detail-value" id="modalOtRemarks">Urgent overtime for material shipment</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Approver Comments</td>
-                <td class="detail-value" id="modalOtApproverComments" style="white-space: pre-wrap;">—</td>
-              </tr>
-              <tr>
-                <td class="detail-label" colspan="2" style="border-right: none; background: rgba(124, 58, 237, 0.08); font-weight: 800; color: var(--text-primary);">Attachments</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div style="padding: 10px 14px; background: var(--bg-input); border-radius: 12px; border: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 8px; color: #3b82f6; font-size: 12.5px; font-weight: 700; cursor: pointer;">
-            <i class="fa-solid fa-file-lines" style="font-size: 14px;"></i>
-            <span>1302f11d5a254abbb2b9a10cb3b8f00f.jpg</span>
+        <div class="history-record-content">
+          <div class="ot-history-form">
+            <section class="ot-history-section">
+              <h2>Document Information</h2>
+              <div class="ot-history-fields">
+                <div class="ot-history-field">
+                  <label for="modalOtDocRef">Document Reference</label>
+                  <input id="modalOtDocRef" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtPlanStatus">Document Status</label>
+                  <input id="modalOtPlanStatus" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtSubmitDate">Submit Date</label>
+                  <input id="modalOtSubmitDate" class="ot-history-value" type="text" readonly>
+                </div>
+              </div>
+            </section>
+            <section class="ot-history-section">
+              <h2>Employee Detail</h2>
+              <div class="ot-history-fields">
+                <div class="ot-history-field">
+                  <label for="modalOtEmpNo">Employee#</label>
+                  <input id="modalOtEmpNo" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtEmpName">Name</label>
+                  <input id="modalOtEmpName" class="ot-history-value" type="text" readonly>
+                </div>
+              </div>
+            </section>
+            <section class="ot-history-section">
+              <h2>OT Plan Details</h2>
+              <div class="ot-history-fields">
+                <div class="ot-history-field">
+                  <label for="modalOtSupervisor">Supervisor</label>
+                  <input id="modalOtSupervisor" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtDate">OT Date</label>
+                  <input id="modalOtDate" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtShift">Shift</label>
+                  <input id="modalOtShift" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtClockingTimes">Clocking Times</label>
+                  <input id="modalOtClockingTimes" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-pair">
+                  <div class="ot-history-field">
+                    <label for="modalOtStartTime">Start Time</label>
+                    <input id="modalOtStartTime" class="ot-history-value" type="text" readonly>
+                  </div>
+                  <div class="ot-history-field">
+                    <label for="modalOtEndTime">End Time</label>
+                    <input id="modalOtEndTime" class="ot-history-value" type="text" readonly>
+                  </div>
+                </div>
+                <div class="ot-history-pair">
+                  <div class="ot-history-field">
+                    <label for="modalOtBreakHours">Break Hours</label>
+                    <input id="modalOtBreakHours" class="ot-history-value" type="text" readonly>
+                  </div>
+                  <div class="ot-history-field">
+                    <label for="modalOtPlanHours">Plan Hours</label>
+                    <input id="modalOtPlanHours" class="ot-history-value" type="text" readonly>
+                  </div>
+                </div>
+                <div class="ot-history-pair">
+                  <div class="ot-history-field">
+                    <label for="modalOtActualHours">Actual Hours</label>
+                    <input id="modalOtActualHours" class="ot-history-value" type="text" readonly>
+                  </div>
+                  <div class="ot-history-field">
+                    <label for="modalOtApprovedHours">Approved Hours</label>
+                    <input id="modalOtApprovedHours" class="ot-history-value" type="text" readonly>
+                  </div>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtApprovalMethod">Approval Method</label>
+                  <input id="modalOtApprovalMethod" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtType">OT Type</label>
+                  <input id="modalOtType" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtReason">OT Reason</label>
+                  <input id="modalOtReason" class="ot-history-value" type="text" readonly>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtTask">Task</label>
+                  <input id="modalOtTask" class="ot-history-value" type="text" readonly>
+                </div>
+                <label class="ot-history-switch-row" for="modalOtCredit">
+                  <span>Allow Leave Credit</span>
+                  <span class="change-switch">
+                    <input id="modalOtCredit" type="checkbox" role="switch" disabled>
+                    <span class="change-slider" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <label class="ot-history-switch-row" for="modalOtTransport">
+                  <span>Need Transport</span>
+                  <span class="change-switch">
+                    <input id="modalOtTransport" type="checkbox" role="switch" disabled>
+                    <span class="change-slider" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <div class="ot-history-field">
+                  <label for="modalOtRemarks">Remarks</label>
+                  <textarea id="modalOtRemarks" class="ot-history-value" rows="3" readonly></textarea>
+                </div>
+                <div class="ot-history-field">
+                  <label for="modalOtApproverComments">Approver Comments</label>
+                  <textarea id="modalOtApproverComments" class="ot-history-value" rows="3" readonly></textarea>
+                </div>
+              </div>
+            </section>
+            <section class="ot-history-section">
+              <h2>Attachments</h2>
+              <div class="ot-history-value"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> 1302f11d5a254abbb2b9a10cb3b8f00f.jpg</div>
+            </section>
           </div>
         </div>
       </section>
@@ -685,82 +710,33 @@
             <h1 id="feedbackDetailsModalTitle" tabindex="-1">Attendance Advice Detail</h1>
           </div>
         </header>
-        <div style="padding: 16px; overflow-y: auto; flex: 1; background: var(--bg-sheet);" class="history-record-content">
-          <table class="detail-table-card">
-            <tbody>
-              <tr id="modalFbkSubmitDate" class="record-submit-date" hidden></tr>
-              <tr>
-                <td class="detail-label">Reference #</td>
-                <td class="detail-value" id="modalFbkDocRef">ATT000000000432</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Status</td>
-                <td class="detail-value" id="modalFbkDocStatus" data-record-detail-status>Approved</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Emp No.</td>
-                <td class="detail-value" id="modalFbkEmpNo">EBB12</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Name</td>
-                <td class="detail-value" id="modalFbkEmpName">Farhan binti rahmat</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Branch</td>
-                <td class="detail-value" id="modalFbkBranch">TIMES SQUARE BRANCH</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Department</td>
-                <td class="detail-value" id="modalFbkDepartment">HUMAN RESOURCE</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Date</td>
-                <td class="detail-value" id="modalFbkDate">31 Dec 2025</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Shift</td>
-                <td class="detail-value" id="modalFbkShift">8.00AM-5.30PM</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Submitter</td>
-                <td class="detail-value" id="modalFbkSubmitter">EBB12</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Amended Shift</td>
-                <td class="detail-value" id="modalFbkAmendedShift"></td>
-              </tr>
-              <tr>
-                <td class="detail-label">Amended clock times</td>
-                <td class="detail-value" id="modalFbkAmendedClockTimes" data-icon-system-ignore></td>
-              </tr>
-              <tr>
-                <td class="detail-label">Amended Shift Reason</td>
-                <td class="detail-value" id="modalFbkShiftReason">Swapped Shift with Teammate</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Time Amend Reason</td>
-                <td class="detail-value" id="modalFbkEditTimeReason">Forgotten Clock Out</td>
-              </tr>
-            </tbody>
-            <tbody id="modalFbkAdviceFields"></tbody>
-            <tbody>
-              <tr>
-                <td class="detail-label">Remarks</td>
-                <td class="detail-value" id="modalFbkRemarks">Doctor appointment in the morning</td>
-              </tr>
-              <tr>
-                <td class="detail-label">Approver</td>
-                <td class="detail-value" id="modalFbkApproverComments">[Comment by FARHAN BIN RAHMAT (EBB12)] okay</td>
-              </tr>
-              <tr>
-                <td class="detail-label" colspan="2" style="border-right: none; background: rgba(124, 58, 237, 0.08); font-weight: 800; color: var(--text-primary);">Attachments</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div style="padding: 10px 14px; background: var(--bg-input); border-radius: 12px; border: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 8px; color: #3b82f6; font-size: 12.5px; font-weight: 700; cursor: pointer;">
-            <i class="fa-solid fa-file-image" style="font-size: 14px;"></i>
-            <span>1302f11d5a254abbb2b9a10cb3b8f00f.jpg</span>
+        <div class="history-record-content">
+          <div class="ot-history-form">
+            <section class="ot-history-section">
+              <h2>Document Information</h2>
+              <div id="feedbackDocumentFields" class="ot-history-fields"></div>
+            </section>
+            <section class="ot-history-section">
+              <h2>Employee Detail</h2>
+              <div id="feedbackEmployeeFields" class="ot-history-fields"></div>
+            </section>
+            <section class="ot-history-section">
+              <h2>Attendance Advice Details</h2>
+              <template id="feedbackAbsentRow">
+                <label class="ot-history-switch-row">
+                  <span>Absent</span>
+                  <span class="change-switch">
+                    <input type="checkbox" role="switch" disabled>
+                    <span class="change-slider" aria-hidden="true"></span>
+                  </span>
+                </label>
+              </template>
+              <div id="modalFbkAdviceFields" class="ot-history-fields"></div>
+            </section>
+            <section class="ot-history-section">
+              <h2>Attachments</h2>
+              <div class="ot-history-value"><i class="fa-solid fa-file-image" aria-hidden="true"></i> 1302f11d5a254abbb2b9a10cb3b8f00f.jpg</div>
+            </section>
           </div>
         </div>
       </section>
@@ -853,22 +829,22 @@
 
       function renderOtHistoryDetail(docRef, planStatus, emp, supervisor, submitDate, otDate, shift, clkTimes, startTime, endTime, breakHrs, planHrs, otType, otReason, task, allowLeaveCredit, needTransport, remarks, approverComments, approvalDetails = {}) {
         const [empNo, ...empName] = String(emp || '').split(' - ');
-        const yesNo = value => value === true ? 'Yes' : value === false ? 'No' : value;
+        const isYes = value => value === true || value === 'Yes';
+        document.getElementById('modalOtCredit').checked = isYes(allowLeaveCredit);
+        document.getElementById('modalOtTransport').checked = isYes(needTransport);
         const fields = {
-          DocRef: docRef, EmpNo: formatEmployeeNumber(empNo), EmpName: empName.join(' - '),
+          DocRef: docRef, PlanStatus: recordReviewStatusLabel(planStatus), EmpNo: formatEmployeeNumber(empNo), EmpName: empName.join(' - '),
+          SubmitDate: recordSubmitDate.format(submitDate, true),
           Supervisor: supervisor, Date: otDate, Shift: shift, ClockingTimes: clkTimes,
           StartTime: startTime, EndTime: endTime, BreakHours: breakHrs, PlanHours: planHrs,
           ActualHours: approvalDetails.actualHours, ApprovedHours: approvalDetails.approvedHours,
           ApprovalMethod: approvalDetails.approvalMethod,
           Type: otType, Reason: otReason, Task: task === '- SELECT TASK -' ? '' : task,
-          Credit: yesNo(allowLeaveCredit), Transport: yesNo(needTransport), Remarks: remarks,
-          ApproverComments: approverComments
+          Remarks: remarks, ApproverComments: approverComments
         };
         for (const [field, value] of Object.entries(fields)) {
-          document.getElementById('modalOt' + field).textContent = value === '' || value == null ? '—' : String(value);
+          document.getElementById('modalOt' + field).value = value === '' || value == null ? '—' : String(value);
         }
-        recordSubmitDate.set(document.getElementById('modalOtSubmitDate'), submitDate);
-        document.getElementById('modalOtPlanStatus').replaceChildren(recordDetailStatus.create(planStatus || '—'));
       }
 
       function closeOtDetailsDirect() {
@@ -889,6 +865,10 @@
         return time;
       }
 
+      function formatAmendedClockTimes(times) {
+        return times?.replace(/:/g, '').replace(/\s*→\s*/g, ', ') || '—';
+      }
+
       function renderFeedbackHistoryCards(records) {
         const list = document.getElementById('viewFeedbackHistory');
         const template = document.getElementById('feedbackHistoryCard');
@@ -903,8 +883,8 @@
           const badge = card.querySelector('.card-status-badge');
           badge.querySelector('i').classList.add(icons[record.status] || 'fa-circle-info');
           badge.append(record.statusLabel);
-          card.querySelector('[data-feedback-shift]').textContent = record.amendedShift || record.shift;
-          card.querySelector('[data-feedback-times]').textContent = record.amendedClockTimes || '—';
+          card.querySelector('[data-feedback-shift]').textContent = record.amendedShift || '—';
+          card.querySelector('[data-feedback-times]').textContent = formatAmendedClockTimes(record.amendedClockTimes);
 
           card.querySelector('.feedback-history-facts').before(recordSubmitDate.cardLine(record.submittedDate));
           const dates = card.querySelector('.feedback-history-dates');
@@ -924,22 +904,54 @@
         }
       }
 
-      function renderFeedbackHistoryDetail(docRef, record, emp, branch, dept, submitter, comments) {
-        if (document.getElementById('modalFbkDocRef')) document.getElementById('modalFbkDocRef').innerText = docRef || 'ATT000000000432';
-        const empParts = (emp || 'EBB12 - Farhan binti rahmat').split(' - ');
-        if (document.getElementById('modalFbkEmpNo')) document.getElementById('modalFbkEmpNo').innerText = formatEmployeeNumber(empParts[0]) || 'EBB12';
-        if (document.getElementById('modalFbkEmpName')) document.getElementById('modalFbkEmpName').innerText = empParts[1] || 'Farhan binti rahmat';
-        if (document.getElementById('modalFbkBranch')) document.getElementById('modalFbkBranch').innerText = branch || 'TIMES SQUARE BRANCH';
-        if (document.getElementById('modalFbkDepartment')) document.getElementById('modalFbkDepartment').innerText = dept || 'HUMAN RESOURCE';
-        document.getElementById('modalFbkDate').replaceChildren(feedbackHistoryTime(record.date));
-        document.getElementById('modalFbkShift').textContent = record.shift;
-        document.getElementById('modalFbkAmendedShift').textContent = record.amendedShift || '—';
-        document.getElementById('modalFbkAmendedClockTimes').textContent = record.amendedClockTimes || '—';
-        document.getElementById('modalFbkSubmitter').textContent = submitter || '—';
-        recordSubmitDate.set(document.getElementById('modalFbkSubmitDate'), record.submittedDate);
-        AttendanceAdviceFields.render(document.getElementById('modalFbkAdviceFields'), record, attendanceDaysByAdviceRef[docRef]);
-        if (document.getElementById('modalFbkApproverComments')) document.getElementById('modalFbkApproverComments').innerText = comments || '[Comment by FARHAN BIN RAHMAT (EBB12)] okay';
-        document.getElementById('modalFbkDocStatus').replaceChildren(recordDetailStatus.create(record.statusLabel));
+      function renderAdviceFormFields(id, fields) {
+        const controls = fields.map(([caption, value, multiline]) => {
+          if (caption === 'Absent') {
+            const row = document.getElementById('feedbackAbsentRow').content.firstElementChild.cloneNode(true);
+            if (value === 'Yes' || value === 'No') {
+              row.querySelector('input').checked = value === 'Yes';
+            } else {
+              row.querySelector('.change-switch').replaceWith(value || '—');
+            }
+            return row;
+          }
+          const field = document.createElement('label');
+          field.className = 'ot-history-field';
+          const label = document.createElement('span');
+          label.className = 'ot-history-label';
+          label.textContent = caption;
+          const control = document.createElement(multiline ? 'textarea' : 'input');
+          if (multiline) control.rows = 3;
+          control.className = 'ot-history-value';
+          control.readOnly = true;
+          control.value = value == null || value === '' ? '—' : value;
+          field.append(label, control);
+          return field;
+        });
+        document.getElementById(id).replaceChildren(...controls);
+      }
+
+      function renderFeedbackHistoryDetail(docRef, record, emp, branch, dept, _submitter, comments) {
+        const [empNo, ...name] = String(emp || '').split(' - ');
+        renderAdviceFormFields('feedbackDocumentFields', [
+          ['Document Reference', docRef],
+          ['Document Status', recordReviewStatusLabel(record.statusLabel)],
+          ['Submit Date', recordSubmitDate.format(record.submittedDate, true)]
+        ]);
+        renderAdviceFormFields('feedbackEmployeeFields', [
+          ['Employee#', formatEmployeeNumber(empNo)], ['Name', name.join(' - ')],
+          ['Branch', branch], ['Department', dept]
+        ]);
+        const day = attendanceDaysByAdviceRef[docRef];
+        renderAdviceFormFields('modalFbkAdviceFields', [
+          ['Date', record.date && feedbackHistoryTime(record.date).textContent],
+          ['Shift', record.shift], ['Amended Shift', record.amendedShift],
+          ['Amended Clock Times', formatAmendedClockTimes(record.amendedClockTimes)],
+          ['Amended Shift Reason', record.shiftReason], ['Time Amend Reason', record.editReason],
+          ...AttendanceAdviceFields.entries(record, day),
+          ['Remarks', AttendanceAdviceFields.formValues(record, day).remarks, true],
+          ['Approver Comments', comments, true]
+        ]);
       }
 
       function closeFeedbackDetailsDirect() {
@@ -1172,7 +1184,8 @@
           'EBB12 - Farhan binti rahmat', 'TIMES SQUARE BRANCH', 'HUMAN RESOURCE', 'EBB12 - Farhan binti rahmat', '[Comment by FARHAN BIN RAHMAT (EBB12)]\nokay'
         ],
         'ATT000000000435': [
-          { status: 'pending', statusLabel: 'Pending Review', date: '2026-09-14', submittedDate: '2026-09-14', shift: '08:30–17:30' },
+          { status: 'pending', statusLabel: 'Pending Review', date: '2026-09-14', submittedDate: '2026-09-14', shift: '08:30–17:30',
+            shiftReason: 'Swapped Shift with Teammate', editReason: 'Forgotten Clock Out', remarks: 'Doctor appointment in the morning' },
           'SP013 - Angeline loren alan', 'HQ MAIN BRANCH', 'TECH DEPT', 'SP013 - Angeline', 'Pending supervisor review'
         ],
         'ATT000000000440': [

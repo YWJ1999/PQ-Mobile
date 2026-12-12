@@ -1,0 +1,110 @@
+:is(#otDetailsModal, #feedbackDetailsModal) .history-record-content {
+  background: var(--bg-phone);
+}
+
+.ot-history-form {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.ot-history-section + .ot-history-section {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.ot-history-section > :is(h2, legend) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ot-history-section > :is(h2, legend)::before {
+  width: 3px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--purple-primary);
+  content: '';
+}
+
+.ot-history-fields,
+.ot-history-pair,
+.ot-history-field {
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.ot-history-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ot-history-field {
+  align-content: start;
+  gap: 6px;
+}
+
+.ot-history-field > :is(label, .ot-history-label) {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ot-history-value {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+textarea.ot-history-value {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.ot-history-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ot-history-switch-row .change-switch { flex-shrink: 0; }
+
+.ot-history-switch-row .change-slider {
+  border-color: transparent;
+  cursor: default;
+}
+
+.ot-history-switch-row input:not(:checked) + .change-slider {
+  background-color: #cbd5e1;
+}

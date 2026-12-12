@@ -1,10 +1,10 @@
-
-  <link rel="stylesheet" href="../../../assets/vendor/fontawesome-6.7.2/css/all.min.css"><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>PeopleHCM - Clock In/Out</title>
+  <link rel="stylesheet" href="../../../assets/vendor/fontawesome-6.7.2/css/all.min.css">
   <script src="../../../js/components.js"></script>
   <script src="../../../js/app.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,27 +40,59 @@
     .menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text-primary); text-decoration: none; font-size: 14px; font-weight: 600; border-radius: 10px; }
     .menu-item:hover { background: var(--bg-hover); }
     
-    .info-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 20px; margin-top: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-    .time-display { font-size: 32px; font-weight: 800; color: var(--text-primary); margin-bottom: 4px; }
-    .date-display { font-size: 14px; color: var(--text-secondary); font-weight: 500; margin-bottom: 16px; }
-    .info-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
-    .info-row:last-child { margin-bottom: 0; }
-    .info-label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
-    .info-value { font-size: 13px; color: var(--text-primary); font-weight: 700; text-align: right; }
+    .info-card {
+      margin-top: 16px;
+      padding: 20px 20px 14px;
+      text-align: center;
+      border-radius: 22px;
+      background: var(--bg-card);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, .10);
+    }
+    .time-display { font-size: 34px; line-height: 1.25; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .date-display { margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--text-muted); font-weight: 600; }
+    .shift-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      overflow-wrap: anywhere;
+    }
+    .shift-details dt { font-size: 14px; line-height: 1.4; color: var(--text-muted); font-weight: 500; }
+    .shift-details dd { margin-top: 4px; font-size: 16px; line-height: 1.3; font-weight: 800; }
     
-    .map-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; margin-top: 16px; overflow: hidden; position: relative; height: 200px; }
-    .map-image { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
-    .map-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(22, 23, 26, 0.8) 100%); pointer-events: none; }
+    .map-card {
+      position: relative;
+      overflow: hidden;
+      margin-top: 14px;
+      aspect-ratio: 1.54;
+      border-radius: 22px;
+      background: #34373d;
+      box-shadow: var(--shadow-card);
+    }
+    .map-image { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.22); filter: saturate(.35); opacity: .62; }
+    .map-overlay { position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,.12), transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
     .map-pin { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; background: rgba(124, 58, 237, 0.2); border-radius: 50%; display: flex; justify-content: center; align-items: center; animation: pulse 2s infinite; }
     .map-pin-inner { width: 12px; height: 12px; background: #7c3aed; border-radius: 50%; box-shadow: 0 0 10px #7c3aed; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.4); } 70% { box-shadow: 0 0 0 20px rgba(124, 58, 237, 0); } 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); } }
-    .map-refresh { position: absolute; bottom: 12px; left: 12px; background: var(--bg-card); border: 1px solid var(--border-color); width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--purple-primary); box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 2; cursor: pointer; }
+    .map-refresh { position: absolute; bottom: 12px; left: 12px; background: #fff; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #7c3aed; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 2; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) {
+      .map-pin { animation: none; }
+    }
     
-    .punch-list { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; overflow: hidden; margin-top: 24px; }
-    .punch-header { display: grid; grid-template-columns: 1.25fr 1fr 0.75fr 0.5fr; gap: 8px; padding: 12px 14px; background: linear-gradient(135deg, #6d28d9, #8b5cf6); color: #ffffff; }
-    .punch-header span { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .punch-list { background: var(--bg-card); box-shadow: var(--shadow-card); border-radius: 20px; overflow: hidden; margin-top: 12px; }
+    .punch-header, .punch-item {
+      display: grid;
+      grid-template-columns: minmax(72px, 1.25fr) minmax(48px, 1fr) minmax(42px, .76fr) 60px;
+      align-items: center;
+      gap: 6px;
+      padding-inline: 14px;
+    }
+    .punch-header { padding-block: 11px; background: linear-gradient(110deg, #7334ed, #8042ff); color: #fff; }
+    .punch-header span { font-size: 11px; font-weight: 800; text-transform: uppercase; }
     .punch-header span:last-child { text-align: right; }
-    .punch-item { display: grid; grid-template-columns: 1.25fr 1fr 0.75fr 0.5fr; gap: 8px; padding: 16px 14px; border-bottom: 1px solid var(--border-color); align-items: center; }
+    .punch-item { padding-block: 16px; border-bottom: 1px solid var(--border-subtle); }
     .punch-item:last-child { border-bottom: none; }
     .punch-val { font-size: 14px; font-weight: 700; color: var(--text-primary); }
     .punch-date { font-size: 11.5px; white-space: nowrap; }
@@ -68,15 +100,47 @@
     .badge-in { background: rgba(16, 185, 129, 0.15); color: #10b981; }
     .badge-out { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
     
-    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-    .action-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border-radius: 18px; border: none; cursor: pointer; transition: transform 0.1s, box-shadow 0.2s; }
-    .action-btn:active { transform: scale(0.96); }
-    .action-btn span { font-size: 14px; font-weight: 700; }
-    
-    .btn-clock-in { background: rgba(16, 185, 129, 0.15); color: #10b981; }
-    .btn-break-out { background: rgba(124, 58, 237, 0.14); border: 1px solid rgba(124, 58, 237, 0.28); color: var(--purple-primary); }
-    .btn-break-in { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.2); color: #f59e0b; }
-    .btn-clock-out { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 10px;
+      padding: 0 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--shadow-pill);
+    }
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 9px 0 10px;
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: clamp(11px, 3.4vw, 14px);
+      font-weight: 800;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+    .action-btn i {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 21px;
+      background: var(--icon-bg);
+      color: var(--icon-color);
+    }
+    .action-btn:active { transform: scale(.96); }
+    .action-btn:focus-visible { outline: 2px solid var(--purple-primary); }
+    .btn-clock-in { --icon-bg: rgba(16, 185, 129, .15); --icon-color: #00ad89; }
+    .btn-break-out { --icon-bg: rgba(124, 58, 237, .16); --icon-color: var(--purple-primary); }
+    .btn-break-in { --icon-bg: rgba(245, 158, 11, .16); --icon-color: #f58a14; }
+    .btn-clock-out { --icon-bg: rgba(255, 70, 96, .15); --icon-color: #ff4660; }
     
   </style>
 </head>
@@ -84,7 +148,7 @@
   <preview-top-bar active-page="attendance"></preview-top-bar>
   <div class="phone-container">
     <div class="cal-top-header">
-      <phone-status-bar time="10:13" style="color: #ffffff;"></phone-status-bar>
+      <phone-status-bar style="color: #ffffff;"></phone-status-bar>
       <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
         <div style="display: flex; align-items: center; gap: 12px;">
           <button class="header-btn" onclick="javascript:history.back()" aria-label="Back" style="background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.25); width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #ffffff;">
@@ -95,20 +159,22 @@
       </div>
     </div>
     
-    <div class="main-content">
+    <main class="main-content">
       
       <!-- Info Card -->
       <div class="info-card">
-        <div class="time-display">10:13 AM</div>
-        <div class="date-display">Tue, 15 Sep 2026</div>
-        <div class="info-row">
-          <div class="info-label">Shift Group</div>
-          <div class="info-value">GROUP A</div>
-        </div>
-        <div class="info-row">
-          <div class="info-label">Supervisor</div>
-          <div class="info-value">EBB04</div>
-        </div>
+        <div class="time-display" role="timer" aria-label="Current time"></div>
+        <div class="date-display"></div>
+        <dl class="shift-details">
+          <div>
+            <dt>Shift Group</dt>
+            <dd>GROUP A</dd>
+          </div>
+          <div>
+            <dt>Supervisor</dt>
+            <dd>EBB04</dd>
+          </div>
+        </dl>
       </div>
       
       <!-- Map Card -->
@@ -126,19 +192,19 @@
       <!-- Action Grid -->
       <div class="action-grid">
         <button class="action-btn btn-clock-in">
-          <i class="fa-solid fa-arrow-right-to-bracket" style="font-size: 18px;"></i>
+          <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
           <span>Clock In</span>
         </button>
         <button class="action-btn btn-break-out">
-          <i class="fa-solid fa-mug-hot" style="font-size: 18px;"></i>
+          <i class="fa-solid fa-mug-hot" aria-hidden="true"></i>
           <span>Break Out</span>
         </button>
         <button class="action-btn btn-break-in">
-          <i class="fa-solid fa-briefcase" style="font-size: 18px;"></i>
+          <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
           <span>Break In</span>
         </button>
         <button class="action-btn btn-clock-out">
-          <i class="fa-solid fa-arrow-right-from-bracket" style="font-size: 18px;"></i>
+          <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
           <span>Clock Out</span>
         </button>
       </div>
@@ -202,13 +268,32 @@
         </div>
       </div>
       
-    </div>
-    
+    </main>
+
     <phone-bottom-nav active="apps"></phone-bottom-nav>
   </div>
   
   <script>
-    // Component scripts if needed
+    const clockDisplay = document.querySelector('.time-display');
+    const dateDisplay = document.querySelector('.date-display');
+    const statusTime = document.querySelector('phone-status-bar .status-bar > span');
+    const clockDateFormat = new Intl.DateTimeFormat('en-GB', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+    });
+
+    function updateClock() {
+      const now = new Date();
+      const hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const time = `${hours % 12 || 12}:${minutes}`;
+      clockDisplay.textContent = `${time}:${seconds} ${hours < 12 ? 'AM' : 'PM'}`;
+      dateDisplay.textContent = clockDateFormat.format(now);
+      if (statusTime) statusTime.textContent = time;
+      setTimeout(updateClock, 1000 - now.getMilliseconds());
+    }
+
+    updateClock();
   </script>
 </body>
 </html>
