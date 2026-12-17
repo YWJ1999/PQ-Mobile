@@ -103,7 +103,8 @@ html body .attendance-day-card .history-card-header .card-status-badge {
   }
 }
 
-/* The same exception gets the same header and legend swatch on both pages. */
+/* Match exception colors across Attendance, Pending Feedback and Overtime. */
+.overtime-page :is(.ot-record-card, .record-key-status)[data-status="unapproved-ot"],
 .pending-feedback-page [data-status="unapproved-ot"],
 :is(.attendance-day-card, .attendance-status-key li)[data-exception="unapproved-ot"] {
   --exception-colour: #c32929;
@@ -114,6 +115,7 @@ html body .attendance-day-card .history-card-header .card-status-badge {
   --exception-colour: #ac520d;
 }
 
+html body.overtime-page :is(.ot-record-card, .record-key-status)[data-status="unapproved-ot"],
 html body.pending-feedback-page :is(.pending-feedback-record, .attendance-exception-key li)[data-status],
 html body :is(.history-card-item.attendance-day-card, .attendance-status-key li):is([data-exception="unapproved-ot"], [data-exception="missing-clock"]) {
   --record-accent: var(--exception-colour, var(--text-muted));

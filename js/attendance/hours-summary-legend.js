@@ -29,12 +29,6 @@ const HoursSummaryLegend = (() => {
     ['Time Off', 'theme-purple']
   ]);
   const statusLabels = new Map(Array.from(statusTones.keys(), label => [label.toLowerCase(), label]));
-  const clockingTones = new Map([
-    ['Odd Clocking', 'theme-orange'],
-    ['Missing Clock Out', 'theme-red'],
-    ['Missing Clock In', 'theme-blue'],
-    ['Missing Clock', 'theme-slate']
-  ]);
   const statusIcons = new Map([
     ['Normal', 'fa-check'], ['Approved OT', 'fa-check'],
     ['Planned OT', 'fa-calendar-check'], ['Absent OT', 'fa-clock-rotate-left'],
@@ -42,7 +36,7 @@ const HoursSummaryLegend = (() => {
   ]);
   const headings = new Map([
     ['Odd Clocking Days', 'Clocking exception'],
-    ['Leave Hours', 'Leave status']
+    ['Leave Hours', 'Leave type']
   ]);
 
   function hasValue(value) {
@@ -153,20 +147,25 @@ const HoursSummaryLegend = (() => {
   }
 
   function individual(view, title, records) {
-    if (title === 'Lost Hours') {
+    if (title === 'Lost Hours' || title === 'Scheduled Work Days' || title === 'Normal Work Hours') {
       setEntries(view, '', []);
-      return records.map(() => ({ labels: [], tone: 'theme-purple' }));
+      const tone = title === 'Lost Hours' ? 'theme-purple' : 'theme-green';
+      return records.map(() => ({ labels: [], tone }));
     }
-    const attendanceBadge = title === 'Normal Present Days' || title === 'Normal Work Hours';
-    const defaultTone = title === 'Leave Hours' ? 'theme-purple' : '';
+    const attendanceBadge = title === 'Normal Present Days';
+    let defaultTone = '';
+    if (['Leave Hours', 'Absent OT Hours', 'Absent Days'].includes(title)) defaultTone = 'theme-purple';
+    else if (overtimeMetrics.has(title)) defaultTone = 'theme-blue';
+    else if (title === 'Odd Clocking Days') defaultTone = 'theme-green';
     const entries = new Map();
     const cards = records.map(record => {
-      const labels = recordLabels(title, record);
+      const labels = title === 'Leave Hours' && hasValue(record.leaveInfo)
+        ? [record.leaveInfo.trim()]
+        : recordLabels(title, record);
       for (const label of labels) {
         let tone;
-        if (title === 'Odd Clocking Days') tone = clockingTones.get(label) ?? 'theme-purple';
-        else if (attendanceBadge) tone = label === 'Normal' ? 'theme-green' : 'theme-orange';
-        else tone = statusTones.get(label) ?? 'theme-orange';
+        if (attendanceBadge) tone = label === 'Normal' ? 'theme-green' : 'theme-orange';
+        else tone = defaultTone || statusTones.get(label) || 'theme-orange';
         entries.set(label, tone);
       }
       return { labels, tone: entries.get(labels[0]) ?? defaultTone };

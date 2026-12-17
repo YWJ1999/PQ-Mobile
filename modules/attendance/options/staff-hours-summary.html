@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="../../../css/theme.css">
   <link rel="stylesheet" href="../../../css/app.css">
   <link rel="stylesheet" href="../../../css/claim-forms.css">
+  <link rel="stylesheet" href="../../../css/attendance-highlight-report.css">
   <link rel="stylesheet" href="../../../css/attendance-hours-summary.css">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -36,6 +37,8 @@
 
     /* ================= ENTERPRISE TOAST FILTER BAR ================= */
     .enterprise-toast-bar {
+      width: 100%;
+      text-align: start;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
@@ -51,6 +54,10 @@
     .toast-info-col {
       flex: 1;
       min-width: 0;
+    }
+    .toast-info-col .hours-active-filters:not([hidden]) {
+      display: block;
+      margin: 4px 0 0;
     }
     .toast-subtitle {
       font-size: 10px;
@@ -432,12 +439,10 @@
       transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
     }
     .history-card-item.summary-history-card.theme-green {
-      --summary-rate-color: #059669;
       border-left-color: #10b981;
       background: linear-gradient(135deg, var(--bg-card) 0%, rgba(16, 185, 129, .06) 100%);
     }
     .history-card-item.summary-history-card.theme-orange {
-      --summary-rate-color: #b45309;
       border-left-color: #f59e0b;
       background: linear-gradient(135deg, var(--bg-card) 0%, rgba(245, 158, 11, .06) 100%);
     }
@@ -446,19 +451,13 @@
       background: linear-gradient(135deg, var(--bg-card) 0%, rgba(59, 130, 246, .06) 100%);
     }
     .history-card-item.summary-history-card.theme-purple {
-      --summary-rate-color: #7c3aed;
       border-left-color: #7c3aed;
       background: linear-gradient(135deg, var(--bg-card) 0%, rgba(124, 58, 237, .06) 100%);
     }
     .history-card-item.summary-history-card.theme-red {
-      --summary-rate-color: #dc2626;
       border-left-color: #ef4444;
       background: linear-gradient(135deg, var(--bg-card) 0%, rgba(239, 68, 68, .06) 100%);
     }
-    [data-theme="dark"] .summary-history-card.theme-green { --summary-rate-color: #34d399; }
-    [data-theme="dark"] .summary-history-card.theme-orange { --summary-rate-color: #fbbf24; }
-    [data-theme="dark"] .summary-history-card.theme-purple { --summary-rate-color: #a78bfa; }
-    [data-theme="dark"] .summary-history-card.theme-red { --summary-rate-color: #f87171; }
     .history-card-item.summary-history-card:hover { box-shadow: var(--shadow-card); }
     .history-card-item.summary-history-card:active { transform: scale(.985); }
     .history-card-item.summary-history-card:focus-visible {
@@ -495,17 +494,6 @@
       line-height: 1.4;
       opacity: .9;
       overflow-wrap: anywhere;
-    }
-    .staff-info-outline {
-      display: inline-grid;
-      place-items: center;
-      box-sizing: border-box;
-      width: 16px;
-      height: 16px;
-      border: 1.5px solid currentColor;
-      border-radius: 50%;
-      font-size: 9px;
-      opacity: .85;
     }
     .summary-history-date,
     .summary-history-shift {
@@ -559,15 +547,15 @@
       text-align: right;
       overflow-wrap: anywhere;
     }
-    .summary-history-detail .summary-history-attendance-rate { color: var(--summary-rate-color); }
+    [data-theme="light"] .summary-history-detail .summary-history-attendance-rate { color: #000; }
+    .phone-container .summary-history-details.staff-present-day-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.2fr) !important;
+    }
     .summary-history-status[data-status="normal"] { color: #059669; background: rgba(16, 185, 129, .14); border: 1px solid rgba(16, 185, 129, .35); }
     .summary-history-status[data-status="exception"] { color: #d97706; background: rgba(245, 158, 11, .14); border: 1px solid rgba(245, 158, 11, .35); }
     [data-theme="dark"] .summary-history-status[data-status="normal"] { color: #34d399; background: rgba(16, 185, 129, .22); border-color: rgba(16, 185, 129, .45); }
     [data-theme="dark"] .summary-history-status[data-status="exception"] { color: #fbbf24; background: rgba(245, 158, 11, .22); border-color: rgba(245, 158, 11, .45); }
     /* Match the Hours Summary date/bar/value chart layout. */
-    .summary-chart-heading { margin-bottom: 16px; }
-    .summary-chart-heading h2 { color: var(--text-primary); font-size: 17px; font-weight: 800; }
-    .summary-chart-heading p { margin-top: 5px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
     .summary-chart-card {
       --chart-label-width: 72px;
       --chart-value-width: 72px;
@@ -579,7 +567,21 @@
       background: var(--bg-card);
       box-shadow: var(--shadow-sm);
     }
-    .summary-chart-card[data-chart-mode="staff"] { --chart-label-width: 96px; }
+    .summary-donut-title {
+      margin: 0;
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .summary-donut-range {
+      display: block;
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
     .summary-chart-columns, #view-chart .bar-chart-item, .summary-chart-axis {
       display: grid;
       grid-template-columns: var(--chart-label-width) minmax(0, 1fr) var(--chart-value-width);
@@ -607,8 +609,6 @@
     .summary-chart-gridline { position: absolute; inset-block: 0; border-left: 1px dashed var(--border-subtle); }
     #view-chart .bar-chart-item { position: relative; min-height: 44px; }
     #view-chart .name { min-width: 0; color: var(--text-secondary); font-size: 12px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
-    .summary-chart-year { display: block; margin-top: 1px; color: var(--text-muted); font-size: 10px; font-weight: 600; }
-    .summary-chart-employee-id { display: block; margin: 3px 0 4px; color: var(--text-muted); font: 700 11.5px monospace, sans-serif; opacity: .8; }
     #view-chart .val { min-width: 0; color: var(--text-primary); font-size: 12px; font-weight: 800; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     #view-chart .bar-track { width: 100%; height: 16px; min-width: 0; position: relative; }
     #view-chart .bar-fill {
@@ -628,7 +628,6 @@
     .summary-chart-empty { padding: 28px 0; color: var(--text-muted); font-size: 13px; text-align: center; }
     @media (max-width: 375px) {
       .summary-chart-card { --chart-label-width: 64px; --chart-value-width: 64px; --chart-column-gap: 10px; padding: 12px; }
-      .summary-chart-card[data-chart-mode="staff"] { --chart-label-width: 84px; }
       #view-chart .name, #view-chart .val { font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -661,15 +660,23 @@
         <button type="button" class="hours-header-button" onclick="goBack()" aria-label="Back"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
         <div class="hours-summary-heading">
           <h1 id="headerTitle">Staff Hours Summary</h1>
-          <p class="hours-summary-period" id="filterSummaryText">16 Aug – 14 Sep 2026</p>
         </div>
-        <button type="button" class="hours-header-button hours-header-filter staff-hours-filter-trigger standard-filter-summary-trigger" onclick="openFilterModal()" aria-label="Filter staff hours summary" aria-haspopup="dialog" aria-controls="filterModal" aria-describedby="filterSummaryText"><i class="fa-solid fa-sliders standard-filter-summary-trigger-glyph" aria-hidden="true"></i></button>
       </div>
     </header>
 
     <div class="main-content">
       <div id="view-dashboard">
-        <p class="hours-active-filters" id="hoursFilterDetails" hidden></p>
+        <button type="button" class="enterprise-toast-bar" onclick="openFilterModal()" aria-label="Filter staff hours summary" aria-haspopup="dialog" aria-controls="filterModal" aria-describedby="filterSummaryText hoursFilterDetails">
+          <span class="toast-info-col">
+            <span class="enterprise-toast-label">Current Filter</span>
+            <span class="enterprise-toast-value">
+              <i class="fa-solid fa-filter standard-filter-summary-icon" aria-hidden="true"></i>
+              <span id="filterSummaryText">16 Aug – 14 Sep 2026</span>
+            </span>
+            <span class="hours-active-filters" id="hoursFilterDetails" hidden></span>
+          </span>
+          <span class="enterprise-toast-btn" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
+        </button>
         <section class="hours-section hours-section-work">
           <h2 id="hours-work">Work &amp; Attendance</h2>
           <div class="history-card-item hours-metric-card">
@@ -724,7 +731,7 @@
                   <td class="hours-metric-total" id="statUnapprovedOt">0.00</td>
                   <td><span class="hours-metric-percent" id="pctUnapprovedOt">0%</span></td>
                 </tr>
-                <tr class="summary-kpi-card" onclick="openListDetails('Planned OT Hours')">
+                <tr class="summary-kpi-card" onclick="openListDetails('Plan OT Hours')">
                   <th scope="row"><button type="button" class="hours-metric-button"><span class="hours-metric-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span><span>Plan OT Hours</span></button></th>
                   <td class="hours-metric-total" id="statPlannedOt">0.00</td>
                   <td aria-label="Not applicable"><span class="hours-metric-percent">—</span></td>
@@ -773,7 +780,7 @@
         <div id="staff-list-overview" class="summary-list-overview record-summary-card" aria-label="Staff summary totals">
           <div class="summary-list-row">
             <record-chart-count><strong id="list-record-count" class="record-summary-value">0</strong> <span class="record-summary-label">Records</span></record-chart-count>
-            <button class="view-chart-btn record-chart-button" type="button" onclick="openChart('staff')">
+            <button class="view-chart-btn record-chart-button" type="button" onclick="openChart()">
               <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>View Chart</span>
             </button>
           </div>
@@ -796,7 +803,7 @@
         <div id="daily-list-overview" class="summary-list-overview record-summary-card" aria-label="Employee daily totals">
           <div class="summary-list-row">
             <record-chart-count><strong id="daily-record-count" class="record-summary-value">0</strong> <span class="record-summary-label">Records</span></record-chart-count>
-            <button class="view-chart-btn record-chart-button" type="button" onclick="openChart('daily')">
+            <button class="view-chart-btn record-chart-button" type="button" onclick="openChart()">
               <i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>View Chart</span>
             </button>
           </div>
@@ -945,7 +952,8 @@
     let selectedStaff = null;
     let currentDailyItems = [];
     let chartReturnView = "list";
-    let chartMode = "staff";
+    let chartPeriod = "date";
+    let chartDateCaption = "";
 
     // Sample Staff Dataset with 12 Metrics breakdown per staff
     const sampleStaffData = [
@@ -1154,13 +1162,22 @@
       return staff.scheduledDays ? Math.round(staff.presentDays / staff.scheduledDays * 100) : 0;
     }
 
+    const staffAttendanceMetrics = new Set(["Scheduled Work Days", "Normal Present Days", "Normal Work Hours"]);
+    const attendanceRateBands = [
+      { minimum: 91, label: "Over 90%", theme: "green", color: "#10b981" },
+      { minimum: 60, label: "60–90%", theme: "orange", color: "#f59e0b" },
+      { minimum: 30, label: "30–59%", theme: "purple", color: "#7c3aed" },
+      { minimum: -Infinity, label: "Below 30%", theme: "red", color: "#ef4444" }
+    ];
+
+    function getAttendanceBand(staff) {
+      const rate = getAttendanceRate(staff);
+      return attendanceRateBands.find(band => rate >= band.minimum);
+    }
+
     function getStaffCardBand(staff, title) {
       if (title !== "Normal Present Days") return { theme: getThemeForTitle(title), label: "" };
-      const rate = getAttendanceRate(staff);
-      if (rate > 90) return { theme: "green", label: "Over 90%" };
-      if (rate >= 60) return { theme: "orange", label: "60–90%" };
-      if (rate >= 30) return { theme: "purple", label: "30–59%" };
-      return { theme: "red", label: "Below 30%" };
+      return getAttendanceBand(staff);
     }
 
     function getMetricNumber(item, title) {
@@ -1169,14 +1186,13 @@
 
     function getStaffMetricItems(title) {
       const activeStaff = filterStaffData();
-      if (title === "Scheduled Work Days" || title === "Normal Present Days" || title === "Normal Work Hours") return activeStaff;
+      if (staffAttendanceMetrics.has(title)) return activeStaff;
       return activeStaff.filter(item => getMetricNumber(item, title) > 0);
     }
 
     function getStaffCardRows(item, title) {
       if (title === "Scheduled Work Days") {
         return [
-          ["Job Title", item.jobTitle],
           ["Scheduled Days", String(item.scheduledDays)],
           ["Scheduled Hours", (item.scheduledDays * 8).toFixed(2)]
         ];
@@ -1184,7 +1200,6 @@
       if (title === "Normal Present Days") {
         const attendanceRate = getAttendanceRate(item);
         return [
-          ["Job Title", item.jobTitle],
           ["Scheduled Days", String(item.scheduledDays)],
           ["Work Days", String(item.presentDays)],
           ["Attendance Rate", attendanceRate + "%"]
@@ -1204,24 +1219,22 @@
       ];
     }
 
+    const staffShiftMetrics = new Set([
+      "Odd Clocking Days", "Normal OT Hours", "Other OT Hours", "Unapproved OT Hours",
+      "Plan OT Hours", "Absent OT Hours", "Absent Days", "Leave Hours", "Lost Hours"
+    ]);
+
     function renderDetailsList(title) {
       const container = document.getElementById("details-list-container");
       const config = getMetricConfig(title);
       const theme = getThemeForTitle(title);
       if (title === "Normal Present Days") {
-        setRecordLegend(container, "Attendance rate", { "Over 90%": "theme-green", "60–90%": "theme-orange", "30–59%": "theme-purple", "Below 30%": "theme-red" });
+        setRecordLegend(container, "Attendance rate", Object.fromEntries(attendanceRateBands.map(band => [band.label, "theme-" + band.theme])));
       } else {
         HoursSummaryLegend.records(container, title, theme, getStaffLegendRecords);
       }
       currentStaffItems = getStaffMetricItems(title);
-      const isDirectRecordSummary = title === "Odd Clocking Days" ||
-        title === "Normal OT Hours" ||
-        title === "Unapproved OT Hours" ||
-        title === "Planned OT Hours" ||
-        title === "Absent OT Hours" ||
-        title === "Absent Days" ||
-        title === "Leave Hours" ||
-        title === "Lost Hours";
+      const isDirectRecordSummary = staffShiftMetrics.has(title);
       const directRecords = isDirectRecordSummary
         ? currentStaffItems.flatMap(function (staff) { return buildStaffAttendanceRecords(staff, title); })
         : [];
@@ -1251,29 +1264,31 @@
               '<div class="summary-history-card-header"><div class="summary-history-card-heading">' +
                 '<h3 class="staff-name-text">' + employeeCardHeading.html(item.empNo, item.name) + '</h3>' +
                 '<div class="summary-history-date">' + item.day + ', ' + item.fullDate + '</div>' +
-              '</div>' + HoursSummaryLegend.cardInfo(title, HoursSummaryLegend.recordLabels(title, item)) + '</div>' +
+                '<div class="summary-history-shift">' + item.shift + '</div>' +
+              '</div>' + (title === "Leave Hours" ? HoursSummaryLegend.cardInfo(title, [item.leaveDescription]) : '') + '</div>' +
               '<div class="summary-history-details">' + detailRows + '</div>' +
             '</article>';
         }).join("");
         return;
       }
 
-      const isNormalWorkHours = title === "Normal Work Hours";
+      const showJobTitle = ["Normal Work Hours", "Scheduled Work Days", "Normal Present Days"].includes(title);
+      const isNormalPresentDays = title === "Normal Present Days";
       container.innerHTML = currentStaffItems.map(function (item, index) {
         const band = getStaffCardBand(item, title);
         let subtitle = '';
-        if (isNormalWorkHours && item.jobTitle) {
+        if (showJobTitle && item.jobTitle) {
           const jobTitle = document.createElement('p');
           jobTitle.className = 'staff-job-title';
           jobTitle.textContent = item.jobTitle;
           subtitle = jobTitle.outerHTML;
         }
-        const cardInfo = isNormalWorkHours
-          ? '<span class="summary-history-card-end"><i class="fa-solid fa-info staff-info-outline" aria-hidden="true"></i></span>'
-          : HoursSummaryLegend.cardInfo(title, band.label ? [band.label] : [], 'rate');
+        const cardInfo = showJobTitle ? '' : HoursSummaryLegend.cardInfo(title, band.label ? [band.label] : [], 'rate');
         const detailRows = getStaffCardRows(item, title).map(function (row) {
-          const rateClass = row[0] === "Attendance Rate" ? ' class="summary-history-attendance-rate"' : '';
-          return '<div class="summary-history-detail"><span>' + row[0] + '</span> <strong' + rateClass + '>' + row[1] + '</strong></div>';
+          const value = row[0] === "Attendance Rate"
+            ? '<strong class="summary-history-attendance-rate">' + row[1] + '</strong>'
+            : '<strong>' + row[1] + '</strong>';
+          return '<div class="summary-history-detail"><span>' + row[0] + '</span>' + value + '</div>';
         }).join("");
         return '<article class="history-card-item summary-history-card theme-' + band.theme + '" role="button" tabindex="0" ' +
           'aria-label="View ' + item.name + ' daily records" onclick="openStaffDailyDetails(' + index + ')" ' +
@@ -1281,13 +1296,13 @@
             '<div class="summary-history-card-header" data-record-key-label="' + band.label + '"><div class="summary-history-card-heading">' +
               '<h3 class="staff-name-text">' + employeeCardHeading.html(item.empNo, item.name) + '</h3>' + subtitle +
             '</div>' + cardInfo + '</div>' +
-            '<div class="summary-history-details">' + detailRows + '</div>' +
+            '<div class="summary-history-details' + (isNormalPresentDays ? ' staff-present-day-metrics' : '') + '">' + detailRows + '</div>' +
           '</article>';
       }).join("");
     }
 
     function openListDetails(title) {
-      listActiveTitle = title === "Plan OT Hours" ? "Planned OT Hours" : title;
+      listActiveTitle = title === "Planned OT Hours" ? "Plan OT Hours" : title;
       renderDetailsList(listActiveTitle);
       setView("list");
     }
@@ -1320,6 +1335,7 @@
       const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       return {
         day: days[date.getUTCDay()],
+        isoDate: date.toISOString().slice(0, 10),
         fullDate: date.getUTCDate() + " " + months[date.getUTCMonth()] + " " + date.getUTCFullYear()
       };
     }
@@ -1334,7 +1350,7 @@
       const isAbsentOt = title === "Absent OT Hours";
       const isUnapproved = title === "Unapproved OT Hours";
       const isApprovedOt = title === "Normal OT Hours" || title === "Other OT Hours";
-      const isPlannedOt = title === "Planned OT Hours";
+      const isPlannedOt = title === "Plan OT Hours";
       return Array.from({ length: count }, function (_, index) {
         const date = getRecordDate(index);
         const recordHours = title === "Scheduled Work Days" ? 8 : perRecord;
@@ -1351,6 +1367,7 @@
           empNo: staff.empNo,
           name: staff.name,
           day: date.day,
+          isoDate: date.isoDate,
           fullDate: date.fullDate,
           shift: staff.shift,
           shiftFull: staff.shift,
@@ -1390,35 +1407,38 @@
 
     function getDailyCardRows(item, title) {
       if (title === "Scheduled Work Days") return [["Clock Times", item.clockTimes], ["Scheduled Hours", item.schedHours]];
-      if (title === "Normal Present Days") {
-        return [["Shift", item.shift], ["Clock Times", item.clockTimes], ["Normal Hours", item.normalHours]];
-      }
       if (title === "Odd Clocking Days") {
-        return [["Shift", item.shift], ["Clock Time", item.clockTimes], ["Normal Hours", item.normalHours]];
+        return [["Clock Time", item.clockTimes], ["Normal Hours", item.normalHours]];
       }
       if (title === "Normal OT Hours") {
-        return [["Shift", item.shift], ["Clock Times", item.clockTimes], ["Approved OT Hours", item.approvedOt]];
+        return [["Clock Times", item.clockTimes], ["Approved OT Hours", item.approvedOt]];
+      }
+      if (title === "Other OT Hours") {
+        return [
+          ["Clock Times", item.clockTimes.replace(/\s*-\s*(?=\d)/g, ",")],
+          ["Other OT Hours", item.otherOt]
+        ];
       }
       if (title === "Unapproved OT Hours") {
-        return [["Shift", item.shift], ["Clock Times", item.clockTimes], ["Unapproved OT", item.unapprovedOt]];
+        return [["Clock Times", item.clockTimes], ["Unapproved OT", item.unapprovedOt]];
       }
-      if (title === "Planned OT Hours") {
-        return [["Shift", item.shift], ["Clock Time", item.clockTimes], ["Plan Hours", item.planHours]];
+      if (title === "Plan OT Hours") {
+        return [["Clock Times", item.clockTimes], ["Plan Hours", item.planHours]];
       }
       if (title === "Absent OT Hours") {
-        return [["Shift", item.shift], ["Clock Times", item.clockTimes], ["Absent OT Hours", item.absentOtHours]];
+        return [["Clock Times", item.clockTimes], ["Absent OT Hours", item.absentOtHours]];
       }
-      if (title === "Normal Work Hours") {
+      if (title === "Normal Present Days" || title === "Normal Work Hours") {
         return [["Clock Times", item.clockTimes], ["Normal Hours", item.normalHours]];
       }
       if (title === "Absent Days") {
-        return [["Shift", item.shift], ["Clock Times", item.clockTimes], ["Absent Hours", item.metricHours.toFixed(2)]];
+        return [["Clock Times", item.clockTimes], ["Absent Hours", item.metricHours.toFixed(2)]];
       }
       if (title === "Leave Hours") {
-        return [["Shift", item.shift], ["Clock Times", item.clockTimes], ["Leave Description", item.leaveDescription], ["Leave Hours", item.metricHours.toFixed(2)]];
+        return [["Clock Times", item.clockTimes], ["Leave Hours", item.metricHours.toFixed(2)]];
       }
       if (title === "Lost Hours") {
-        return [["Shift", item.shift], ["Clock Times", item.clockTimes], ["Lost Hours", item.metricHours.toFixed(2)]];
+        return [["Clock Times", item.clockTimes], ["Lost Hours", item.metricHours.toFixed(2)]];
       }
       return [["Clock Times", item.clockTimes], [getMetricConfig(title).label, item.metricHours.toFixed(2)]];
     }
@@ -1444,6 +1464,7 @@
         container.innerHTML = '<div class="staff-summary-empty">No daily records found.</div>';
         return;
       }
+      const showStatusBadge = listActiveTitle !== "Scheduled Work Days" && listActiveTitle !== "Normal Work Hours";
       container.innerHTML = currentDailyItems.map(function (item, index) {
         const date = `${item.day}, ${item.fullDate}`;
         const isNormalPresentDay = listActiveTitle === "Normal Present Days";
@@ -1451,17 +1472,14 @@
           return '<div class="summary-history-detail"><span>' + row[0] + '</span> <strong>' + row[1] + '</strong></div>';
         }).join("");
         const labels = HoursSummaryLegend.recordLabels(listActiveTitle, item);
-        const heading = isNormalPresentDay
-          ? '<h3 class="staff-name-text">' + employeeCardHeading.html(item.empNo, item.name) + '</h3>' +
-            '<div class="summary-history-date">' + date + '</div>'
-          : `<h3 class="history-time-row">${date}</h3>` +
-            `<div class="summary-history-shift">${item.shift}</div>`;
+        const heading = `<h3 class="history-time-row">${date}</h3>` +
+          `<div class="summary-history-shift">${item.shift}</div>`;
         return '<article class="history-card-item summary-history-card theme-' + theme + '" role="button" tabindex="0" ' +
           'aria-label="View attendance details for ' + item.fullDate + '" onclick="openAttendanceDetailsByIndex(' + index + ')" ' +
           'onkeydown="if(event.key === &quot;Enter&quot; || event.key === &quot; &quot;){event.preventDefault();openAttendanceDetailsByIndex(' + index + ');}">' +
             '<div class="summary-history-card-header"><div class="summary-history-card-heading">' +
               heading +
-            '</div>' + HoursSummaryLegend.cardInfo(listActiveTitle, labels, isNormalPresentDay ? "attendance" : "record") + '</div>' +
+            '</div>' + (showStatusBadge ? HoursSummaryLegend.cardInfo(listActiveTitle, labels, isNormalPresentDay ? "attendance" : "record") : "") + '</div>' +
             '<div class="summary-history-details">' + rows + '</div>' +
           '</article>';
       }).join("");
@@ -1541,13 +1559,73 @@
       return { maximum: step * intervals, ticks: Array.from({ length: intervals + 1 }, (_, index) => Number((index * step).toFixed(6))) };
     }
 
+    function groupChartRecords(records, period, isDays) {
+      const keyLength = { date: 10, month: 7, year: 4 }[period];
+      const formatter = new Intl.DateTimeFormat("en-GB", {
+        year: "numeric",
+        month: period !== "year" ? "short" : undefined,
+        day: period === "date" ? "numeric" : undefined,
+        timeZone: "UTC"
+      });
+      const groups = new Map();
+      for (const record of records) {
+        const key = record.isoDate.slice(0, keyLength);
+        if (!groups.has(key)) {
+          groups.set(key, { label: formatter.format(new Date(record.isoDate)), total: 0 });
+        }
+        groups.get(key).total += isDays ? 1 : record.metricHours;
+      }
+      return Array.from(groups.keys()).sort().reverse().map(key => groups.get(key));
+    }
+
+    function groupStaffByAttendanceRate(staffItems, title) {
+      const totals = new Map();
+      for (const staff of staffItems) {
+        const band = getAttendanceBand(staff);
+        totals.set(band, (totals.get(band) || 0) + getMetricNumber(staff, title));
+      }
+      return attendanceRateBands.filter(band => totals.has(band)).map(band => ({
+        label: band.label, color: band.color, total: totals.get(band)
+      }));
+    }
+
+    function renderStaffDonut(card, groups, isDays) {
+      const total = groups.reduce((sum, group) => sum + group.total, 0);
+      const unit = isDays ? "Days" : "Hours";
+      const formatValue = value => isDays ? String(value) : value.toFixed(2);
+      const slices = [];
+      const rows = [];
+      let offset = 0;
+      groups.forEach(group => {
+        const share = total ? group.total / total * 100 : 0;
+        const value = formatValue(group.total);
+        if (share > 0) {
+          slices.push(`<circle cx="90" cy="90" r="70" pathLength="100" stroke="${group.color}"
+            stroke-dasharray="${share} ${100 - share}" stroke-dashoffset="${-offset}">
+            <title>${group.label}: ${value} ${unit.toLowerCase()}</title></circle>`);
+        }
+        offset += share;
+        rows.push(`<div class="attendance-report-legend-row">
+          <span class="attendance-report-legend-label"><i class="attendance-report-dot" style="background:${group.color}"></i>${group.label}</span>
+          <span>${value}</span><span>${share.toFixed(1)}%</span></div>`);
+      });
+      card.insertAdjacentHTML("beforeend", `<div class="attendance-report-donut">
+        <svg viewBox="0 0 180 180" fill="none" stroke-width="22" role="img" aria-labelledby="staff-donut-title">
+          <circle cx="90" cy="90" r="70" stroke="var(--border-subtle)"></circle>${slices.join("")}
+        </svg>
+        <div class="attendance-report-donut-center"><strong>${formatValue(total)}</strong><small>Total ${unit}</small></div>
+      </div>
+      <div class="attendance-report-legend-head"><span>ATTENDANCE RATE</span><span>${unit.toUpperCase()}</span><span>SHARE</span></div>
+      ${rows.join("")}`);
+    }
+
     function renderSummaryChart() {
       const chart = document.getElementById("view-chart");
-      const isStaffChart = chartMode === "staff";
       const isDays = getMetricConfig(listActiveTitle).kind === "days";
-      const items = isStaffChart ? currentStaffItems : currentDailyItems;
-      const values = items.map(item => Math.max(0, isStaffChart ? getMetricNumber(item, listActiveTitle) : isDays ? 1 : Number(item.metricHours) || 0));
-      const scale = getSummaryChartScale(values, isDays);
+      const byAttendanceRate = chartReturnView === "list" && staffAttendanceMetrics.has(listActiveTitle);
+      const groups = byAttendanceRate
+        ? groupStaffByAttendanceRate(currentStaffItems, listActiveTitle)
+        : groupChartRecords(currentDailyItems, chartPeriod, isDays);
       const node = (tag, className, text) => {
         const element = document.createElement(tag);
         if (className) element.className = className;
@@ -1555,18 +1633,26 @@
         return element;
       };
       chart.replaceChildren();
-      const heading = node("div", "summary-chart-heading");
-      heading.append(node("h2", "", isStaffChart ? "Staff Breakdown" : "Daily Breakdown"), node("p", "", listActiveTitle));
       const card = node("section", "summary-chart-card");
-      card.dataset.chartMode = chartMode;
-      card.setAttribute("aria-label", listActiveTitle + (isStaffChart ? " by employee" : " by date"));
-      chart.append(heading, card);
-      if (!items.length) {
+      card.setAttribute("aria-label", listActiveTitle + " by " + (byAttendanceRate ? "attendance rate" : chartPeriod));
+      chart.append(card);
+      if (byAttendanceRate) {
+        const heading = node("h2", "summary-donut-title", listActiveTitle + " by Attendance Rate");
+        heading.id = "staff-donut-title";
+        heading.append(node("span", "summary-donut-range", chartDateCaption));
+        card.append(heading);
+      }
+      if (!groups.length) {
         card.append(node("p", "summary-chart-empty", "No records found."));
         return;
       }
+      if (byAttendanceRate) {
+        renderStaffDonut(card, groups, isDays);
+        return;
+      }
+      const scale = getSummaryChartScale(groups.map(group => group.total), isDays);
       const columns = node("div", "summary-chart-columns");
-      columns.append(node("span", "summary-chart-category-heading", isStaffChart ? "EMPLOYEE" : "DATE"), node("span", "summary-chart-value-heading", isDays ? "DAYS" : "HOURS"));
+      columns.append(node("span", "summary-chart-category-heading", chartPeriod.toUpperCase()), node("span", "summary-chart-value-heading", isDays ? "DAYS" : "HOURS"));
       const plot = node("div", "summary-chart-plot");
       const gridlines = node("div", "summary-chart-gridlines");
       gridlines.setAttribute("aria-hidden", "true");
@@ -1577,20 +1663,15 @@
       });
       plot.append(gridlines);
       const fills = [];
-      items.forEach((item, index) => {
+      groups.forEach(group => {
         const row = node("div", "bar-chart-item");
-        const label = node("span", "name", isStaffChart ? item.name : item.fullDate.replace(/\s+\d{4}$/, ""));
-        if (isStaffChart) {
-          label.append(node("span", "summary-chart-employee-id", formatEmployeeNumber(item.empNo)));
-        } else {
-          label.append(node("span", "summary-chart-year", item.fullDate.match(/\d{4}$/)?.[0] || ""));
-        }
-        const value = node("span", "val", isDays ? values[index] + (values[index] === 1 ? " Day" : " Days") : values[index].toFixed(2) + " Hrs");
-        row.setAttribute("aria-label", (isStaffChart ? item.name : item.fullDate) + ": " + value.textContent);
+        const label = node("span", "name", group.label);
+        const value = node("span", "val", isDays ? group.total + (group.total === 1 ? " Day" : " Days") : group.total.toFixed(2) + " Hrs");
+        row.setAttribute("aria-label", group.label + ": " + value.textContent);
         const track = node("div", "bar-track");
         track.setAttribute("aria-hidden", "true");
         const fill = node("div", "bar-fill");
-        fill.dataset.width = Number((values[index] / scale.maximum * 100).toFixed(4)) + "%";
+        fill.dataset.width = Number((group.total / scale.maximum * 100).toFixed(4)) + "%";
         fills.push(fill);
         track.append(fill);
         row.append(label, track, value);
@@ -1608,8 +1689,7 @@
       setTimeout(() => fills.forEach(fill => { fill.style.width = fill.dataset.width; }), 50);
     }
 
-    function openChart(mode) {
-      chartMode = mode;
+    function openChart() {
       chartReturnView = currentView;
       setView("chart");
     }
@@ -1622,11 +1702,11 @@
       document.getElementById("view-daily-list").style.display = view === "daily" ? "block" : "none";
       document.getElementById("view-chart").style.display = view === "chart" ? "block" : "none";
       if (view === "dashboard") document.getElementById("headerTitle").textContent = mainTitle;
-      if (view === "list") document.getElementById("headerTitle").textContent = "Staff " + listActiveTitle + " Summary";
+      const staffTitle = "Staff " + listActiveTitle + (staffShiftMetrics.has(listActiveTitle) ? "" : " Summary");
+      if (view === "list") document.getElementById("headerTitle").textContent = staffTitle;
       if (view === "daily") document.getElementById("headerTitle").textContent = listActiveTitle;
       if (view === "chart") {
-        document.getElementById("headerTitle").textContent =
-          (chartMode === "staff" ? "Staff " + listActiveTitle + " Summary" : listActiveTitle) + " (Chart)";
+        document.getElementById("headerTitle").textContent = chartReturnView === "list" ? staffTitle : listActiveTitle;
         renderSummaryChart();
       }
       document.querySelector(".main-content").scrollTop = 0;
@@ -1743,6 +1823,11 @@
       // Update Filter Summary Header Text
       const startDate = document.getElementById('filterStartDate').value;
       const endDate = document.getElementById('filterEndDate').value;
+      const startLabel = AttendanceDateDisplay.formatRange(startDate, startDate);
+      const endLabel = AttendanceDateDisplay.formatRange(endDate, endDate);
+      chartDateCaption = startDate === endDate ? "On " + startLabel : "Between " + startLabel + " and " + endLabel;
+      const rangeDays = (Date.parse(endDate) - Date.parse(startDate)) / 86400000 + 1;
+      chartPeriod = rangeDays <= 31 ? "date" : rangeDays <= 366 ? "month" : "year";
       const company = document.getElementById('filterCompany').value;
       const costCentre = document.getElementById('filterCostCentre').value;
       const minHours = parseFloat(document.getElementById('filterMinHours').value) || 0;

@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -56,13 +56,14 @@
     .ot-readonly-form .modern-input { white-space: pre-wrap; overflow-wrap: anywhere; }
     .ot-readonly-form .ot-switch-row > label { cursor: default; }
     .ot-readonly-form .form-submit-date > strong {
-      min-height: 44px;
+      min-height: 46px;
       border-radius: 12px;
-      font-size: 13.5px;
+      font-size: 15px;
       line-height: 1.25;
     }
   </style>
   <link rel="stylesheet" href="../../../css/attendance-overtime.css">
+  <link rel="stylesheet" href="../../../css/attendance-day-cards.css">
   <link rel="stylesheet" href="../../../css/form-section-headings.css">
 </head>
 <body class="overtime-page">
@@ -77,20 +78,14 @@
           <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
         </button>
         <h1 id="headerTitle" tabindex="-1">Overtime</h1>
-        <div class="ot-header-actions" id="overtimeDashboardActions">
-          <button type="button" class="record-key-trigger" aria-label="View Info" title="View Info" aria-haspopup="dialog">!</button>
-          <button type="button" class="ot-add-button" id="overtimeAddRequest" onclick="switchView('request')">
-            <i class="fa-solid fa-plus" aria-hidden="true"></i>
-            Add OT
-          </button>
-        </div>
+        <button type="button" class="record-key-trigger" id="overtimeInfo" aria-label="View Info" title="View Info" aria-haspopup="dialog">!</button>
       </div>
     </header>
 
     <template id="recordColourKey">
       <h3>Overtime status</h3>
       <ul class="record-key-list record-key-headers">
-        <li><span aria-hidden="true" style="background: var(--record-rejected-surface)"></span>Unapproved OT</li>
+        <li class="record-key-status" data-status="unapproved-ot"><span aria-hidden="true"></span>Unapproved OT</li>
         <li><span aria-hidden="true" style="background: var(--record-approved-surface)"></span>Approved</li>
       </ul>
     </template>
@@ -100,16 +95,22 @@
       <!-- ================= DASHBOARD VIEW ================= -->
       <div id="view-dashboard" data-record-colour-view style="display: block;">
         
-        <dl class="ot-meta" id="overtimeMeta">
-          <div class="hero-stat">
-            <dt>Shift Group</dt>
-            <dd>GROUP A</dd>
+        <div class="ot-meta" id="overtimeMeta">
+          <div class="ot-meta-item">
+            <i class="fa-solid fa-users" aria-hidden="true"></i>
+            <dl>
+              <dt>Shift Group</dt>
+              <dd>GROUP A</dd>
+            </dl>
           </div>
-          <div class="hero-stat">
-            <dt>Supervisor</dt>
-            <dd>EBB04</dd>
+          <div class="ot-meta-item">
+            <i class="fa-regular fa-user" aria-hidden="true"></i>
+            <dl>
+              <dt>Supervisor</dt>
+              <dd>EBB04</dd>
+            </dl>
           </div>
-        </dl>
+        </div>
 
         <div class="pill-tabs-container" id="overtimePeriodTabs" role="group" aria-label="Overtime period" data-as-of="2026-09-15">
           <button type="button" class="pill-tab active" data-period="this-week" aria-pressed="true" onclick="activateFilter(this)">This Week</button>
@@ -123,7 +124,10 @@
             <span>Total Hours</span>
             <strong id="overtimeTotalHours">0.00</strong>
           </div>
-          <span class="overtime-summary-count" aria-live="polite" aria-atomic="true"><span id="overtimeTotalRecords" data-record-count>0</span> <span>records</span></span>
+          <button type="button" class="ot-add-button" id="overtimeAddRequest" onclick="switchView('request')">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            Plan OT
+          </button>
         </section>
         <p class="attendance-history-empty-state" id="overtimeEmptyState" role="status" hidden>No overtime records for this period.</p>
 
@@ -139,7 +143,7 @@
           <div class="card-details-box ot-record-details">
             <dl class="ot-record-schedule">
               <div class="ot-record-detail"><dt>Shift</dt><dd class="ot-record-shift">08:30&ndash;17:30 (W01)</dd></div>
-              <div class="ot-record-detail"><dt>Clock times</dt><dd class="ot-record-clock-times" data-icon-system-ignore>08:09 &rarr; 19:40</dd></div>
+              <div class="ot-record-detail"><dt>Clock Times</dt><dd class="ot-record-clock-times" data-icon-system-ignore>08:09,19:40</dd></div>
             </dl>
             <dl class="ot-record-hours">
               <div class="ot-record-detail"><dt>Plan Hours</dt><dd>2.00</dd></div>
@@ -160,7 +164,7 @@
           <div class="card-details-box ot-record-details">
             <dl class="ot-record-schedule">
               <div class="ot-record-detail"><dt>Shift</dt><dd class="ot-record-shift">08:30&ndash;17:30 (W01)</dd></div>
-              <div class="ot-record-detail"><dt>Clock times</dt><dd class="ot-record-clock-times" data-icon-system-ignore>08:15 &rarr; 19:30</dd></div>
+              <div class="ot-record-detail"><dt>Clock Times</dt><dd class="ot-record-clock-times" data-icon-system-ignore>08:15,19:30</dd></div>
             </dl>
             <dl class="ot-record-hours">
               <div class="ot-record-detail"><dt>Plan Hours</dt><dd>2.00</dd></div>
@@ -180,21 +184,44 @@
         <form id="otRequestForm" novalidate onsubmit="event.preventDefault(); submitOtRequest();">
           <section class="ot-form-card" aria-labelledby="otRequestDetailsTitle">
             <div class="ot-form-heading"><span aria-hidden="true"></span><h2 id="otRequestDetailsTitle">Overtime Request Details</h2></div>
-            <dl class="ot-form-meta">
-              <dt>Shift</dt>
-              <dd>8.30AM - 5.30PM (W01)</dd>
-            </dl>
-            <dl class="ot-form-meta">
-              <dt>Supervisor</dt>
-              <dd>EBB04</dd>
-            </dl>
+            <div class="ot-form-meta">
+              <div class="ot-form-meta-item">
+                <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                <dl>
+                  <dt>Shift <span class="ot-shift-code">(W01)</span></dt>
+                  <dd>8:30 AM – 5:30 PM</dd>
+                </dl>
+              </div>
+              <div class="ot-form-meta-item">
+                <i class="fa-regular fa-user" aria-hidden="true"></i>
+                <dl>
+                  <dt>Supervisor</dt>
+                  <dd>EBB04</dd>
+                </dl>
+              </div>
+            </div>
             <div class="modern-form-group">
               <label class="modern-label" for="otRequestDate">Date <span class="required">*</span></label>
-              <input id="otRequestDate" type="date" class="modern-input" value="2026-09-15">
+              <div class="ot-picker">
+                <input id="otRequestDate" type="date" class="modern-input" value="2026-09-15" required>
+                <span class="ot-picker-face" aria-hidden="true"><i class="fa-regular fa-calendar-days"></i></span>
+              </div>
             </div>
             <div class="time-picker-grid">
-              <div class="modern-form-group"><label class="modern-label" for="otStartTime">Start Time <span class="required">*</span></label><input id="otStartTime" type="time" class="modern-input" value="00:00"></div>
-              <div class="modern-form-group"><label class="modern-label" for="otEndTime">End Time <span class="required">*</span></label><input id="otEndTime" type="time" class="modern-input" value="00:00"></div>
+              <div class="modern-form-group">
+                <label class="modern-label" for="otStartTime">Start Time <span class="required">*</span></label>
+                <div class="ot-picker">
+                  <input id="otStartTime" type="time" class="modern-input" value="00:00" required>
+                  <span class="ot-picker-face" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+                </div>
+              </div>
+              <div class="modern-form-group">
+                <label class="modern-label" for="otEndTime">End Time <span class="required">*</span></label>
+                <div class="ot-picker">
+                  <input id="otEndTime" type="time" class="modern-input" value="00:00" required>
+                  <span class="ot-picker-face" aria-hidden="true"><i class="fa-regular fa-clock"></i></span>
+                </div>
+              </div>
             </div>
             <div class="time-picker-grid">
               <div class="modern-form-group"><label class="modern-label" for="otBreakHours">Break Hours</label><input id="otBreakHours" type="number" class="modern-input" placeholder="0.0" step="0.5"></div>
@@ -267,7 +294,7 @@
       document.getElementById("view-request").style.display = view === "request" ? "block" : "none";
       const title = document.getElementById("headerTitle");
       title.textContent = view === "dashboard" ? "Overtime" : "Request OT";
-      document.getElementById("overtimeDashboardActions").hidden = view !== "dashboard";
+      document.getElementById("overtimeInfo").hidden = view !== "dashboard";
       
       const bottomNav = document.querySelector("phone-bottom-nav");
       if (bottomNav) {
@@ -299,7 +326,6 @@
         total + (Number.parseFloat(record.querySelector("[data-actual-hours]").textContent) || 0)
       ), 0);
       document.getElementById("overtimeTotalHours").textContent = totalHours.toFixed(2);
-      document.getElementById("overtimeTotalRecords").textContent = String(records.length);
       document.getElementById("overtimeEmptyState").hidden = records.length > 0;
     }
 
@@ -315,6 +341,23 @@
         card.hidden = !(date && date >= start && date <= end);
       }
       updateOvertimeSummary();
+    }
+
+    function formatOtTime(value) {
+      const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value || '');
+      if (!match) return value || '';
+      const hours = Number(match[1]);
+      return `${hours % 12 || 12}:${match[2]} ${hours < 12 ? 'AM' : 'PM'}`;
+    }
+
+    for (const input of document.querySelectorAll('#otRequestForm .ot-picker input')) {
+      const face = input.nextElementSibling;
+      const sync = () => {
+        face.dataset.value = input.type === 'date' ? recordSubmitDate.format(input.value) : formatOtTime(input.value);
+      };
+      sync();
+      input.addEventListener('input', sync);
+      input.addEventListener('change', sync);
     }
 
     function otReadOnlyValue(value, isSwitch = false) {
@@ -349,13 +392,16 @@
         field.querySelector('dt').textContent.trim(), field.querySelector('dd').textContent.trim()
       ]));
       const [shift, supervisor] = form.querySelectorAll('.ot-form-meta dd');
-      shift.textContent = card.querySelector('.ot-record-shift').textContent.trim();
+      const recordedShift = card.querySelector('.ot-record-shift').textContent.trim();
+      const shiftRange = recordedShift.match(/^(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})(?:\s*(\([^)]+\)))?$/);
+      form.querySelector('.ot-shift-code').textContent = shiftRange?.[3] || '';
+      shift.textContent = shiftRange ? formatOtTime(shiftRange[1]) + ' – ' + formatOtTime(shiftRange[2]) : recordedShift;
       supervisor.textContent = request.supervisor || '—';
 
       const values = {
-        otRequestDate: card.querySelector('.ot-record-date time').textContent.trim(),
-        otStartTime: request.startTime,
-        otEndTime: request.endTime,
+        otRequestDate: recordSubmitDate.format(card.querySelector('.ot-record-date time').dateTime),
+        otStartTime: formatOtTime(request.startTime),
+        otEndTime: formatOtTime(request.endTime),
         otBreakHours: request.breakHours,
         otTotalHours: request.hours ?? hours['Plan Hours'],
         otType: card.querySelector('.ot-record-code-value').textContent.trim(),
@@ -368,7 +414,7 @@
       for (const [id, value] of Object.entries(values)) {
         const field = form.querySelector('#' + id);
         const control = otReadOnlyValue(value, field.matches('[role="switch"]'));
-        (field.closest('.ot-select-wrapper') || field).replaceWith(control);
+        (field.closest('.ot-select-wrapper, .ot-picker') || field).replaceWith(control);
       }
 
       const summary = [

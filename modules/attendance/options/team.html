@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="../../../css/workflow-view.css">
   <script src="../../../js/workflow-view.js"></script>
   <script src="../../../js/attendance/advice-fields.js"></script>
+  <script src="../../../js/attendance/date-display.js" defer></script>
+  <script src="../../../js/attendance/staff-attendance-records.js" defer></script>
     <script src="../../../js/components.js"></script>
 <script>
       // ATTENDANCE PENDING APPROVAL THREE-DOTS & MODAL HANDLERS
@@ -55,27 +57,28 @@
       }
 
       function renderFeedbackApprovalDetails(data) {
-        const group = document.getElementById('attFeedbackDetailsGroup');
-        group.replaceChildren();
-        const clockPanel = document.createElement('section');
-        clockPanel.id = 'attFeedbackClockAmendments';
-        clockPanel.className = 'feedback-approval-clock-panel';
-        clockPanel.setAttribute('aria-label', 'Clock time amendments');
-        const clockTrack = document.createElement('div');
-        clockTrack.className = 'feedback-approval-clock-track';
-        const recordDate = data.date ?? data.attendanceDate ?? data.startDate ?? data.dates;
+        const recordDate = data.attendanceDate ?? data.date ?? data.startDate ?? data.dates;
+        AttendanceAdviceFields.renderFormFields('attFeedbackDocumentFields', [
+          ['Document Reference', data.docRef],
+          ['Document Status', recordReviewStatusLabel(data.documentStatus || data.docStatus || data.statusText || 'Pending')],
+          ['Submit Date', recordSubmitDate.format(attendanceSubmitDate(data), true)]
+        ]);
+        AttendanceAdviceFields.renderFormFields('attFeedbackEmployeeFields', [
+          ['Employee#', formatEmployeeNumber(data.empId || data.id)], ['Name', data.name],
+          ['Branch', data.employeeBranch ?? data.branch], ['Department', data.employeeDepartment ?? data.department ?? data.dept]
+        ]);
+        const clockPanel = document.getElementById('attFeedbackClockAmendments');
+        const clockTrack = clockPanel.querySelector('.feedback-approval-clock-track');
+        clockTrack.replaceChildren();
         const suppliedPunches = data.punches ?? data.clockAmendments;
-        const punches = Array.isArray(suppliedPunches) && suppliedPunches.length
-          ? suppliedPunches : [{ date: recordDate }];
-        const formatClockDate = value => {
-          if (!value) return '—';
-          const text = String(value);
-          const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-          const local = text.match(/(?:^|\s)(\d{2})\/(\d{2})\/(\d{4})$/);
-          const date = iso ? new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]))
-            : local ? new Date(Number(local[3]), Number(local[2]) - 1, Number(local[1])) : new Date(text);
-          return Number.isNaN(date.getTime()) ? text : date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-        };
+        const punches = Array.isArray(suppliedPunches) ? suppliedPunches : [];
+        clockPanel.hidden = !punches.length;
+        const shiftFields = [
+          ['Date', recordSubmitDate.format(recordDate, true)],
+          ['Shift', data.originalShift ?? data.shift], ['Amended Shift', data.amendedShift]
+        ];
+        if (!punches.length) shiftFields.push(['Amended Clock Times', data.amendedClockTimes]);
+        AttendanceAdviceFields.renderFormFields('attFeedbackShiftFields', shiftFields);
         for (const punch of punches) {
           const card = document.createElement('div');
           card.className = 'feedback-approval-clock-card';
@@ -86,7 +89,7 @@
             const section = document.createElement('div');
             section.className = 'feedback-approval-clock-' + (part === 'original' ? 'top' : 'bottom');
             const date = document.createElement('time');
-            date.textContent = formatClockDate(dateValue);
+            date.textContent = AttendanceDateDisplay.formatDayMonth(dateValue);
             if (/^\d{4}-\d{2}-\d{2}$/.test(String(dateValue))) date.dateTime = dateValue;
             const time = document.createElement('span');
             time.className = 'feedback-approval-clock-' + part;
@@ -98,69 +101,14 @@
           }
           clockTrack.append(card);
         }
-        clockPanel.append(clockTrack);
-        const identity = (name, id) => {
-          const block = document.createElement('div');
-          const title = document.createElement('div');
-          title.className = 'feedback-approval-employee-name';
-          title.textContent = name || '—';
-          block.append(title);
-          if (id) {
-            const number = document.createElement('div');
-            number.className = 'feedback-approval-employee-id';
-            number.textContent = formatEmployeeNumber(id);
-            block.append(number);
-          }
-          return block;
-        };
-        let submitter = data.submitter ?? data.submittedBy ?? '—';
-        if (submitter && typeof submitter === 'object') {
-          submitter = identity(submitter.name, submitter.empNo || submitter.empId || submitter.id);
-        } else if (typeof submitter === 'string' && submitter.includes(' - ')) {
-          const [id, ...name] = submitter.split(' - ');
-          submitter = identity(name.join(' - '), id);
-        }
-        const rows = [
-          ['Employee', identity(data.name, data.empId || data.id)],
-          ['Employee Branch', data.employeeBranch ?? data.branch],
-          ['Employee Department', data.employeeDepartment ?? data.department ?? data.dept],
-          ['Date', data.date ?? data.attendanceDate ?? data.startDate ?? data.dates],
-          ['Shift', data.originalShift ?? data.shift],
-          ['Submitter', submitter],
-          ['Amended Shift', data.amendedShift],
-          ['Amended Shift Reason', data.shiftChangeReason ?? data.reason],
-          ...AttendanceAdviceFields.entries(data),
-          ['Remarks', data.remarks ?? data.remark],
-          ['Approver Comments', data.approverComments ?? data.comments]
-        ];
-        const table = document.createElement('table');
-        table.className = 'record-detail-table';
-        const body = table.createTBody();
-        recordSubmitDate.prepend(body, attendanceSubmitDate(data));
-        for (const [label, value] of rows) {
-          const row = body.insertRow();
-          const title = row.insertCell();
-          title.className = 'detail-popout-label';
-          title.textContent = label + ':';
-          const cell = row.insertCell();
-          cell.className = 'detail-popout-value';
-          if (value instanceof Node) cell.append(value);
-          else cell.textContent = value === undefined || value === null || value === '' ? '—' : String(value);
-          if (label === 'Amended Shift') cell.classList.add('feedback-approval-amended-shift');
-          if (label === 'Remarks' || label === 'Approver Comments') cell.style.whiteSpace = 'pre-wrap';
-        }
-        const comments = document.createElement('div');
-        comments.className = 'detail-popout-comments';
-        const label = document.createElement('label');
-        label.htmlFor = 'attFeedbackActionComments';
-        label.textContent = 'Approver Action Comments';
-        const input = document.createElement('textarea');
-        input.id = 'attFeedbackActionComments';
-        input.className = 'detail-popout-comment-control';
-        input.rows = 2;
-        input.placeholder = 'Add comments...';
-        comments.append(label, input);
-        group.append(clockPanel, table, comments);
+        AttendanceAdviceFields.renderFormFields('attFeedbackAdviceFields', [
+          ['Amended Shift Reason', data.shiftChangeReason ?? data.shiftReason],
+          ['Amended Clock Time Reason', data.editReason ?? data.amendReason ?? data.reason],
+          ...AttendanceAdviceFields.entries(data).filter(([label]) => label !== 'Leave Code'),
+          ['Remarks', data.remarks ?? data.remark, true],
+          ['Approver Comments', data.approverComments ?? data.comments, true]
+        ]);
+        document.getElementById('attFeedbackActionComments').value = '';
       }
 
       function openSelectedAttendanceApproval(view) {
@@ -173,105 +121,80 @@
         openSelectedAttendanceApproval('details');
       }
 
-      function renderAttendanceApprovalDetails(record) {
-        const data = { ...record, empId: record.id, dates: record.startDate === record.endDate ? record.startDate : [record.startDate, record.endDate].filter(Boolean).join(' - ') };
-        const setVal = (id, val) => {
-          const el = document.getElementById(id);
-          if (!el) return;
-          if (id === 'attFieldPlanStatus' || id === 'attFieldFinalStatus') el.replaceChildren(recordDetailStatus.create(val));
-          else el.textContent = val === undefined || val === null || val === '' ? '-' : val;
+      function isOtPlanRequest(item) {
+        if (item.category) return item.category === 'ot_plan';
+        return /ot plan/i.test(item.type) || !!item.duration?.includes('(');
+      }
+
+      function otPlanValues(item) {
+        const duration = item.duration?.match(/^([^()]*)\(([^()]+)\)$/);
+        return {
+          time: item.otTime || item.otTimes || duration?.[2].trim(),
+          hours: item.planHours ?? duration?.[1].trim() ?? item.duration
         };
+      }
 
-        let isOtPlanModal = data.category === 'ot_plan' || (data.type && data.type.toLowerCase().includes('ot plan')) || (data.duration && data.duration.includes('('));
-        let isFeedbackModal = data.category === 'feedback' || (data.type && data.type.toLowerCase().includes('feedback'));
-        let isFinalOtModal = data.category === 'final_ot' || (!isOtPlanModal && !isFeedbackModal && ((data.type && data.type.toLowerCase().includes('ot')) || (data.otType && data.otType.toLowerCase().includes('ot'))));
-        document.getElementById('attendanceDetailsModalOverlay').dataset.approvalCategory = isFeedbackModal ? 'feedback' : isOtPlanModal ? 'ot_plan' : 'final_ot';
-        document.getElementById('attFeedbackDetailsGroup').hidden = !isFeedbackModal;
-        document.getElementById('attOtDetailsGroup').hidden = isFeedbackModal;
-        if (isFeedbackModal) renderFeedbackApprovalDetails(data);
-        else recordSubmitDate.set(document.getElementById('otApprovalSubmitDate'), attendanceSubmitDate(record));
-        for (const fieldId of ['attFieldFinalStatus', 'attFieldActionApprovalMethod']) {
-          const row = document.getElementById(fieldId)?.closest('tr');
-          if (row) row.hidden = isOtPlanModal;
+      function renderOtApprovalDetails(record, isPlan) {
+        const status = recordReviewStatusLabel(record.finalStatus || record.documentStatus || record.docStatus || record.statusText || 'Pending');
+        const planStatus = record.planStatus || (isPlan ? status : 'Unplanned');
+        const employeeNumber = record.empId || record.id;
+        const documentFields = [
+          ['Document Reference', record.docRef],
+          ['Plan Status', recordReviewStatusLabel(planStatus)]
+        ];
+        if (!isPlan) documentFields.push(['Final Status', status]);
+        documentFields.push(['Submit Date', recordSubmitDate.format(attendanceSubmitDate(record), true)]);
+        AttendanceAdviceFields.renderFormFields('attOtDocumentFields', documentFields);
+        AttendanceAdviceFields.renderFormFields('attOtEmployeeFields', [
+          ['Employee#', formatEmployeeNumber(employeeNumber)], ['Name', record.name]
+        ]);
+
+        const plan = isPlan ? otPlanValues(record) : { time: record.otTimes || record.otTime, hours: record.planHours };
+        document.getElementById('attOtDetailsTitle').textContent = isPlan ? 'OT Plan Details' : 'Final OT Details';
+        AttendanceAdviceFields.renderFormFields('attOtShiftFields', [
+          ['Supervisor', formatEmployeeNumber(record.supervisor)],
+          ['OT Date', recordSubmitDate.format(record.otDate || record.startDate || record.date, true)],
+          ['Shift', record.amendedShift || record.shift],
+          ['Clock Times', record.clockingTimes || record.clocking],
+          ['OT Times', plan.time]
+        ]);
+        AttendanceAdviceFields.renderFormFields('attOtPlanHoursFields', [
+          ['Break Hours', record.breakHours ?? record.breakHrs], ['Plan Hours', plan.hours]
+        ]);
+        if (!isPlan) {
+          AttendanceAdviceFields.renderFormFields('attOtResultHoursFields', [
+            ['Actual Hours', record.actualHours ?? record.duration], ['Approved Hours', record.approvedHours]
+          ]);
+          AttendanceAdviceFields.renderFormFields('attOtApprovalMethodField', [['Approval Method', record.approvalMethod]]);
         }
-        let planHoursVal = data.planHours ?? '—';
-        let otTimesVal = data.otTimes || '0000 ,0500';
-        let actualHoursVal = data.actualHours ?? '—';
-        let approvedHoursVal = data.approvedHours ?? '—';
-        let shiftVal = data.amendedShift || data.shift || '8.00AM-5.30PM';
-
-        const actualRow = document.getElementById('attRowActualHours');
-        const approvedRow = document.getElementById('attRowApprovedHours');
-        if (actualRow) actualRow.style.display = isFeedbackModal ? 'none' : 'table-row';
-        if (approvedRow) approvedRow.style.display = isFeedbackModal ? 'none' : 'table-row';
-
-        if (isOtPlanModal) {
-          setVal('attFieldPlanStatus', data.planStatus || 'Submitted');
-          if (data.duration && data.duration.includes('(')) {
-            const parts = data.duration.split('(');
-            planHoursVal = data.planHours ?? (parts[0].replace(/[^0-9.]/g, '').trim() || '—');
-            otTimesVal = parts[1].replace(')', '').trim();
-          } else if (data.otTime) {
-            otTimesVal = data.otTime;
-          }
-        } else if (isFeedbackModal) {
-          setVal('attFieldPlanStatus', 'Unplanned');
-          actualHoursVal = '-';
-          approvedHoursVal = '-';
-          planHoursVal = '-';
-        } else {
-          setVal('attFieldPlanStatus', data.planStatus || (data.type && data.type.toLowerCase().includes('plan') ? 'Planned' : 'Unplanned'));
-          if (data.duration) {
-            actualHoursVal = data.actualHours ?? (data.duration.replace(/[^0-9.]/g, '') || '—');
-          }
+        AttendanceAdviceFields.renderFormFields('attOtDescriptionFields', [
+          ['OT Type', record.otType || record.type],
+          ['OT Reason', record.otReason ?? record.reason], ['Task', record.task]
+        ]);
+        for (const [id, value] of [
+          ['attFieldAllowLeaveCredit', record.allowLeaveCredit],
+          ['attFieldNeedTransport', record.needTransport]
+        ]) {
+          document.getElementById(id).checked = /^(yes|true|1)$/i.test(String(value).trim());
         }
+        AttendanceAdviceFields.renderFormFields('attOtCommentFields', [
+          ['Remarks', record.remarks ?? record.remark, true],
+          ['Approver Comments', record.approverComments ?? record.comments, true]
+        ]);
+        document.getElementById('attOtActionMethodField').hidden = isPlan;
+        document.getElementById('attFieldActionApprovalMethod').value = record.actionApprovalMethod || '';
+        document.getElementById('attOtActionComments').value = record.actionComments || '';
+      }
 
-        setVal('attFieldFinalStatus', data.finalStatus || data.documentStatus || data.docStatus || 'Pending');
-        
-        const empEl = document.getElementById('attFieldEmployee');
-        if (empEl) {
-          const empName = data.name || 'Farhan binti rahmat';
-          const rawEmpId = (data.empId || data.id || 'EBB12').replace(/^#+/, '');
-          empEl.innerHTML = '<div>' + empName + '</div><div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); opacity: 0.8; font-family: monospace, sans-serif; margin-top: 2px;">' + rawEmpId + '</div>';
-        }
-
-        const supEl = document.getElementById('attFieldSupervisor');
-        if (supEl) {
-          const rawSup = (data.supervisor || 'EBB04').replace(/^#+/, '');
-          supEl.innerHTML = '<span style="font-family: monospace; font-weight: 700;">' + rawSup + '</span>';
-        }
-
-        setVal('attFieldOtDate', data.dates ? data.dates.split(' - ')[0] : (data.startDate || '15 Jul 2024'));
-        setVal('attFieldShift', shiftVal);
-        setVal('attFieldClockingTimes', data.clockingTimes || data.clocking || '0733,1759');
-        setVal('attFieldOtTimes', otTimesVal);
-        setVal('attFieldBreakHours', data.breakHours ?? data.breakHrs ?? '0.00');
-        setVal('attFieldPlanHours', planHoursVal);
-        setVal('attFieldActualHours', actualHoursVal);
-        setVal('attFieldApprovedHours', approvedHoursVal);
-        setVal('attFieldApprovalMethod', data.approvalMethod || '—');
-        setVal('attFieldOtType', data.otType || data.type || 'OT 1.5 BEFORE WORK');
-        setVal('attFieldOtReason', data.otReason ?? data.reason ?? 'OTHERS');
-        setVal('attFieldTask', data.task || '-');
-        const yesNo = value => value === true ? 'Yes' : value === false ? 'No' : value;
-        setVal('attFieldAllowLeaveCredit', yesNo(data.allowLeaveCredit ?? 'No'));
-        setVal('attFieldNeedTransport', yesNo(data.needTransport ?? 'Yes'));
-        setVal('attFieldRemarks', data.remarks ?? data.remark ?? '-');
-        setVal('attFieldApproverComments', data.approverComments ?? data.comments);
-
-        const titleEl = document.getElementById('attDetailHeaderTitle');
-        if (titleEl) {
-          if (isOtPlanModal) {
-            titleEl.textContent = 'OT Plan Approval';
-          } else if (isFeedbackModal) {
-            titleEl.textContent = 'Attendance Advice Approval';
-          } else if (isFinalOtModal) {
-            titleEl.textContent = 'Final OT Approval';
-          } else {
-            titleEl.textContent = 'Attendance Request Approval';
-          }
-        }
-
+      function renderAttendanceApprovalDetails(record) {
+        const isFeedback = record.category === 'feedback' || /feedback/i.test(record.type);
+        const isPlan = isOtPlanRequest(record);
+        document.getElementById('attendanceDetailsModalOverlay').dataset.approvalCategory = isFeedback ? 'feedback' : isPlan ? 'ot_plan' : 'final_ot';
+        document.getElementById('attFeedbackDetailsGroup').hidden = !isFeedback;
+        document.getElementById('attOtDetailsGroup').hidden = isFeedback;
+        document.getElementById('attDetailHeaderTitle').textContent = isFeedback ? 'Attendance Advice Approval' : isPlan ? 'OT Plan Approval' : 'Final OT Approval';
+        if (isFeedback) renderFeedbackApprovalDetails(record);
+        else renderOtApprovalDetails(record, isPlan);
       }
 
       function closeAttendanceDetailsModal() {
@@ -311,7 +234,17 @@
     />
     <link rel="stylesheet" href="../../../css/theme.css" />
     <link rel="stylesheet" href="../../../css/app.css" />
+    <link rel="stylesheet" href="../../../css/ot-plan-history-detail.css" />
     <style>
+      .approval-summary-with-dates {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 12px;
+      }
+      .approval-summary-with-dates > .approval-card-details { grid-column: 1 / -1; }
+      .final-ot-summary > .approval-card-details { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .final-ot-summary > .approval-card-details > div { grid-column: span 2; }
+      .final-ot-summary > .approval-card-details > div:nth-child(-n+2) { grid-column: span 3; }
       .filter-pill {
         padding: 7px 14px;
         border-radius: 20px;
@@ -579,22 +512,19 @@
         scrollbar-width: none !important;
       }
 
-      #attFeedbackDetailsGroup[hidden], #attOtDetailsGroup[hidden] { display: none !important; }
-      #attendanceDetailsModalOverlay[data-approval-category="feedback"] .detail-popout-title {
-        font-size: 14px !important;
-        white-space: normal !important;
-        line-height: 1.3 !important;
+      #attFeedbackDetailsGroup[hidden], #attOtDetailsGroup[hidden], #attFeedbackClockAmendments[hidden], #attOtActionMethodField[hidden] { display: none !important; }
+      [data-approval-category="ot_plan"] .ot-final-approval-fields {
+        display: none;
       }
-      #attFeedbackDetailsGroup .feedback-approval-employee-name { font-weight: 800; }
-      #attFeedbackDetailsGroup .feedback-approval-employee-id {
-        margin-top: 2px;
-        margin-bottom: 4px;
-        color: var(--detail-muted, var(--text-muted));
-        opacity: .8;
-        font: 700 11.5px monospace, sans-serif;
+      .attendance-approval-content {
+        flex: 1;
+        min-height: 0;
+        padding: 14px;
+        overflow-y: auto;
+        background: var(--bg-phone);
+        overscroll-behavior: contain;
+        scrollbar-width: auto;
       }
-      #attFeedbackDetailsGroup .feedback-approval-amended-shift { color: #ef4444 !important; font-weight: 800 !important; }
-      [data-theme="dark"] #attFeedbackDetailsGroup .feedback-approval-amended-shift { color: #f87171 !important; }
       #attFeedbackDetailsGroup .feedback-approval-clock-panel {
         min-width: 0;
         margin-bottom: 12px;
@@ -751,7 +681,7 @@
                 <span class="team-action-required-description">Items that require your action</span>
               </span>
             </div>
-            <span class="team-action-required-badge" id="attendanceTeamActionRequiredCount">21 Tasks</span>
+            <span class="team-action-required-badge" id="attendanceTeamActionRequiredCount"></span>
           </div>
 
           <!-- Action Items List -->
@@ -779,14 +709,10 @@
             </div>
 
             <!-- 2. Attendance Verification -->
-            <div
-              onclick="
-                openStaffListModal(
-                  'Attendance Verification',
-                  'attendance_verification',
-                )
-              "
+            <a
+              href="staff-attendance.html?verification=unverified"
               style="
+                text-decoration: none;
                 background: var(--bg-input);
                 border: 1px solid var(--border-subtle);
                 border-radius: 16px;
@@ -818,6 +744,7 @@
                 >
                   <i
                     class="fa-solid fa-clipboard-check"
+                    aria-hidden="true"
                     style="font-size: 17px"
                   ></i>
                 </div>
@@ -840,12 +767,13 @@
                       margin-top: 3px;
                     "
                   >
-                    Clocking exceptions & feedback audits
+                    Unverified staff attendance from the last 30 days
                   </div>
                 </div>
               </div>
               <div style="display: flex; align-items: center; gap: 8px">
                 <span
+                  id="attendanceVerificationCount"
                   style="
                     font-size: 12px;
                     font-weight: 800;
@@ -855,14 +783,14 @@
                     border-radius: 10px;
                   "
                 >
-                  8
                 </span>
                 <i
                   class="fa-solid fa-chevron-right"
                   style="font-size: 13px; color: var(--text-caption)"
+                  aria-hidden="true"
                 ></i>
               </div>
-            </div>
+            </a>
           </div>
         </section><!-- End Action Required Card -->
 
@@ -880,14 +808,6 @@
             "
           >
             <span>Quick Options</span>
-            <span
-              style="
-                font-size: 11.5px;
-                font-weight: 700;
-                color: var(--purple-primary);
-              "
-              >13 Modules</span
-            >
           </div>
 
           <div
@@ -1699,12 +1619,12 @@
             </button>
           </div>
 
-          <!-- Pending Approvals Batch Control & Subtitle -->
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 4px;">
-            <div style="font-size: 12px; font-weight: 800; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">
-              Pending Approvals (<span id="pendingApprovalCountBadge">5</span>)
+          <div class="record-summary-card" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 12px;">
+            <div class="record-summary-metric" role="status">
+              <strong id="pendingApprovalCountBadge" class="record-summary-value" data-record-count>0</strong>
+              <span class="record-summary-label">Records</span>
             </div>
-            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--purple-primary); cursor: pointer; user-select: none;">
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--purple-text); cursor: pointer; white-space: nowrap;">
               <input type="checkbox" id="selectAllPendingCheckbox" style="width: 17px; height: 17px; accent-color: var(--purple-primary); cursor: pointer;">
               Select All
             </label>
@@ -3205,120 +3125,89 @@
           </div>
         </header>
 
-        <!-- Scrollable Details Content List as Table matching leave.html -->
-        <div style="flex: 1; overflow-y: auto; padding: 14px 16px 14px 16px; display: flex; flex-direction: column; gap: 14px; scrollbar-width: none; background: var(--bg-sheet);">
+        <div class="attendance-approval-content">
 
-          <div id="attFeedbackDetailsGroup" hidden></div>
-          <div id="attOtDetailsGroup" style="background: var(--bg-sheet); border: 1px solid var(--border-subtle); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05); flex-shrink: 0;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
-              <tbody>
-                <tr id="otApprovalSubmitDate" class="record-submit-date" hidden></tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Plan Status:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldPlanStatus">Unplanned</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Final Status:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldFinalStatus">Pending</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Employee:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldEmployee">
-                    <div>Farhan binti rahmat</div>
-                    <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); opacity: 0.8; font-family: monospace, sans-serif; margin-top: 2px;">EBB12</div>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Supervisor:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldSupervisor">EBB04</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">OT Date:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldOtDate">3 Jul 2023</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Shift:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldShift">8.00AM-5.30PM</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Clock Time:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldClockingTimes">0703,1748</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">OT Times:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldOtTimes">0000 ,0000</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Break Hours:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldBreakHours">0.00</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Plan Hours:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldPlanHours">0.00</td>
-                </tr>
-                <tr id="attRowActualHours">
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Actual Hours:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--purple-primary); width: 58%; font-weight: 800;" id="attFieldActualHours">0.50</td>
-                </tr>
-                <tr id="attRowApprovedHours">
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Approved Hours:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldApprovedHours">0.00</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Approval Method:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldApprovalMethod">-</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">OT Type:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldOtType">OT 1.5 BEFORE WORK</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">OT Reason:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldOtReason">System OT Reason</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Task:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldTask">-</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Allow Leave Credit:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldAllowLeaveCredit">No</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Need Transport?:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldNeedTransport">No</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Remarks:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700;" id="attFieldRemarks">UNAUTHORISED OT</td>
-                </tr>
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Approver Comments:</td>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%; font-weight: 700; white-space: pre-wrap;" id="attFieldApproverComments">—</td>
-                </tr>
-                <!-- Action Approval Method inside table row -->
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%;">Action Approval Method:</td>
-                  <td style="padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); width: 58%;">
-                    <div style="position: relative;">
-                      <select id="attFieldActionApprovalMethod" style="width: 100%; padding: 6px 24px 6px 8px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font-size: 11.5px; appearance: none; -webkit-appearance: none; cursor: pointer; outline: none;">
-                        <option value="">Please Select</option>
-                        <option value="auto">Auto Approved</option>
-                        <option value="manual">Manual Approved</option>
-                      </select>
-                      <i class="fa-solid fa-chevron-down" style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 10px; color: var(--text-muted); pointer-events: none;"></i>
-                    </div>
-                  </td>
-                </tr>
-                <!-- Approver Action Comments inside table row -->
-                <tr>
-                  <td style="padding: 9px 12px; border-bottom: none; border-right: 1px solid var(--border-subtle); font-weight: 700; color: var(--text-muted); background: var(--bg-input); width: 42%; vertical-align: middle;">Approver Action Comments:</td>
-                  <td style="padding: 6px 10px; border-bottom: none; color: var(--text-primary); width: 58%;">
-                    <input type="text" placeholder="Add comments..." style="width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font-size: 11.5px; outline: none; box-sizing: border-box;">
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div id="attFeedbackDetailsGroup" class="ot-history-form" hidden>
+            <section class="ot-history-section">
+              <h2>Document Information</h2>
+              <div id="attFeedbackDocumentFields" class="ot-history-fields"></div>
+            </section>
+            <section class="ot-history-section">
+              <h2>Employee Detail</h2>
+              <div id="attFeedbackEmployeeFields" class="ot-history-fields"></div>
+            </section>
+            <section class="ot-history-section">
+              <h2>Attendance Advice Details</h2>
+              <template id="feedbackAbsentRow">
+                <label class="ot-history-switch-row" data-default-unchecked>
+                  <span>Absent</span>
+                  <span class="change-switch"><input type="checkbox" role="switch" disabled><span class="change-slider" aria-hidden="true"></span></span>
+                </label>
+              </template>
+              <div class="ot-history-fields">
+                <div id="attFeedbackShiftFields" class="ot-history-fields"></div>
+                <div id="attFeedbackClockAmendments" class="ot-history-field" role="group" aria-labelledby="attFeedbackClockLabel" hidden>
+                  <span id="attFeedbackClockLabel" class="ot-history-label">Amended Clock Times</span>
+                  <div class="feedback-approval-clock-panel"><div class="feedback-approval-clock-track"></div></div>
+                </div>
+                <div id="attFeedbackAdviceFields" class="ot-history-fields"></div>
+                <label class="ot-history-field">
+                  <span class="ot-history-label">Approver Action Comments</span>
+                  <textarea id="attFeedbackActionComments" class="ot-history-value" rows="2" placeholder="Add comments..."></textarea>
+                </label>
+              </div>
+            </section>
+          </div>
+          <div id="attOtDetailsGroup" hidden>
+            <div class="ot-history-form">
+            <section class="ot-history-section">
+              <h2>Document Information</h2>
+              <div id="attOtDocumentFields" class="ot-history-fields"></div>
+            </section>
+            <section class="ot-history-section">
+              <h2>Employee Detail</h2>
+              <div id="attOtEmployeeFields" class="ot-history-fields"></div>
+            </section>
+            <section class="ot-history-section">
+              <h2 id="attOtDetailsTitle">OT Details</h2>
+              <div class="ot-history-fields">
+                <div id="attOtShiftFields" class="ot-history-fields"></div>
+                <div id="attOtPlanHoursFields" class="ot-history-pair"></div>
+                <div class="ot-history-fields ot-final-approval-fields">
+                  <div id="attOtResultHoursFields" class="ot-history-pair"></div>
+                  <div id="attOtApprovalMethodField" class="ot-history-fields"></div>
+                </div>
+                <div id="attOtDescriptionFields" class="ot-history-fields"></div>
+                <label class="ot-history-switch-row">
+                  <span>Allow Leave Credit</span>
+                  <span class="change-switch">
+                    <input id="attFieldAllowLeaveCredit" type="checkbox" role="switch" disabled>
+                    <span class="change-slider" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <label class="ot-history-switch-row">
+                  <span>Need Transport</span>
+                  <span class="change-switch">
+                    <input id="attFieldNeedTransport" type="checkbox" role="switch" disabled>
+                    <span class="change-slider" aria-hidden="true"></span>
+                  </span>
+                </label>
+                <div id="attOtCommentFields" class="ot-history-fields"></div>
+                <label id="attOtActionMethodField" class="ot-history-field" hidden>
+                  <span class="ot-history-label">Action Approval Method</span>
+                  <select id="attFieldActionApprovalMethod" class="ot-history-value">
+                    <option value="">Please Select</option>
+                    <option value="auto">Auto Approved</option>
+                    <option value="manual">Manual Approved</option>
+                  </select>
+                </label>
+                <label class="ot-history-field">
+                  <span class="ot-history-label">Approver Action Comments</span>
+                  <textarea id="attOtActionComments" class="ot-history-value" rows="2" placeholder="Add comments..."></textarea>
+                </label>
+              </div>
+            </section>
+            </div>
           </div>
 
         </div>
@@ -3401,6 +3290,11 @@
 
     <script>
       const dispatchReason = "Emergency server room dispatch at 06:30 AM before shift.";
+      const otSampleFields = {
+        supervisor: 'EBB04', breakHours: '0.00', allowLeaveCredit: false, needTransport: true
+      };
+      const planSampleFields = { ...otSampleFields, shift: '8.00AM-5.30PM', clocking: '0733,1759' };
+      const finalSampleFields = { ...otSampleFields, otTimes: '0000 ,0500' };
       const staffDatabase = {
         scheduled: [
           {
@@ -3742,17 +3636,17 @@
         ],
         pending_approval: [
           // Final OT Requests (Final Overtime Claim submissions after working OT)
-          { name: "Alex Tan", id: "#001002", dept: "Operations Exec", category: "final_ot", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "Monthly Operations Closing", startDate: "Wed, 25/02/2026", endDate: "Wed, 25/02/2026", duration: "2.5 Hours", actualHours: "2.50 hrs", approvedHours: "2.50 hrs", clocking: "07:03 AM – 07:30 PM", shift: "08:00 AM – 05:30 PM", remark: "Actual overtime hours worked for month-end system batch operations.", docStatus: "Submitted", statusText: "Submitted" },
-          { name: "Sarah Lim", id: "#001015", dept: "Production Lead", category: "final_ot", type: "Rest OT", otType: "Rest OT", reason: "Emergency Line Maintenance", startDate: "Tue, 24/02/2026", endDate: "Tue, 24/02/2026", duration: "2.0 Hours", actualHours: "2.00 hrs", approvedHours: "2.00 hrs", clocking: "07:55 AM – 07:00 PM", shift: "08:00 AM – 05:30 PM", remark: "Completed urgent repair on Line A main conveyor belt post-shift.", docStatus: "Submitted", statusText: "Submitted" },
-          { name: "David Miller", id: "#001052", dept: "Assembly Supervisor", category: "final_ot", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "Urgent Export Order", startDate: "Mon, 23/02/2026", endDate: "Mon, 23/02/2026", duration: "3.0 Hours", actualHours: "3.00 hrs", approvedHours: "3.00 hrs", clocking: "07:45 AM – 08:00 PM", shift: "08:00 AM – 05:30 PM", remark: "Supervised extra packing shift for international container shipment.", docStatus: "Submitted", statusText: "Submitted" },
-          { name: "Chung Wei", id: "#001158", dept: "Production Specialist", category: "final_ot", type: "Rest OT", otType: "Rest OT", reason: "Machine Tooling", startDate: "Fri, 20/02/2026", endDate: "Fri, 20/02/2026", duration: "1.5 Hours", actualHours: "1.50 hrs", approvedHours: "1.50 hrs", clocking: "07:50 AM – 06:30 PM", shift: "08:00 AM – 05:30 PM", remark: "Assisted CNC tool replacement for early morning production run.", docStatus: "Draft", statusText: "Draft" },
-          { name: "Kevin Wong", id: "#001031", dept: "Quality Controller", category: "final_ot", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "Raw Material Inspection", startDate: "Thu, 19/02/2026", endDate: "Thu, 19/02/2026", duration: "2.0 Hours", actualHours: "2.00 hrs", approvedHours: "2.00 hrs", clocking: "08:00 AM – 07:00 PM", shift: "08:00 AM – 05:30 PM", remark: "Inspected incoming raw material batch QA report post-delivery.", docStatus: "Submitted", statusText: "Submitted" },
+          { ...finalSampleFields, name: "Alex Tan", id: "#001002", dept: "Operations Exec", category: "final_ot", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "Monthly Operations Closing", startDate: "Wed, 25/02/2026", endDate: "Wed, 25/02/2026", duration: "2.5 Hours", actualHours: "2.50 hrs", approvedHours: "2.50 hrs", clocking: "07:03 AM – 07:30 PM", shift: "08:00 AM – 05:30 PM", remark: "Actual overtime hours worked for month-end system batch operations.", docStatus: "Submitted", statusText: "Submitted" },
+          { ...finalSampleFields, name: "Sarah Lim", id: "#001015", dept: "Production Lead", category: "final_ot", type: "Rest OT", otType: "Rest OT", reason: "Emergency Line Maintenance", startDate: "Tue, 24/02/2026", endDate: "Tue, 24/02/2026", duration: "2.0 Hours", actualHours: "2.00 hrs", approvedHours: "2.00 hrs", clocking: "07:55 AM – 07:00 PM", shift: "08:00 AM – 05:30 PM", remark: "Completed urgent repair on Line A main conveyor belt post-shift.", docStatus: "Submitted", statusText: "Submitted" },
+          { ...finalSampleFields, name: "David Miller", id: "#001052", dept: "Assembly Supervisor", category: "final_ot", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "Urgent Export Order", startDate: "Mon, 23/02/2026", endDate: "Mon, 23/02/2026", duration: "3.0 Hours", actualHours: "3.00 hrs", approvedHours: "3.00 hrs", clocking: "07:45 AM – 08:00 PM", shift: "08:00 AM – 05:30 PM", remark: "Supervised extra packing shift for international container shipment.", docStatus: "Submitted", statusText: "Submitted" },
+          { ...finalSampleFields, name: "Chung Wei", id: "#001158", dept: "Production Specialist", category: "final_ot", type: "Rest OT", otType: "Rest OT", reason: "Machine Tooling", startDate: "Fri, 20/02/2026", endDate: "Fri, 20/02/2026", duration: "1.5 Hours", actualHours: "1.50 hrs", approvedHours: "1.50 hrs", clocking: "07:50 AM – 06:30 PM", shift: "08:00 AM – 05:30 PM", remark: "Assisted CNC tool replacement for early morning production run.", docStatus: "Draft", statusText: "Draft" },
+          { ...finalSampleFields, name: "Kevin Wong", id: "#001031", dept: "Quality Controller", category: "final_ot", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "Raw Material Inspection", startDate: "Thu, 19/02/2026", endDate: "Thu, 19/02/2026", duration: "2.0 Hours", actualHours: "2.00 hrs", approvedHours: "2.00 hrs", clocking: "08:00 AM – 07:00 PM", shift: "08:00 AM – 05:30 PM", remark: "Inspected incoming raw material batch QA report post-delivery.", docStatus: "Submitted", statusText: "Submitted" },
 
           // OT Plan Requests (Pre-approved OT planning prior to work)
-          { name: "Michelle Chen", id: "#001048", dept: "Senior Engineer", category: "ot_plan", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "PLC Calibration", startDate: "Fri, 27/02/2026", endDate: "Fri, 27/02/2026", duration: "2.0 Hours (18:00 – 20:00)", remark: "Pre-scheduled maintenance for main plant PLC controller unit.", docStatus: "Submitted", statusText: "Submitted" },
-          { name: "Rachel Adams", id: "#001102", dept: "QA Tester", category: "ot_plan", type: "Rest OT", otType: "Rest OT", reason: "Release Verification", startDate: "Mon, 02/03/2026", endDate: "Mon, 02/03/2026", duration: "1.5 Hours (17:00 – 18:30)", remark: "Planned regression test execution for v4.2 staging build.", docStatus: "Submitted", statusText: "Submitted" },
-          { name: "John Smith", id: "#001175", dept: "QC Inspector", category: "ot_plan", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "Cargo Inspection", startDate: "Wed, 04/03/2026", endDate: "Wed, 04/03/2026", duration: "3.0 Hours (17:00 – 20:00)", remark: "Planned inspection for incoming container shipment from port.", docStatus: "Draft", statusText: "Draft" },
-          { name: "Amanda Lee", id: "#001140", dept: "Warehouse Coordinator", category: "ot_plan", type: "Rest OT", otType: "Rest OT", reason: "Quarterly Stock Audit", startDate: "Sat, 07/03/2026", endDate: "Sat, 07/03/2026", duration: "4.0 Hours (08:00 – 12:00)", remark: "Pre-approved weekend inventory counting & warehouse audit.", docStatus: "Submitted", statusText: "Submitted" },
+          { ...planSampleFields, name: "Michelle Chen", id: "#001048", dept: "Senior Engineer", category: "ot_plan", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "PLC Calibration", startDate: "Fri, 27/02/2026", endDate: "Fri, 27/02/2026", duration: "2.0 Hours (18:00 – 20:00)", remark: "Pre-scheduled maintenance for main plant PLC controller unit.", docStatus: "Submitted", statusText: "Submitted" },
+          { ...planSampleFields, name: "Rachel Adams", id: "#001102", dept: "QA Tester", category: "ot_plan", type: "Rest OT", otType: "Rest OT", reason: "Release Verification", startDate: "Mon, 02/03/2026", endDate: "Mon, 02/03/2026", duration: "1.5 Hours (17:00 – 18:30)", remark: "Planned regression test execution for v4.2 staging build.", docStatus: "Submitted", statusText: "Submitted" },
+          { ...planSampleFields, name: "John Smith", id: "#001175", dept: "QC Inspector", category: "ot_plan", type: "OT 1.5 BEFORE WORK", otType: "OT 1.5 BEFORE WORK", reason: "Cargo Inspection", startDate: "Wed, 04/03/2026", endDate: "Wed, 04/03/2026", duration: "3.0 Hours (17:00 – 20:00)", remark: "Planned inspection for incoming container shipment from port.", docStatus: "Draft", statusText: "Draft" },
+          { ...planSampleFields, name: "Amanda Lee", id: "#001140", dept: "Warehouse Coordinator", category: "ot_plan", type: "Rest OT", otType: "Rest OT", reason: "Quarterly Stock Audit", startDate: "Sat, 07/03/2026", endDate: "Sat, 07/03/2026", duration: "4.0 Hours (08:00 – 12:00)", remark: "Pre-approved weekend inventory counting & warehouse audit.", docStatus: "Submitted", statusText: "Submitted" },
 
           // Attendance Feedback (Exceptions, clocking adjustments & reason submissions)
           { name: "Afifah Nasir", id: "#004177", dept: "QA Manager", category: "feedback", type: "Attendance Feedback", reason: "Missing Clock Out", missingClockOut: true, startDate: "Tue, 24/02/2026", endDate: "Tue, 24/02/2026", duration: "Full Shift", amendedShift: "08:00 AM – 05:30 PM", remark: "Turnstile reader offline at 17:05 PM during site exit. Verified by supervisor.", docStatus: "Submitted", statusText: "Submitted" },
@@ -3774,7 +3668,8 @@
 
       function syncAttendanceActionCounts() {
         const pending = staffDatabase.pending_approval.length;
-        const verification = staffDatabase.attendance_verification.length;
+        const verification = StaffAttendanceRecords.pendingCount();
+        document.getElementById('attendanceVerificationCount').textContent = verification;
         const pendingEl = document.getElementById('attendancePendingApprovalDashboardCount');
         const totalEl = document.getElementById('attendanceTeamActionRequiredCount');
         if (pendingEl) pendingEl.textContent = pending;
@@ -3907,40 +3802,43 @@
 
         container.innerHTML = filtered.map((item, idx) => {
           const typeStr = item.type || 'Final OT Request';
-          const reasonStr = item.reason || 'Operations Closing';
-          const startDateStr = item.startDate || 'Wed, 25/02/2026';
-          const claimHoursStr = item.claimHours ?? item.duration ?? '—';
-          const actualHoursStr = item.actualHours || item.duration || '2.50 hrs';
-          const approvedHoursStr = item.approvedHours || item.duration || '2.50 hrs';
-          const clockingStr = item.clocking || '07:03 AM – 07:30 PM';
-          const shiftStr = item.shift || '08:00 AM – 05:30 PM';
-          const remarkText = item.remark || '';
           const docStatusStr = recordReviewStatusLabel(item.documentStatus || item.docStatus || item.statusText || 'Pending');
           const isDraft = docStatusStr.toLowerCase().includes('draft');
           const statusIcon = isDraft ? '<i class="fa-solid fa-file-pen"></i>' : '<i class="fa-solid fa-hourglass-half"></i>';
 
           // Differentiate OT Plan Requests, Attendance Feedback, and Final OT Requests
-          const isOtPlan = item.category === 'ot_plan' || (typeStr && typeStr.toLowerCase().includes('ot plan')) || (item.duration && item.duration.includes('('));
+          const isOtPlan = isOtPlanRequest(item);
           const isFeedback = item.category === 'feedback' || (typeStr && typeStr.toLowerCase().includes('feedback'));
-          const primaryLabel = isFeedback ? 'Amended Shift' : 'Type';
-          const primaryValue = isFeedback ? (item.amendedShift || item.shift || '—') : typeStr;
-
-          const fields = [['Submit Date', attendanceSubmitDate(item)], ['Date', startDateStr], [primaryLabel, primaryValue], ['Reason', reasonStr]];
-          if (isOtPlan) {
-            let planHoursStr = item.planHours || '2.0 Hours';
-            let otTimeStr = item.otTime || '18:00 – 20:00';
-            if (item.duration && item.duration.includes('(')) {
-              const parts = item.duration.split('(');
-              planHoursStr = parts[0].trim();
-              otTimeStr = parts[1].replace(')', '').trim();
-            }
-            fields.push(['OT Time', otTimeStr], ['Plan Hours', planHoursStr]);
-          } else if (!isFeedback) {
-            fields.push(['Claim Hours', claimHoursStr], ['Actual Hours', actualHoursStr], ['Approved Hours', approvedHoursStr]);
+          const fields = [['Submit Date', attendanceSubmitDate(item)]];
+          if (isFeedback) {
+            const punches = item.punches ?? item.clockAmendments ?? [];
+            const amendedTimes = item.amendedClockTimes || (Array.isArray(punches) ? punches.map(punch => punch.amended).filter(Boolean).join(',') : '');
+            fields.push(
+              ['Amended Shift', item.amendedShift],
+              ['Amended Shift Reason', item.shiftChangeReason || item.shiftReason],
+              ['Amended Clock Time', amendedTimes],
+              ['Amended Clock Time Reason', item.editReason || item.amendReason || item.reason]
+            );
+          } else if (isOtPlan) {
+            const plan = otPlanValues(item);
+            fields.push(
+              ['OT Type', item.otType || item.type], ['Reason', item.otReason || item.reason],
+              ['OT Time', plan.time], ['Plan Hours', plan.hours]
+            );
+          } else {
+            fields.push(
+              ['OT Type', item.otType || item.type], ['Clock Times', item.clockingTimes || item.clocking],
+              ['Plan Hours', item.planHours ?? '—'], ['Approved Hours', item.approvedHours], ['Actual Hours', item.actualHours]
+            );
           }
-          fields.push(['Clock Time', clockingStr]);
-          if (!isFeedback) fields.push(['Shift', shiftStr]);
-          if (remarkText) fields.push(['Remarks', remarkText]);
+          const summary = createApprovalCardDetails(fields);
+          summary.classList.add('approval-summary-with-dates');
+          if (!isFeedback && !isOtPlan) summary.classList.add('final-ot-summary');
+          const dateLine = document.createElement('span');
+          dateLine.className = 'card-submit-date';
+          const date = (isFeedback ? item.attendanceDate : item.otDate) || item.date || item.startDate;
+          dateLine.textContent = (isFeedback ? 'Attendance Date: ' : 'OT Date: ') + (recordSubmitDate.format(date, true) || '—');
+          summary.querySelector('.approval-card-details').before(dateLine);
 
           return `
             <div class="approval-request-card" id="pendingCard_${idx}" data-approval-id="${attendanceApprovalId(item)}" data-category="${item.category || ''}" data-type="${typeStr}" data-ot-type="${typeStr}" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-card); transition: all 0.2s ease; text-align: left;">
@@ -3966,7 +3864,7 @@
               </div>
 
               <div class="approval-card-body">
-                ${PendingApprovalPage.link(attendanceApprovalId(item), createApprovalCardDetails(fields)).outerHTML}
+                ${PendingApprovalPage.link(attendanceApprovalId(item), summary).outerHTML}
 
                 <!-- Approval actions -->
                 <div class="pending-action-grid">
@@ -4381,6 +4279,10 @@
         }, 300);
       }
 
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) syncAttendanceActionCounts();
+      });
+
       document.addEventListener("DOMContentLoaded", function() {
         syncAttendanceActionCounts();
         const urlParams = new URLSearchParams(window.location.search);
@@ -4389,7 +4291,8 @@
         if (view === 'approvals' || view === 'pending') {
           showPendingApprovalPage(tab || 'ot_plan');
         } else if (view === 'verification') {
-          openStaffListModal('Attendance Verification', 'attendance_verification');
+          window.location.replace('staff-attendance.html?verification=unverified');
+          return;
         }
         PendingApprovalPage.register({
           render(view, id) {

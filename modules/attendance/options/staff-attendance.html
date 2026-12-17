@@ -6,6 +6,8 @@
   <title>PeopleHCM - Staff Attendance</title>
   <script src="../../../js/components.js"></script>
   <script src="../../../js/attendance/advice-fields.js"></script>
+  <script src="../../../js/attendance/date-display.js"></script>
+  <script src="../../../js/attendance/staff-attendance-records.js"></script>
   <script src="../../../js/app.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -739,120 +741,8 @@
     setRecordLegend(document.getElementById('staffCardsContainer'), 'Staff attendance status', staffAttendanceTones);
     const staffToneByException = new Map(Object.entries(staffAttendanceTones).map(([label, tone]) => [label.toLowerCase(), tone]));
 
-    const masterStaffDataset = [
-      {
-        empNo: '000008',
-        cleanEmpNo: '000008',
-        name: 'Aqilah antasha',
-        assignment: 'Admin Executive',
-        date: '20 Sep 2026',
-        shift: '8.30AM-5.30PM (W01)',
-        times: '07:44',
-        normalHours: '0.00',
-        otHours: '0.00',
-        exception: '-',
-        dayType: 'Work Day',
-        shiftGroup: 'GROUP G',
-        supervisor: 'Ariff',
-        clockTimes: '07:44',
-        lateIn: '-',
-        earlyOut: '-',
-        timeOff: '-',
-        absent: 'No',
-        approvedOt: '0.00',
-        unapprovedOt: '0.00',
-        docNo: '-',
-        leaveInfo: '-',
-        otInfo: '-',
-        branch: 'HQ - KL Main',
-        dept: 'HUMAN RESOURCE',
-        verified: false
-      },
-      {
-        empNo: '000009',
-        cleanEmpNo: '000009',
-        name: 'Chan Mee Ling',
-        assignment: 'Barista Operations',
-        date: '20 Sep 2026',
-        shift: '8.30AM-5.30PM (W01)',
-        times: '08:22',
-        normalHours: '0.00',
-        otHours: '0.00',
-        exception: '-',
-        dayType: 'Work Day',
-        shiftGroup: 'GROUP G',
-        supervisor: 'Ariff',
-        clockTimes: '08:22',
-        lateIn: '-',
-        earlyOut: '-',
-        timeOff: '-',
-        absent: 'No',
-        approvedOt: '0.00',
-        unapprovedOt: '0.00',
-        docNo: '-',
-        leaveInfo: '-',
-        otInfo: '-',
-        branch: 'HQ - KL Main',
-        dept: 'HUMAN RESOURCE',
-        verified: false
-      },
-      {
-        empNo: '000100',
-        cleanEmpNo: '000100',
-        name: 'Loh Siew Hong',
-        assignment: 'Account Executive',
-        date: '20 Sep 2026',
-        shift: '8.30AM-5.30PM (W01)',
-        times: '08:05',
-        normalHours: '8.00',
-        otHours: '1.50',
-        exception: '-',
-        dayType: 'Work Day',
-        shiftGroup: 'GROUP A',
-        supervisor: 'Lee Soon Hock',
-        clockTimes: '08:05',
-        lateIn: '-',
-        earlyOut: '-',
-        timeOff: '-',
-        absent: 'No',
-        approvedOt: '1.50',
-        unapprovedOt: '0.00',
-        docNo: '-',
-        leaveInfo: '-',
-        otInfo: 'Approved 1.5h OT',
-        branch: 'Penang Branch',
-        dept: 'ACCOUNTS',
-        verified: false
-      },
-      {
-        empNo: '004199',
-        cleanEmpNo: '004199',
-        name: 'Kavitha Raj',
-        assignment: 'Plant Operations',
-        date: '20 Sep 2026',
-        shift: '8.00AM-5.00PM (W02)',
-        times: '07:50',
-        normalHours: '8.00',
-        otHours: '0.00',
-        exception: '-',
-        dayType: 'Work Day',
-        shiftGroup: 'GROUP B',
-        supervisor: 'Lee Soon Hock',
-        clockTimes: '07:50',
-        lateIn: '-',
-        earlyOut: '-',
-        timeOff: '-',
-        absent: 'No',
-        approvedOt: '0.00',
-        unapprovedOt: '0.00',
-        docNo: '-',
-        leaveInfo: '-',
-        otInfo: '-',
-        branch: 'Johor Bahru Branch',
-        dept: 'PLANT OPERATIONS',
-        verified: false
-      }
-    ];
+    const unverifiedOnly = new URLSearchParams(location.search).get('verification') === 'unverified';
+    const masterStaffDataset = StaffAttendanceRecords.records.map(record => ({ ...record, verified: StaffAttendanceRecords.isVerified(record) }));
 
     function openFilterModal() {
       const modal = document.getElementById('filterModal');
@@ -887,6 +777,7 @@
         parts.push('All Branches');
       }
 
+      if (unverifiedOnly) parts.push('Unverified');
       document.getElementById('filterSummaryText').innerText = parts.join(' • ');
     }
 
@@ -898,10 +789,17 @@
       return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
     }
 
+    function setDefaultDateRange() {
+      const start = document.getElementById('filterStartDate');
+      const end = document.getElementById('filterEndDate');
+      const range = unverifiedOnly ? StaffAttendanceRecords.last30Days() : { start: start.defaultValue, end: end.defaultValue };
+      start.value = range.start;
+      end.value = range.end;
+    }
+
     function resetFilterModal() {
       if (document.getElementById('filterKeyword')) document.getElementById('filterKeyword').value = '';
-      if (document.getElementById('filterStartDate')) document.getElementById('filterStartDate').value = '2026-08-21';
-      if (document.getElementById('filterEndDate')) document.getElementById('filterEndDate').value = '2026-09-20';
+      setDefaultDateRange();
       if (document.getElementById('filterBySelect')) document.getElementById('filterBySelect').value = 'all';
       if (document.getElementById('filterBranchSelect')) document.getElementById('filterBranchSelect').value = 'all';
       if (document.getElementById('filterDeptSelect')) document.getElementById('filterDeptSelect').value = 'all';
@@ -920,11 +818,15 @@
     }
 
     function getFilteredStaffRecords() {
+      const start = document.getElementById('filterStartDate').value;
+      const end = document.getElementById('filterEndDate').value;
       const keyword = formatEmployeeNumber(document.getElementById('filterKeyword')?.value).toLowerCase();
       const branchFilter = document.getElementById('filterBranchSelect')?.value || 'all';
       const deptFilter = document.getElementById('filterDeptSelect')?.value || 'all';
       
       return masterStaffDataset.filter(item => {
+        if (unverifiedOnly && staffSavedVerification.get(StaffAttendanceRecords.key(item))) return false;
+        if (!StaffAttendanceRecords.inDateRange(item, start, end)) return false;
         const matchKeyword = (!keyword || item.name.toLowerCase().includes(keyword) || item.cleanEmpNo.includes(keyword) || item.empNo.includes(keyword));
         const matchBranch = (branchFilter === 'all' || item.branch === branchFilter);
         const matchDept = (deptFilter === 'all' || item.dept === deptFilter);
@@ -932,22 +834,28 @@
       });
     }
 
-    const staffSavedVerification = new Map(masterStaffDataset.map(item => [item.cleanEmpNo, item.verified]));
+    const staffSavedVerification = new Map(masterStaffDataset.map(item => [StaffAttendanceRecords.key(item), item.verified]));
     let renderedStaffRecords = [];
     function syncStaffAttendanceUpdate() {
       const updateButton = document.getElementById('staffAttendanceUpdate');
-      const hasChanges = masterStaffDataset.some(item => item.verified !== staffSavedVerification.get(item.cleanEmpNo));
-      updateButton.querySelector('[data-selected-count]').textContent = masterStaffDataset.filter(item => item.verified).length;
+      const changes = masterStaffDataset.filter(item => item.verified !== staffSavedVerification.get(StaffAttendanceRecords.key(item)));
+      const hasChanges = changes.length > 0;
+      updateButton.querySelector('[data-selected-count]').textContent = changes.length;
       updateButton.disabled = !hasChanges;
       updateButton.hidden = !hasChanges;
       updateButton.closest('#view-list')?.classList.toggle('has-pending-update', hasChanges);
     }
 
     function updateStaffAttendanceVerification() {
-      // Commit verification to this static preview's record state.
-      masterStaffDataset.forEach(item => staffSavedVerification.set(item.cleanEmpNo, item.verified));
-      syncStaffAttendanceUpdate();
-      document.getElementById('staffVerifyAll').focus({ preventScroll: true });
+      for (const item of masterStaffDataset) {
+        const key = StaffAttendanceRecords.key(item);
+        if (item.verified === staffSavedVerification.get(key)) continue;
+        StaffAttendanceRecords.setVerified(item, item.verified);
+        staffSavedVerification.set(key, item.verified);
+      }
+      renderStaffCards();
+      const verifyAll = document.getElementById('staffVerifyAll');
+      (verifyAll.disabled ? document.querySelector('.filter-trigger-btn') : verifyAll).focus({ preventScroll: true });
       showToast('Attendance verification updated');
     }
 
@@ -983,7 +891,7 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
-            No staff attendance records found matching search filter.
+            ${unverifiedOnly ? 'No unverified attendance records match this filter.' : 'No staff attendance records found matching search filter.'}
           </div>
         `;
         return;
@@ -999,10 +907,12 @@
         const card = template.content.firstElementChild.cloneNode(true);
         card.classList.add(staffToneByException.get(exceptionKey) || 'theme-slate');
         card.dataset.empNo = item.cleanEmpNo;
+        const recordKey = StaffAttendanceRecords.key(item);
+        card.dataset.recordKey = recordKey;
         const heading = employeeCardHeading.text(item.empNo, item.name);
         const subtitle = item.assignment || item.dept;
         card.querySelector('.staff-hdr-name').textContent = heading;
-        card.querySelector('.staff-card-subtitle').textContent = subtitle;
+        card.querySelector('.staff-card-subtitle').textContent = unverifiedOnly ? [subtitle, item.date].filter(Boolean).join(' · ') : subtitle;
         const shift = getStaffCardShift(item.shift);
         card.querySelector('[data-shift-code]').textContent = shift.code;
         card.querySelector('.staff-shift-time').textContent = shift.schedule;
@@ -1011,35 +921,32 @@
         card.querySelector('[data-ot-hours]').textContent = item.otHours;
         const details = card.querySelector('.staff-card-details-trigger');
         const panel = card.querySelector('.attendance-record-summary-panel');
-        details.id = `attendance-header-${item.cleanEmpNo}`;
+        details.id = `attendance-header-${encodeURIComponent(recordKey)}`;
         details.setAttribute('aria-label', [heading, subtitle, `Attendance details for ${item.date}, ${item.shift}`].filter(Boolean).join('. '));
-        panel.id = `attendance-summary-${item.cleanEmpNo}`;
+        panel.id = `attendance-summary-${encodeURIComponent(recordKey)}`;
         panel.setAttribute('aria-labelledby', details.id + ' ' + panel.id);
         for (const trigger of [details, panel]) {
-          trigger.addEventListener('click', () => openDetailsModal(item.cleanEmpNo));
+          trigger.addEventListener('click', () => openDetailsModal(item));
         }
         const verify = card.querySelector('.staff-verify-checkbox');
         verify.checked = item.verified;
         verify.setAttribute('aria-label', `Verify attendance for ${item.name}, ${item.date}`);
-        verify.addEventListener('change', () => toggleSingleVerify(item.cleanEmpNo));
+        verify.addEventListener('change', () => toggleSingleVerify(item));
         const status = card.querySelector('.attendance-exception-status');
         status.classList.toggle('is-exception', hasException);
         const statusIcon = status.querySelector('i');
         statusIcon.className = 'fa-solid ' + (!hasException ? 'fa-circle-check' : exceptionKey === 'late in' ? 'fa-clock' : 'fa-triangle-exclamation');
         status.querySelector('span').textContent = hasException ? exception : 'No Exception';
-        card.querySelector('.btn-action-feedback').addEventListener('click', () => openFeedbackModal(item.cleanEmpNo));
+        card.querySelector('.btn-action-feedback').addEventListener('click', () => openFeedbackModal(item));
         container.append(card);
       }
     }
 
-    function toggleSingleVerify(cleanEmpNo) {
-      const item = masterStaffDataset.find(x => x.cleanEmpNo === cleanEmpNo);
-      if (item) {
-        item.verified = !item.verified;
-        renderStaffCards(renderedStaffRecords);
-        document.querySelector(`[data-emp-no="${cleanEmpNo}"] .staff-verify-checkbox`)?.focus({ preventScroll: true });
-        showToast(`Verification ${item.verified ? 'checked' : 'unchecked'} for ${cleanEmpNo}`);
-      }
+    function toggleSingleVerify(item) {
+      item.verified = !item.verified;
+      renderStaffCards(renderedStaffRecords);
+      document.querySelector(`[data-record-key="${CSS.escape(StaffAttendanceRecords.key(item))}"] .staff-verify-checkbox`)?.focus({ preventScroll: true });
+      showToast(`Verification ${item.verified ? 'checked' : 'unchecked'} for ${item.cleanEmpNo}`);
     }
 
     function toggleVerifyAll() {
@@ -1052,8 +959,7 @@
 
     /* Modal 1: Details */
     let attendanceDialogReturnFocus = null;
-    function openDetailsModal(cleanEmpNo) {
-      const item = masterStaffDataset.find(x => x.cleanEmpNo === cleanEmpNo);
+    function openDetailsModal(item) {
       if (!item) return;
       attendanceDialogReturnFocus = document.activeElement;
 
@@ -1166,19 +1072,19 @@
     // Reuse Individual Attendance's actual Feedback screen and form behavior.
     const staffFeedbackStateKey = 'staff-attendance:feedback-return';
     const staffFilterFieldIds = ['filterKeyword', 'filterStartDate', 'filterEndDate', 'filterBySelect', 'filterBranchSelect', 'filterDeptSelect'];
-    function openFeedbackModal(cleanEmpNo) {
-      const item = masterStaffDataset.find(record => record.cleanEmpNo === cleanEmpNo);
+    function openFeedbackModal(item) {
       if (!item) return;
       const state = {
         returnToken: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`,
-        records: masterStaffDataset.map(record => ({ id: record.cleanEmpNo, verified: record.verified, followUps: record.followUps || [] })),
+        records: masterStaffDataset.map(record => ({ id: StaffAttendanceRecords.key(record), verified: record.verified, followUps: record.followUps || [] })),
         savedVerification: [...staffSavedVerification],
-        visibleIds: renderedStaffRecords.map(record => record.cleanEmpNo),
+        visibleIds: renderedStaffRecords.map(StaffAttendanceRecords.key),
         filterValues: Object.fromEntries(staffFilterFieldIds.map(id => [id, document.getElementById(id).value])),
         filterSummary: document.getElementById('filterSummaryText').textContent,
         scrollTop: document.querySelector('#view-list .main-content').scrollTop,
-        employeeId: item.cleanEmpNo
+        recordKey: StaffAttendanceRecords.key(item)
       };
+      history.replaceState({ ...history.state, staffFeedbackToken: state.returnToken }, '');
       try { sessionStorage.setItem(staffFeedbackStateKey, JSON.stringify(state)); } catch (error) { /* Navigation works even when browser storage is unavailable. */ }
       const url = new URL('attendance.html', window.location.href);
       url.search = new URLSearchParams({
@@ -1187,6 +1093,7 @@
         feedbackFrom: 'staff-attendance', feedbackDate: item.date, feedbackShift: item.shift,
         feedbackClockTimes: item.clockTimes, feedbackEmployeeName: item.name, feedbackEmployeeNo: item.cleanEmpNo
       });
+      if (unverifiedOnly) url.searchParams.set('verification', 'unverified');
       url.hash = new URLSearchParams(AttendanceAdviceFields.formValues(item)).toString();
       window.location.href = url.href;
     }
@@ -1197,23 +1104,23 @@
         state = JSON.parse(sessionStorage.getItem(staffFeedbackStateKey));
         sessionStorage.removeItem(staffFeedbackStateKey);
       } catch (error) { return false; }
-      if (!state || !Array.isArray(state.records) || !Array.isArray(state.visibleIds)) return false;
+      const returnToken = history.state?.staffFeedbackToken || new URLSearchParams(location.search).get('feedbackReturnToken');
+      if (!state || !returnToken || state.returnToken !== returnToken || !Array.isArray(state.records) || !Array.isArray(state.visibleIds)) return false;
+      const previousVerification = new Map(state.savedVerification);
+      const recordsByKey = new Map(masterStaffDataset.map(record => [StaffAttendanceRecords.key(record), record]));
       for (const saved of state.records) {
-        const record = masterStaffDataset.find(item => item.cleanEmpNo === saved.id);
+        const record = recordsByKey.get(saved.id);
         if (!record) continue;
-        record.verified = !!saved.verified;
+        if (previousVerification.get(saved.id) === staffSavedVerification.get(saved.id)) record.verified = !!saved.verified;
         record.followUps = Array.isArray(saved.followUps) ? saved.followUps : [];
-      }
-      for (const [id, verified] of state.savedVerification || []) {
-        if (staffSavedVerification.has(id)) staffSavedVerification.set(id, !!verified);
       }
       for (const id of staffFilterFieldIds) {
         if (typeof state.filterValues?.[id] === 'string') document.getElementById(id).value = state.filterValues[id];
       }
       document.getElementById('filterSummaryText').textContent = state.filterSummary || '';
-      renderStaffCards(state.visibleIds.map(id => masterStaffDataset.find(item => item.cleanEmpNo === id)).filter(Boolean));
+      renderStaffCards(state.visibleIds.filter(id => !unverifiedOnly || !staffSavedVerification.get(id)).map(id => recordsByKey.get(id)).filter(Boolean));
       document.querySelector('#view-list .main-content').scrollTop = state.scrollTop || 0;
-      const card = [...document.querySelectorAll('.staff-card-item')].find(node => node.dataset.empNo === state.employeeId);
+      const card = [...document.querySelectorAll('.staff-card-item')].find(node => node.dataset.recordKey === state.recordKey);
       card?.querySelector('.btn-action-feedback').focus({ preventScroll: true });
       return true;
     }
@@ -1256,6 +1163,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       if (!restoreStaffFeedbackState()) {
+        setDefaultDateRange();
         updateFilterSummaryDisplay();
         renderStaffCards();
       }

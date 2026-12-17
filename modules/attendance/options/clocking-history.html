@@ -108,56 +108,6 @@
     .clocking-history-facts > div > span { color: var(--text-muted); font-weight: 600; }
     .clocking-history-facts strong { color: var(--text-primary); min-width: 0; text-align: right; overflow-wrap: anywhere; }
 
-    #viewFeedbackHistory .history-card-item { padding: 0 !important; }
-    #viewFeedbackHistory .history-card-header {
-      min-height: 0;
-      flex-wrap: nowrap;
-      gap: 7px;
-      margin: 0 !important;
-      padding: 12px 16px !important;
-    }
-    #viewFeedbackHistory .history-card-title { font-size: clamp(15px, 4.5vw, 18px); font-weight: 700; line-height: 1.3; }
-    #viewFeedbackHistory .history-card-ref { margin-top: 2px; font-size: 11.5px !important; }
-    #viewFeedbackHistory .card-status-badge { font-size: 11.5px; }
-    #viewFeedbackHistory .feedback-chevron { width: 12px; flex: none; font-size: 12px; }
-    #viewFeedbackHistory .feedback-history-facts { margin: 10px 12px 12px !important; }
-    #viewFeedbackHistory .card-submit-date { margin-inline: 12px; }
-    .feedback-history-facts dl { min-width: 0; }
-    .feedback-history-facts dt {
-      color: var(--text-muted);
-      font-size: 11.5px;
-      font-weight: 600;
-      line-height: 1.4;
-    }
-    .feedback-history-facts dd {
-      margin-top: 3px;
-      color: var(--text-primary);
-      font-size: 14.5px;
-      font-weight: var(--record-value-weight, 700);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.35;
-      overflow-wrap: anywhere;
-    }
-    .feedback-history-dates {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: baseline;
-      gap: 5px 12px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
-    }
-    .feedback-history-dates dt, .feedback-history-dates dd { font-size: 12.5px; }
-    .feedback-history-dates dd { margin: 0; text-align: end; }
-    @media (max-width: 359px) {
-      #viewFeedbackHistory .history-card-header { padding-inline: 12px !important; }
-      #viewFeedbackHistory .card-status-badge { max-width: 78px; white-space: normal; }
-      #viewFeedbackHistory .feedback-history-facts { margin-inline: 8px !important; column-gap: 8px !important; }
-      #viewFeedbackHistory .card-submit-date { margin-inline: 8px; }
-      .feedback-history-facts dt { font-size: 11px; }
-      .feedback-history-facts dd, .feedback-history-dates dt { font-size: 12.5px; }
-    }
-
     /* Purple Modal Header Styling */
     .modal-header-purple {
       background: linear-gradient(135deg, #3b0764 0%, #4c1d95 50%, #6d28d9 100%);
@@ -451,7 +401,6 @@
             <div><dt>OT Type</dt><dd>1.5 OT</dd></div>
             <div><dt>Plan Hours</dt><dd>3.00 hrs</dd></div>
             <div><dt>Actual Hours</dt><dd>3.00 hrs</dd></div>
-            <div><dt>Approved Date</dt><dd><time datetime="2026-09-05">5 Sep 2026</time></dd></div>
           </dl>
         </a>
 
@@ -468,7 +417,6 @@
             <div><dt>OT Type</dt><dd>1.5 OT</dd></div>
             <div><dt>Plan Hours</dt><dd>2.00 hrs</dd></div>
             <div><dt>Actual Hours</dt><dd>0.00 hrs</dd></div>
-            <div><dt>Declined Date</dt><dd><time datetime="2026-08-10">10 Aug 2026</time></dd></div>
           </dl>
         </a>
 
@@ -489,7 +437,6 @@
             <div class="history-card-details feedback-history-facts">
               <dl><dt>Amended Shift</dt><dd data-feedback-shift></dd></dl>
               <dl><dt>Amended clock times</dt><dd data-feedback-times data-icon-system-ignore></dd></dl>
-              <dl class="feedback-history-dates"></dl>
             </div>
           </a>
         </template>
@@ -887,63 +834,23 @@
           card.querySelector('[data-feedback-times]').textContent = formatAmendedClockTimes(record.amendedClockTimes);
 
           card.querySelector('.feedback-history-facts').before(recordSubmitDate.cardLine(record.submittedDate));
-          const dates = card.querySelector('.feedback-history-dates');
-          for (const [label, date] of [
-            ['Approved Date', record.approvedDate],
-            ['Declined Date', record.declinedDate]
-          ]) {
-            if (!date) continue;
-            const term = document.createElement('dt');
-            term.textContent = label;
-            const value = document.createElement('dd');
-            value.append(feedbackHistoryTime(date));
-            dates.append(term, value);
-          }
-          if (!dates.childElementCount) dates.remove();
           list.append(card);
         }
       }
 
-      function renderAdviceFormFields(id, fields) {
-        const controls = fields.map(([caption, value, multiline]) => {
-          if (caption === 'Absent') {
-            const row = document.getElementById('feedbackAbsentRow').content.firstElementChild.cloneNode(true);
-            if (value === 'Yes' || value === 'No') {
-              row.querySelector('input').checked = value === 'Yes';
-            } else {
-              row.querySelector('.change-switch').replaceWith(value || '—');
-            }
-            return row;
-          }
-          const field = document.createElement('label');
-          field.className = 'ot-history-field';
-          const label = document.createElement('span');
-          label.className = 'ot-history-label';
-          label.textContent = caption;
-          const control = document.createElement(multiline ? 'textarea' : 'input');
-          if (multiline) control.rows = 3;
-          control.className = 'ot-history-value';
-          control.readOnly = true;
-          control.value = value == null || value === '' ? '—' : value;
-          field.append(label, control);
-          return field;
-        });
-        document.getElementById(id).replaceChildren(...controls);
-      }
-
       function renderFeedbackHistoryDetail(docRef, record, emp, branch, dept, _submitter, comments) {
         const [empNo, ...name] = String(emp || '').split(' - ');
-        renderAdviceFormFields('feedbackDocumentFields', [
+        AttendanceAdviceFields.renderFormFields('feedbackDocumentFields', [
           ['Document Reference', docRef],
           ['Document Status', recordReviewStatusLabel(record.statusLabel)],
           ['Submit Date', recordSubmitDate.format(record.submittedDate, true)]
         ]);
-        renderAdviceFormFields('feedbackEmployeeFields', [
+        AttendanceAdviceFields.renderFormFields('feedbackEmployeeFields', [
           ['Employee#', formatEmployeeNumber(empNo)], ['Name', name.join(' - ')],
           ['Branch', branch], ['Department', dept]
         ]);
         const day = attendanceDaysByAdviceRef[docRef];
-        renderAdviceFormFields('modalFbkAdviceFields', [
+        AttendanceAdviceFields.renderFormFields('modalFbkAdviceFields', [
           ['Date', record.date && feedbackHistoryTime(record.date).textContent],
           ['Shift', record.shift], ['Amended Shift', record.amendedShift],
           ['Amended Clock Times', formatAmendedClockTimes(record.amendedClockTimes)],

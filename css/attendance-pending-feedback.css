@@ -27,32 +27,6 @@
   color: #fff;
   cursor: pointer;
 }
-.pending-feedback-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-  padding: 13px 15px;
-  border: 1px solid rgba(124,58,237,.24);
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(124,58,237,.11), rgba(124,58,237,.035));
-}
-[data-theme="light"] .pending-feedback-summary {
-  background: #fff;
-  border-color: #fff;
-}
-.pending-feedback-summary > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-.pending-feedback-summary strong {
-  color: var(--text-primary);
-  font-size: 14px;
-  font-weight: 800;
-}
 
 .pending-feedback-page [data-status="after-ceased"] { --exception-colour: #475569; }
 .pending-feedback-page [data-status="before-hire"] { --exception-colour: #526595; }

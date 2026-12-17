@@ -1616,12 +1616,12 @@
             </span>
             <span class="staff-identity">
               <span class="staff-name" id="planName-${emp.id}">${employeeCardHeading.html(emp.id, emp.name)}</span>
+              <span class="staff-job-title">${emp.dept}</span>
             </span>
           </span>
-          <span class="staff-card-summary-panel history-card-details">
-            <span class="staff-card-detail"><span>Job Title</span><strong>${emp.dept}</strong></span>
-            <span class="staff-card-detail"><span>Shift Group</span><strong>${emp.group}</strong></span>
+          <span class="staff-card-summary-panel history-card-details shift-plan-staff-details">
             <span class="staff-card-detail"><span>Current Shift</span><strong>${currentShift.id}</strong></span>
+            <span class="staff-card-detail"><span>Shift Group</span><strong>${emp.group}</strong></span>
             <span class="staff-card-detail"><span>Day Type</span><strong>${currentShift?.dayType || '—'}</strong></span>
           </span>
         `;

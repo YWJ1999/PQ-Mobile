@@ -37,6 +37,8 @@
 
     /* ================= ENTERPRISE TOAST FILTER BAR ================= */
     .enterprise-toast-bar {
+      width: 100%;
+      text-align: start;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
@@ -79,6 +81,10 @@
     .toast-info-col {
       flex: 1;
       min-width: 0;
+    }
+    .toast-info-col .hours-active-filters:not([hidden]) {
+      display: block;
+      margin: 4px 0 0;
     }
     .toast-subtitle {
       font-size: 10px;
@@ -1016,15 +1022,23 @@
         <button type="button" class="hours-header-button" onclick="goBack()" aria-label="Back"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
         <div class="hours-summary-heading">
           <h1 id="headerTitle">Hours Summary</h1>
-          <p class="hours-summary-period" id="filterSummaryText">16 Aug – 14 Sep 2026</p>
         </div>
-        <button type="button" class="hours-header-button hours-header-filter hours-filter-trigger standard-filter-summary-trigger" onclick="openFilterModal()" aria-label="Filter hours summary" aria-haspopup="dialog" aria-controls="modal-filter" aria-describedby="filterSummaryText"><i class="fa-solid fa-sliders standard-filter-summary-trigger-glyph" aria-hidden="true"></i></button>
       </div>
     </header>
 
     <div class="main-content">
       <div id="view-dashboard">
-        <p class="hours-active-filters" id="hoursFilterDetails" hidden></p>
+        <button type="button" class="enterprise-toast-bar" onclick="openFilterModal()" aria-label="Filter hours summary" aria-haspopup="dialog" aria-controls="modal-filter" aria-describedby="filterSummaryText hoursFilterDetails">
+          <span class="toast-info-col">
+            <span class="enterprise-toast-label">Current Filter</span>
+            <span class="enterprise-toast-value">
+              <i class="fa-solid fa-filter standard-filter-summary-icon" aria-hidden="true"></i>
+              <span id="filterSummaryText">16 Aug – 14 Sep 2026</span>
+            </span>
+            <span class="hours-active-filters" id="hoursFilterDetails" hidden></span>
+          </span>
+          <span class="enterprise-toast-btn" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
+        </button>
         <section class="hours-section hours-section-work">
           <h2 id="hours-work">Work &amp; Attendance</h2>
           <div class="history-card-item hours-metric-card">
@@ -1079,7 +1093,7 @@
                   <td class="hours-metric-total" id="unapproved-ot-hours-total">14.62</td>
                   <td><span class="hours-metric-percent">8%</span></td>
                 </tr>
-                <tr class="summary-kpi-card" onclick="openListDetails('OT Plan Hours')">
+                <tr class="summary-kpi-card" onclick="openListDetails('Plan OT Hours')">
                   <th scope="row"><button type="button" class="hours-metric-button"><span class="hours-metric-icon" aria-hidden="true"><i class="fa-solid fa-calendar-check"></i></span><span>Plan OT Hours</span></button></th>
                   <td class="hours-metric-total" id="plan-ot-hours-total">0.00</td>
                   <td aria-label="Not applicable"><span class="hours-metric-percent">—</span></td>
@@ -1202,7 +1216,7 @@
             
             <tr><td class="detail-popout-label">Unapproved OT Hours</td><td class="detail-popout-value"><span id="ad-unapproved-ot">2.00</span></td></tr>
             
-            <tr><td class="detail-popout-label">Exception</td><td class="detail-popout-value"><span id="ad-exception" style="color: #f59e0b;">Unapproved OT</span></td></tr>
+            <tr hidden><td class="detail-popout-label">Exception</td><td class="detail-popout-value"><span id="ad-exception"></span></td></tr>
             
             <tr><td class="detail-popout-label">Document #</td><td class="detail-popout-value"><span id="ad-doc-no">-</span></td></tr>
             </tbody></table>
@@ -1561,6 +1575,21 @@
       { day: 'Tue', date: '02 Dec', fullDate: '2 Dec 2025', shift: '0800:1730', shiftFull: '8.00AM\u20135.30PM', clockTimes: '07:02, 17:20', clockRaw: '0702 1720', canFeedback: false }
     ].map(record => ({ ...attendanceRecordDefaults, shift: '8.30:17.30W', normalHours: '-', lostHours: '0.00', canFeedback: true, ...record }));
 
+    // Sample leave entries use the clock and shift details from the matching attendance day.
+    const sampleLeaveDescriptions = new Map([
+      ['18 Jul 2026', 'Annual Leave'],
+      ['15 Jul 2026', 'Medical Leave'],
+      ['27 Jun 2026', 'Replacement Leave'],
+      ['22 Jun 2026', 'Annual Leave'],
+      ['18 Apr 2026', 'Medical Leave'],
+      ['8 Feb 2026', 'Replacement Leave'],
+      ['3 Dec 2025', 'Annual Leave'],
+      ['2 Dec 2025', 'Annual Leave']
+    ]);
+    const sampleLeaveDays = sampleLostDays
+      .filter(day => sampleLeaveDescriptions.has(day.fullDate))
+      .map(day => ({ ...day, leaveInfo: sampleLeaveDescriptions.get(day.fullDate), leaveHours: '0.00' }));
+
     const feedbackSummaryTitles = ['Odd Clocking Days', 'Unapproved OT Hours', 'Absent Days', 'Lost Hours'];
     let currentDetailItems = sampleWorkDays;
 
@@ -1583,12 +1612,13 @@
       if (title === "Other OT Hours") {
         return sampleOtherOtDays;
       }
-      if (title === "OT Plan Hours") return samplePlanOtDays;
+      if (title === "Plan OT Hours") return samplePlanOtDays;
       if (title === "Unapproved OT Hours") return sampleUnapprovedOtDays;
       if (title === "Absent Days") return sampleAbsentDays;
       if (title === "Absent OT Hours") return sampleAbsentOtDays;
       if (title === "Odd Clocking Days") return sampleOddClockingDays;
-      if (title === "Leave Hours" || title === "Lost Hours") return sampleLostDays;
+      if (title === "Leave Hours") return sampleLeaveDays;
+      if (title === "Lost Hours") return sampleLostDays;
       return sampleWorkDays;
     }
 
@@ -1600,9 +1630,10 @@
       if (title === "Normal OT Hours") return items.reduce((total, item) => total + parseHours(item.approvedOt), 0);
       if (title === "Other OT Hours") return items.reduce((total, item) => total + parseHours(item.otherOt), 0);
       if (title === "Unapproved OT Hours") return items.reduce((total, item) => total + parseHours(item.unapprovedOt), 0);
-      if (title === "OT Plan Hours") return items.reduce((total, item) => total + parseHours(item.planHours), 0);
+      if (title === "Plan OT Hours") return items.reduce((total, item) => total + parseHours(item.planHours), 0);
       if (title === "Absent Days" || title === "Absent OT Hours") return items.reduce((total, item) => total + parseHours(item.absentHours), 0);
-      if (title === "Leave Hours" || title === "Lost Hours") return items.reduce((total, item) => total + parseHours(item.lostHours), 0);
+      if (title === "Leave Hours") return items.reduce((total, item) => total + parseHours(item.leaveHours), 0);
+      if (title === "Lost Hours") return items.reduce((total, item) => total + parseHours(item.lostHours), 0);
       if (title.includes("OT")) return items.reduce((total, item) => total + parseHours(item.otHours), 0);
       if (title === "Odd Clocking Days") return items.reduce((total, item) => total + parseHours(item.normalHours), 0);
       return 0;
@@ -1624,40 +1655,45 @@
       if (title === "Normal Present Days" || title === "Normal Work Hours") {
         return [
           { label: "Clock Times", value: item.clockTimes },
-          { label: "Normal Hours", value: item.normalHours }
+          { label: "Normal Hours", value: parseHours(item.normalHours).toFixed(2) }
         ];
       }
       if (title === "Normal OT Hours" || title === "Other OT Hours") {
         const hours = title === "Other OT Hours" ? item.otherOt : item.approvedOt;
         return [
           { label: "Clock Times", value: item.clockTimes },
-          { label: "Approved OT", value: `${hours || "0.00"} Hrs` }
+          { label: "Approved OT", value: parseHours(hours).toFixed(2) }
         ];
       }
-      if (title === "Unapproved OT Hours" || title === "OT Plan Hours") {
+      if (title === "Unapproved OT Hours" || title === "Plan OT Hours") {
         return [
           { label: "Clock Times", value: item.clockTimes },
           { label: title === "Unapproved OT Hours" ? "Unapproved OT" : "Plan Hours", value: title === "Unapproved OT Hours" ? item.unapprovedDisplay || item.unapprovedOt : item.planHours }
         ];
       }
-      if (title === "Absent Days" || title === "Absent OT Hours" || title === "Lost Hours" || title === "Leave Hours") {
+      if (title === "Leave Hours" || title === "Lost Hours") {
         return [
           { label: "Clock Times", value: item.clockTimes },
-          { label: title === "Leave Hours" ? "Leave Hours" : title === "Lost Hours" ? "Lost Hours" : "Absent Hours", value: title === "Lost Hours" || title === "Leave Hours" ? item.lostHours : item.absentHours }
+          { label: title, value: title === "Leave Hours" ? item.leaveHours : item.lostHours }
+        ];
+      }
+      if (title === "Absent Days" || title === "Absent OT Hours") {
+        return [
+          { label: "Clock Times", value: item.clockTimes },
+          { label: "Absent Hours", value: item.absentHours }
         ];
       }
       if (title.includes("OT")) {
         const hours = item.approvedOt;
         return [
           { label: "Clock Times", value: item.clockTimes },
-          { label: "OT Hours", value: `${hours || "0.00"} Hrs` },
+          { label: "OT Hours", value: parseHours(hours).toFixed(2) },
           { label: "OT Type", value: item.otDesc }
         ];
       }
       return [
         { label: "Clock Times", value: item.clockTimes },
-        { label: "Absent", value: item.absent },
-        { label: "Exception", value: item.exception }
+        { label: "Absent", value: item.absent }
       ];
     }
 
@@ -1670,8 +1706,8 @@
       const items = getSummaryRecords(title);
       currentDetailItems = items;
       const cards = HoursSummaryLegend.individual(container, title, items);
-      const isAttendanceBadge = title === "Normal Present Days" || title === "Normal Work Hours";
-      const badgeKind = isAttendanceBadge ? "attendance" : title === "Odd Clocking Days" ? "clocking" : "record";
+      const isAttendanceBadge = title === "Normal Present Days";
+      const showHeaderBadge = isAttendanceBadge || title === "Leave Hours";
 
       if (countValue) countValue.textContent = String(items.length);
       if (totalHoursValue) totalHoursValue.textContent = getSummaryTotalHours(title, items).toFixed(2);
@@ -1689,12 +1725,9 @@
       container.innerHTML = items.map((item, index) => {
         const date = `${item.day}, ${item.fullDate}`;
         const { tone, labels } = cards[index];
-        const detailRows = getSummaryCardRows(title, item).map(row => {
-          const statusClass = row.label === "Exception"
-            ? (row.value && row.value !== "-" ? "is-exception" : "is-clear")
-            : "";
-          return `<div class="summary-history-detail"><span>${row.label}</span><strong class="${statusClass}">${row.value || "-"}</strong></div>`;
-        }).join("");
+        const detailRows = getSummaryCardRows(title, item).map(row =>
+          `<div class="summary-history-detail"><span>${row.label}</span><strong>${row.value || "-"}</strong></div>`
+        ).join("");
 
         return `
           <article class="history-card-item summary-history-card ${tone || 'no-record-status'}" role="button" tabindex="0"
@@ -1706,7 +1739,7 @@
                 <h3 class="history-time-row">${date}</h3>
                 <div class="summary-history-shift">${item.shift}</div>
               </div>
-              ${HoursSummaryLegend.cardInfo(title, labels, badgeKind)}
+              ${showHeaderBadge ? HoursSummaryLegend.cardInfo(title, labels, isAttendanceBadge ? "attendance" : "record") : ""}
             </div>
             <div class="summary-history-details">${detailRows}</div>
             ${feedbackSummaryTitles.includes(title) && item.canFeedback !== false ? `<div class="summary-history-actions"><button type="button" class="card-action-btn btn-feedback" data-summary-feedback onclick="event.stopPropagation(); openSummaryFeedback(${index})"><span>Feedback</span></button></div>` : ""}
@@ -1724,7 +1757,7 @@
     }
 
     function openListDetails(title) {
-      title = { 'Unapproval OT Hours': 'Unapproved OT Hours', 'Plan OT Hours': 'OT Plan Hours' }[title] || title;
+      title = { 'Unapproval OT Hours': 'Unapproved OT Hours', 'OT Plan Hours': 'Plan OT Hours' }[title] || title;
       listActiveTitle = title;
       document.getElementById("list-title").innerText = title;
       renderDetailsList(title);
@@ -1775,6 +1808,7 @@
       document.getElementById("ad-unapproved-ot").innerText = data.unapprovedOt || "0.00";
       
       const exElem = document.getElementById("ad-exception");
+      exElem.closest("tr").hidden = listActiveTitle !== "Normal Present Days";
       exElem.innerText = data.exception || "-";
       if (data.exception && data.exception.includes("Unapproved")) {
         exElem.style.color = "#f59e0b";

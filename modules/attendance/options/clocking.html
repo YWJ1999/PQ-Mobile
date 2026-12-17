@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -16,7 +16,8 @@
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background-color: var(--bg-page); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-primary); padding: 20px 0; }
     .phone-container { width: 100%; max-width: 420px; height: 900px; background: var(--bg-phone); border-radius: 44px; overflow: hidden; box-shadow: var(--shadow-phone); position: relative; display: flex; flex-direction: column; }
-    .main-content { flex: 1; overflow-y: auto; padding: 0 16px 90px; position: relative; z-index: 10; scrollbar-width: none; }
+    [data-theme="light"] .phone-container { background: #eff3f9; }
+    .main-content { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 16px; position: relative; z-index: 10; scrollbar-width: none; }
     .main-content::-webkit-scrollbar { display: none; }
     
     .cal-top-header {
@@ -42,37 +43,39 @@
     
     .info-card {
       margin-top: 16px;
-      padding: 20px 20px 14px;
+      padding: 16px;
       text-align: center;
-      border-radius: 22px;
+      border-radius: 20px;
+      border: 1px solid var(--border-subtle);
       background: var(--bg-card);
-      box-shadow: 0 6px 16px rgba(15, 23, 42, .10);
+      box-shadow: var(--shadow-pill);
     }
     .time-display { font-size: 34px; line-height: 1.25; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
     .date-display { margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--text-muted); font-weight: 600; }
     .shift-details {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 28px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border-subtle);
+      margin-top: 12px;
       overflow-wrap: anywhere;
     }
-    .shift-details dt { font-size: 14px; line-height: 1.4; color: var(--text-muted); font-weight: 500; }
-    .shift-details dd { margin-top: 4px; font-size: 16px; line-height: 1.3; font-weight: 800; }
+    .shift-detail { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 16px); padding-inline: 4px; }
+    .shift-detail + .shift-detail { border-left: 1px solid var(--border-subtle); }
+    .shift-detail i { flex: none; color: var(--purple-text); font-size: 24px; }
+    .shift-detail .fa-users { -webkit-text-stroke: 1.25px currentColor; -webkit-text-fill-color: transparent; }
+    .shift-detail dt { font-size: 14px; line-height: 1.4; color: var(--text-secondary); font-weight: 500; }
+    .shift-detail dd { margin-top: 2px; font-size: 16px; line-height: 1.3; font-weight: 800; }
     
     .map-card {
       position: relative;
       overflow: hidden;
-      margin-top: 14px;
-      aspect-ratio: 1.54;
-      border-radius: 22px;
-      background: #34373d;
+      margin-top: 16px;
+      aspect-ratio: 1.6;
+      border-radius: 18px;
+      background: #151518;
       box-shadow: var(--shadow-card);
     }
-    .map-image { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.22); filter: saturate(.35); opacity: .62; }
-    .map-overlay { position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,.12), transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
+    .map-image { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); filter: grayscale(1); opacity: .78; }
+    .map-overlay { position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,.11), transparent 54%, rgba(0,0,0,.64)); pointer-events: none; }
     .map-pin { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; background: rgba(124, 58, 237, 0.2); border-radius: 50%; display: flex; justify-content: center; align-items: center; animation: pulse 2s infinite; }
     .map-pin-inner { width: 12px; height: 12px; background: #7c3aed; border-radius: 50%; box-shadow: 0 0 10px #7c3aed; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.4); } 70% { box-shadow: 0 0 0 20px rgba(124, 58, 237, 0); } 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, 0); } }
@@ -81,7 +84,7 @@
       .map-pin { animation: none; }
     }
     
-    .punch-list { background: var(--bg-card); box-shadow: var(--shadow-card); border-radius: 20px; overflow: hidden; margin-top: 12px; }
+    .punch-list { background: var(--bg-card); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-pill); border-radius: 16px; overflow: hidden; margin-top: 12px; }
     .punch-header, .punch-item {
       display: grid;
       grid-template-columns: minmax(72px, 1.25fr) minmax(48px, 1fr) minmax(42px, .76fr) 60px;
@@ -95,7 +98,7 @@
     .punch-item { padding-block: 16px; border-bottom: 1px solid var(--border-subtle); }
     .punch-item:last-child { border-bottom: none; }
     .punch-val { font-size: 14px; font-weight: 700; color: var(--text-primary); }
-    .punch-date { font-size: 11.5px; white-space: nowrap; }
+    .punch-date { font-size: 13px; white-space: nowrap; }
     .punch-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
     .badge-in { background: rgba(16, 185, 129, 0.15); color: #10b981; }
     .badge-out { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
@@ -137,10 +140,10 @@
     }
     .action-btn:active { transform: scale(.96); }
     .action-btn:focus-visible { outline: 2px solid var(--purple-primary); }
-    .btn-clock-in { --icon-bg: rgba(16, 185, 129, .15); --icon-color: #00ad89; }
-    .btn-break-out { --icon-bg: rgba(124, 58, 237, .16); --icon-color: var(--purple-primary); }
-    .btn-break-in { --icon-bg: rgba(245, 158, 11, .16); --icon-color: #f58a14; }
-    .btn-clock-out { --icon-bg: rgba(255, 70, 96, .15); --icon-color: #ff4660; }
+    .btn-clock-in { --icon-bg: rgba(16, 185, 129, .15); --icon-color: var(--clock-in-color); }
+    .btn-break-out { --icon-bg: rgba(124, 58, 237, .16); --icon-color: var(--break-out-color); }
+    .btn-break-in { --icon-bg: rgba(245, 158, 11, .16); --icon-color: var(--break-in-color); }
+    .btn-clock-out { --icon-bg: rgba(255, 70, 96, .15); --icon-color: var(--clock-out-color); }
     
   </style>
 </head>
@@ -165,21 +168,28 @@
       <div class="info-card">
         <div class="time-display" role="timer" aria-label="Current time"></div>
         <div class="date-display"></div>
-        <dl class="shift-details">
-          <div>
+      </div>
+
+      <div class="shift-details">
+        <div class="shift-detail">
+          <i class="fa-solid fa-users" aria-hidden="true"></i>
+          <dl>
             <dt>Shift Group</dt>
             <dd>GROUP A</dd>
-          </div>
-          <div>
+          </dl>
+        </div>
+        <div class="shift-detail">
+          <i class="fa-regular fa-user" aria-hidden="true"></i>
+          <dl>
             <dt>Supervisor</dt>
             <dd>EBB04</dd>
-          </div>
-        </dl>
+          </dl>
+        </div>
       </div>
       
       <!-- Map Card -->
       <div class="map-card">
-        <img src="../../../assets/img/map_placeholder.jpg" class="map-image" alt="Map">
+        <img src="../../../assets/img/map_placeholder.jpg" class="map-image" alt="Street map with a centered clocking location marker">
         <div class="map-overlay"></div>
         <div class="map-pin">
           <div class="map-pin-inner"></div>
@@ -270,7 +280,7 @@
       
     </main>
 
-    <phone-bottom-nav active="apps"></phone-bottom-nav>
+    <phone-bottom-nav active="apps" in-flow></phone-bottom-nav>
   </div>
   
   <script>

@@ -83,5 +83,47 @@ const AttendanceAdviceFields = (() => {
     }
   }
 
-  return { entries, render, formValues };
+  function renderFormFields(id, fields, picklists = {}) {
+    const controls = fields.map(([caption, value, multiline]) => {
+      if (caption === 'Absent') {
+        const row = document.getElementById('feedbackAbsentRow').content.firstElementChild.cloneNode(true);
+        if (row.hasAttribute('data-default-unchecked') || value === 'Yes' || value === 'No') {
+          row.querySelector('input').checked = value === 'Yes';
+        } else {
+          row.querySelector('.change-switch').replaceWith(value || '—');
+        }
+        return row;
+      }
+      const picklist = picklists[caption];
+      const field = document.createElement(picklist ? 'div' : 'label');
+      field.className = 'ot-history-field';
+      const label = document.createElement(picklist ? 'label' : 'span');
+      label.className = 'ot-history-label';
+      label.textContent = caption;
+      if (picklist) {
+        const select = document.createElement('select');
+        select.id = id + '-' + picklist.key;
+        select.className = 'ot-history-value';
+        select.dataset.historyField = picklist.key;
+        label.htmlFor = select.id;
+        select.add(new Option('Select ' + caption, ''));
+        for (const option of picklist.options) {
+          const [code, description] = Array.isArray(option) ? option : [option, option];
+          select.add(new Option(description, code));
+        }
+        field.append(label, select);
+        return field;
+      }
+      const control = document.createElement(multiline ? 'textarea' : 'input');
+      if (multiline) control.rows = 3;
+      control.className = 'ot-history-value';
+      control.readOnly = true;
+      control.value = value == null || value === '' ? '—' : value;
+      field.append(label, control);
+      return field;
+    });
+    document.getElementById(id).replaceChildren(...controls);
+  }
+
+  return { entries, render, renderFormFields, formValues };
 })();

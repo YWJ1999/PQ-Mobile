@@ -4,25 +4,23 @@
   const active = { ot: null, feedback: null };
   const prefixes = { ot: 'modalOt', feedback: 'modalFbk' };
   const overlays = { ot: 'otDetailsModal', feedback: 'feedbackDetailsModal' };
+  const feedbackPicklists = {
+    'Late Reason': { key: 'lateReason', options: ['Traffic Congestion', 'Public Transport Delay', 'Weather Condition', 'Emergency', 'Other'] },
+    'Early Out Reason': { key: 'earlyOutReason', options: ['Personal', 'Medical', 'Official Out', 'Other'] },
+    'Time Off Reason': { key: 'timeOffReason', options: ['Personal', 'Medical', 'Official Duty', 'Other'] },
+    'Absent Reason': { key: 'absentReason', options: ['Sick Leave / Unwell', 'Emergency / Urgent', 'Unpaid Leave', 'Other'] }
+  };
   const resubmittable = status => /resubmit|resubmission/i.test(status || '');
-  const text = (id, value) => { document.getElementById(id).textContent = value ?? '-'; };
-  const fullDate = value => {
+  const dayMonth = value => {
     const date = new Date(value + 'T12:00:00Z');
-    const weekday = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][date.getUTCDay()];
     const month = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][date.getUTCMonth()];
-    return `${weekday} ${String(date.getUTCDate()).padStart(2, '0')} ${month} ${date.getUTCFullYear()}`;
+    return `${String(date.getUTCDate()).padStart(2, '0')} ${month}`;
   };
 
-  function setEmployee(prefix, employee) {
-    const [id, ...parts] = String(employee || '').split(' - ');
-    text(prefix + 'EmpName', parts.join(' - ') || '-');
-    text(prefix + 'EmpNo', formatEmployeeNumber(id) || '-');
-  }
-
-  function setStatus(id, status) {
-    const node = document.getElementById(id);
-    node.replaceChildren(recordDetailStatus.create(status || '-'));
-    node.dataset.status = resubmittable(status) ? 'resubmit' : /approved/i.test(status) ? 'approved' : 'pending-review';
+  function setReadOnlyFields(prefix, fields) {
+    for (const [field, value] of Object.entries(fields)) {
+      document.getElementById(prefix + field).value = value === '' || value == null ? '—' : String(value);
+    }
   }
 
   function show(kind, record) {
@@ -35,6 +33,14 @@
     record.punches = (saved?.punches || record.punches || []).map(punch => ({ ...punch }));
     overlay.querySelectorAll('[data-history-field]').forEach(control => {
       const value = record.fields[control.dataset.historyField];
+      if (kind === 'feedback' && control instanceof HTMLSelectElement) {
+        control.querySelector('[data-record-option]')?.remove();
+        if (value && !Array.from(control.options).some(option => option.value === value)) {
+          const recorded = new Option(value, value);
+          recorded.dataset.recordOption = '';
+          control.add(recorded);
+        }
+      }
       if (control.type === 'checkbox') control.checked = Boolean(value);
       else control.value = value ?? '';
       control.disabled = !record.editable;
@@ -45,10 +51,11 @@
     document.getElementById(prefix + 'Camera').value = '';
     renderFiles(kind);
     if (kind === 'feedback') {
+      AttendanceAdvicePicklist.refresh(document.getElementById('historyFeedbackForm'));
       document.getElementById('modalFbkPunches').scrollLeft = 0;
       renderPunches();
     }
-    overlay.querySelector('.attendance-history-modal-body').scrollTop = 0;
+    overlay.querySelector('.history-record-content').scrollTop = 0;
   }
 
   function capture(kind) {
@@ -61,7 +68,25 @@
       punches: record.punches.map(punch => ({ ...punch })),
       files: [...record.files]
     });
+    if (kind === 'feedback') updateFeedbackCard(record.ref, record.fields.amendedShift, record.punches);
   }
+
+  function updateFeedbackCard(ref, shift, punches = []) {
+    const card = document.querySelector(`#viewFeedbackHistory [data-history-id="${CSS.escape(ref)}"]`);
+    if (!card) return;
+    const options = document.getElementById('modalFbkAmendedShift').options;
+    const label = shift && Array.from(options).find(option => option.value === shift)?.text;
+    card.querySelector('[data-feedback-shift]').textContent = label || shift || '—';
+    card.querySelector('[data-feedback-times]').textContent =
+      punches.map(punch => punch.amended?.replace(/:/g, '')).filter(Boolean).join(', ') || '—';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const [ref, fields] of Object.entries(attendanceHistoryFields.feedback)) {
+      const amendments = fields[9] || {};
+      updateFeedbackCard(ref, amendments.amendedShift, amendments.punches);
+    }
+  });
 
   function saveDraft(kind) {
     capture(kind);
@@ -79,17 +104,21 @@
   }
 
   function renderOtHistoryDetail(docRef, planStatus, emp, supervisor, submitDate, otDate, shift, clkTimes, startTime, endTime, breakHrs, planHrs, otType, otReason, task, allowLeaveCredit, needTransport, remarks, approverComments, approvalDetails = {}) {
-    text('modalOtDocRef', docRef);
-    setStatus('modalOtPlanStatus', planStatus);
-    setEmployee('modalOt', emp);
-    text('modalOtSupervisor', formatEmployeeNumber(supervisor));
-    recordSubmitDate.set(document.getElementById('modalOtSubmitDate'), submitDate);
-    text('modalOtShift', shift);
-    text('modalOtClockingTimes', clkTimes);
-    document.getElementById('modalOtApproverComments').value = approverComments || '-';
-    for (const [field, value] of Object.entries({ ActualHours: approvalDetails.actualHours, ApprovedHours: approvalDetails.approvedHours, ApprovalMethod: approvalDetails.approvalMethod })) {
-      document.getElementById('modalOt' + field).value = value === '' || value == null ? '—' : String(value);
-    }
+    const [empNo, ...empName] = String(emp || '').split(' - ');
+    setReadOnlyFields('modalOt', {
+      DocRef: docRef,
+      PlanStatus: recordReviewStatusLabel(planStatus),
+      SubmitDate: recordSubmitDate.format(submitDate, true),
+      EmpNo: formatEmployeeNumber(empNo),
+      EmpName: empName.join(' - '),
+      Supervisor: formatEmployeeNumber(supervisor),
+      Shift: shift,
+      ClockingTimes: clkTimes,
+      ActualHours: approvalDetails.actualHours,
+      ApprovedHours: approvalDetails.approvedHours,
+      ApprovalMethod: approvalDetails.approvalMethod,
+      ApproverComments: approverComments
+    });
     const match = String(otDate || '').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
     show('ot', {
       ref: docRef, editable: resubmittable(planStatus), punches: [],
@@ -103,29 +132,29 @@
     });
   }
 
-  function renderFeedbackHistoryDetail(docRef, docStatus, emp, branch, dept, date, shift, submitter, submitDate, comments, amendments = {}) {
-    text('modalFbkDocRef', docRef);
-    setStatus('modalFbkDocStatus', docStatus);
-    setEmployee('modalFbk', emp);
-    text('modalFbkBranch', branch);
-    text('modalFbkDepartment', dept);
-    text('modalFbkDate', date);
-    text('modalFbkShift', shift);
-    recordSubmitDate.set(document.getElementById('modalFbkSubmitDate'), submitDate);
-    AttendanceAdviceFields.render(document.getElementById('modalFbkAdviceFields'), amendments, attendanceDaysByAdviceRef[docRef]);
-    const [submitterId, ...submitterName] = String(submitter || '').split(' - ');
-    text('modalFbkSubmitterName', submitterName.join(' - ') || '-');
-    text('modalFbkSubmitterId', formatEmployeeNumber(submitterId) || '-');
-    document.getElementById('modalFbkApproverComments').value = comments || '-';
-    // The first document's two time amendments are shown in the supplied reference.
-    const referencePunches = docRef === 'ATT000000000432' ? [
-      { date: '2025-12-31', original: '07:02', amended: '06:02' },
-      { date: '2025-12-31', original: 'New', amended: '10:00' }
-    ] : [];
+  function renderFeedbackHistoryDetail(docRef, docStatus, emp, branch, dept, date, shift, _submitter, submitDate, comments, amendments = {}) {
+    const [empNo, ...empName] = String(emp || '').split(' - ');
+    setReadOnlyFields('modalFbk', {
+      DocRef: docRef,
+      DocStatus: recordReviewStatusLabel(docStatus),
+      SubmitDate: recordSubmitDate.format(submitDate, true),
+      EmpNo: formatEmployeeNumber(empNo),
+      EmpName: empName.join(' - '),
+      Branch: branch,
+      Department: dept,
+      Date: date,
+      Shift: shift,
+      ApproverComments: comments
+    });
+    const day = attendanceDaysByAdviceRef[docRef];
+    const editable = resubmittable(docStatus);
+    const detailFields = AttendanceAdviceFields.entries(amendments, day).filter(([label]) => label !== 'Leave Code');
+    AttendanceAdviceFields.renderFormFields('modalFbkAdviceFields', detailFields, editable ? feedbackPicklists : undefined);
     show('feedback', {
-      ref: docRef, editable: resubmittable(docStatus),
-      date, punches: amendments.punches || referencePunches,
+      ref: docRef, editable,
+      date, punches: amendments.punches || [],
       fields: {
+        ...AttendanceAdviceFields.formValues(amendments, day),
         amendedShift: amendments.amendedShift || '', shiftReason: amendments.shiftReason || '',
         editReason: amendments.editReason || '', remarks: amendments.remarks || ''
       }
@@ -219,7 +248,7 @@
       top.className = 'attendance-history-clock-top';
       const date = document.createElement('time');
       date.dateTime = punch.date;
-      date.textContent = fullDate(punch.date);
+      date.textContent = dayMonth(punch.date);
       const original = document.createElement('span');
       original.textContent = punch.original;
       original.className = 'attendance-history-punch-original' + (punch.original === 'New' ? ' is-new' : '');
@@ -264,7 +293,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'attendance-history-day-button';
-      button.textContent = '+ ' + fullDate(date.toISOString().slice(0,10));
+      button.textContent = '+ ' + dayMonth(date.toISOString().slice(0,10));
       button.style.setProperty('--day-rgb', ['239, 68, 68', '16, 185, 129', '59, 130, 246'][offset + 1]);
       button.onclick = () => {
         if (!record.editable) return;
