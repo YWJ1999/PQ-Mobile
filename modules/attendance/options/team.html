@@ -324,6 +324,33 @@
         z-index: 20;
       }
 
+      .team-header-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      #topHeaderTitle {
+        margin: 0;
+        color: #fff;
+        font-size: 19px;
+        font-weight: 800;
+      }
+      .cal-top-header.team-dashboard-header {
+        padding-bottom: 16px;
+        border-radius: 0 0 24px 24px;
+      }
+      .team-dashboard-header .team-header-row {
+        display: grid;
+        grid-template-columns: 36px 1fr 36px;
+        width: 100%;
+        gap: 0;
+      }
+      .team-dashboard-header #topHeaderTitle {
+        text-align: center;
+        font-size: 17px;
+        line-height: 1.2;
+      }
+
       /* Custom Switcher */
       .view-mode-switcher {
         display: flex;
@@ -609,7 +636,7 @@
 
     <div class="phone-container">
       <!-- Executive Purple Header -->
-      <div class="cal-top-header">
+      <div class="cal-top-header team-dashboard-header">
         <phone-status-bar time="9:41" style="color: #ffffff"></phone-status-bar>
 
         <div
@@ -620,7 +647,7 @@
             margin-top: 4px;
           "
         >
-          <div style="display: flex; align-items: center; gap: 12px">
+          <div class="team-header-row">
             <button
               class="me-back-btn"
               onclick="handleHeaderBack()"
@@ -640,17 +667,7 @@
             >
               <i class="fa-solid fa-chevron-left" style="font-size: 16px"></i>
             </button>
-            <h1
-              id="topHeaderTitle"
-              style="
-                font-size: 19px;
-                font-weight: 800;
-                color: #ffffff;
-                margin: 0;
-              "
-            >
-              Attendance Dashboard
-            </h1>
+            <h1 id="topHeaderTitle">Attendance &amp; OT</h1>
           </div>
         </div>
       </div>
@@ -3717,6 +3734,7 @@
 
       function showPendingApprovalPage(targetTab) {
         currentViewSection = 'pending_approval';
+        document.querySelector('.cal-top-header').classList.remove('team-dashboard-header');
         const mainEl = document.getElementById("viewMainDashboard");
         const secEl = document.getElementById("viewPendingApprovalSection");
         const container = document.querySelector(".main-content");
@@ -3731,6 +3749,7 @@
       function handleHeaderBack() {
         if (currentViewSection === 'pending_approval') {
           currentViewSection = 'main';
+          document.querySelector('.cal-top-header').classList.add('team-dashboard-header');
           const mainEl = document.getElementById("viewMainDashboard");
           const secEl = document.getElementById("viewPendingApprovalSection");
           const titleEl = document.getElementById("topHeaderTitle");
@@ -3739,7 +3758,7 @@
           if (secEl) secEl.style.display = "none";
           syncPendingSelection();
           if (mainEl) mainEl.style.display = "block";
-          if (titleEl) titleEl.textContent = "Attendance Dashboard";
+          if (titleEl) titleEl.textContent = "Attendance & OT";
           if (container) container.scrollTop = 0;
         } else {
           javascript: history.back();
