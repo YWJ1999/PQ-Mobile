@@ -39,8 +39,8 @@
   </script>
   <script src="../../../js/calendar-month.js" defer></script>
   <script src="../../../js/attendance/planning-calendar.js" defer></script>
-  <script src="../../../js/attendance/work-shift-summary.js" defer></script>
-  <script src="../../../js/attendance/planning-headcount-details.js" defer></script>
+  <script src="../../../js/attendance/work-shift-summary.js?v=6" defer></script>
+  <script src="../../../js/attendance/planning-headcount-details.js?v=4" defer></script>
   <script src="../../../js/app.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="../../../assets/vendor/fontawesome-6.7.2/css/all.min.css">
   <link rel="stylesheet" href="../../../css/theme.css">
   <link rel="stylesheet" href="../../../css/app.css">
-  <link rel="stylesheet" href="../../../css/attendance-planning.css">
+  <link rel="stylesheet" href="../../../css/attendance-planning.css?v=4">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background-color: var(--bg-page); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-primary); padding: 20px 0; }
@@ -83,14 +83,18 @@
     .shift-picker-affordance { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .shift-picker-chevron { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: rgba(124, 58, 237, 0.1); color: var(--purple-primary); font-size: 11px; }
 
-    /* Source Date Info Box */
-    .copy-banner { background: rgba(124, 58, 237, 0.12); border: 1px solid rgba(124, 58, 237, 0.3); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: flex-start; gap: 12px; }
+    /* Source date */
+    .copy-banner { display: flex; align-items: flex-start; gap: 12px; }
+    .copy-date-controls .copy-banner { padding: 0 0 11px 4px; margin-bottom: 9px; border-bottom: 1px solid var(--border-subtle); }
+    #copySourceDateTitle { color: var(--text-primary); font-size: 14px; font-weight: 800; line-height: 1.3; }
+    .copy-date-controls .copy-banner .copy-date-hint { margin-top: 2px; }
+    .sheet-body .copy-banner { background: rgba(124, 58, 237, 0.12); border: 1px solid rgba(124, 58, 237, 0.3); border-radius: 16px; padding: 12px 14px; }
     #copyDateControls[hidden], #shiftSelectionControls[hidden] { display: none; }
     .copy-date-controls { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .copy-date-label { display: block; font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; }
     .copy-date-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .copy-date-grid > div { min-width: 0; }
-    .copy-date-input { box-sizing: border-box; width: 100%; min-width: 0; padding: 10px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); font: inherit; font-size: 12px; font-weight: 700; }
+    .copy-date-input { box-sizing: border-box; width: 100%; min-width: 0; padding: 8px 10px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 700; }
     .copy-date-input:focus-visible { outline: 2px solid var(--purple-primary); outline-offset: 2px; }
     .copy-date-hint { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 8px; }
     .copy-date-error { color: var(--danger, #ef4444); font-size: 12px; font-weight: 700; margin: 8px 0 0; }
@@ -305,6 +309,36 @@
     .headcount-detail-trigger span { min-width: 52px; padding: 6px 8px; border-radius: 9px; background: var(--purple-subtle); color: var(--purple-primary); font-size: 12.5px; font-weight: 900; text-align: center; }
     .headcount-detail-trigger:focus-visible { outline: 2px solid var(--purple-text); outline-offset: -2px; }
 
+    #summaryChartCard {
+      --off-day-color: #06b6d4;
+      --w02-color: #f43f5e;
+      position: relative;
+    }
+    .shift-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #summaryChartLink { font-size: 14px; font-weight: 800; color: var(--text-primary); text-decoration: none; }
+    #summaryChartLink::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+    #summaryChartInfoButton { position: relative; z-index: 2; cursor: pointer; }
+    #summaryChartInfoButton[aria-expanded="true"] { background: var(--purple-primary); color: #fff; }
+    #summaryChartLegend {
+      width: min(350px, calc(100% - 32px));
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      background: var(--bg-card);
+      box-shadow: 0 16px 48px rgba(15, 23, 42, .24);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: default;
+    }
+    #summaryChartLegend::backdrop { background: rgba(15, 23, 42, .55); backdrop-filter: blur(3px); }
+    #summaryChartLegend ul { list-style: none; padding: 18px; }
+    #summaryChartLegend li { display: grid; align-items: center; grid-template-columns: 10px 1fr auto; gap: 8px; }
+    #summaryChartLegend li + li { margin-top: 16px; }
+    #summaryChartLegend li::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--off-day-color); }
+    #summaryChartLegend li:last-child::before { background: var(--w02-color); }
+    #summaryChartLegend strong { font-variant-numeric: tabular-nums; }
     #summaryChartOffCircle,
     #summaryChartW02Circle {
       transition: stroke-dasharray 0.58s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
@@ -643,7 +677,7 @@
 
   </style>
   <link rel="stylesheet" href="../../../css/form-section-headings.css">
-  <link rel="stylesheet" href="../../../css/attendance-work-shift-summary.css">
+  <link rel="stylesheet" href="../../../css/attendance-work-shift-summary.css?v=6">
 </head>
 <body>
   <preview-top-bar active-page="attendance"></preview-top-bar>
@@ -718,12 +752,11 @@
         </div>
 
         <div id="copyDateControls" class="copy-date-controls" hidden>
-          <div class="copy-date-label">Source date</div>
           <div class="copy-banner">
-            <i class="fa-regular fa-calendar-days" style="font-size: 18px; color: var(--purple-primary); margin-top: 2px;" aria-hidden="true"></i>
+            <i class="fa-solid fa-calendar-days" style="font-size: 18px; color: var(--purple-primary); margin-top: 2px;" aria-hidden="true"></i>
             <div>
-              <div style="font-size: 13.5px; font-weight: 800; color: var(--text-primary);" id="copySourceDateTitle">Wed, 23 Sep 2026</div>
-              <div class="copy-date-hint" style="margin-top: 2px;">Copies each employee's own shift from this date.</div>
+              <h3 id="copySourceDateTitle">Copy from Wed, 23 Sept 2026</h3>
+              <p class="copy-date-hint">Each selected employee’s shift will be copied from this date.</p>
             </div>
           </div>
           <div class="copy-date-grid">
@@ -794,26 +827,43 @@
       <div id="summaryTabView" style="display: none; padding-bottom: 24px;">
 
         <!-- 1. INLINE DONUT CHART -->
-        <a class="history-card-item" id="summaryChartCard" data-history-link aria-label="View headcount details"
-           aria-describedby="summaryChartTitle summaryChartTotal summaryChartCenterLabel summaryChartOffDescription summaryChartW02Description">
-          <span style="display: flex; align-items: center; justify-content: space-between;">
-            <span id="summaryChartTitle" style="font-size: 14px; font-weight: 800; color: var(--text-primary);">Headcount by Shift</span>
-            <span class="planning-chart-info-icon" id="summaryChartInfoButton" title="View headcount details" aria-hidden="true">
-              <i class="fa-solid fa-circle-info"></i>
-            </span>
-          </span>
+        <section class="history-card-item" id="summaryChartCard" aria-labelledby="summaryChartTitle">
+          <div class="shift-chart-heading">
+            <a id="summaryChartLink" data-history-link aria-label="View headcount details"
+               aria-describedby="summaryChartTitle summaryChartTotal summaryChartCenterLabel summaryChartOffDescription summaryChartW02Description">
+              <span id="summaryChartTitle">Headcount by Shift</span>
+            </a>
+            <button type="button" class="planning-chart-info-icon" id="summaryChartInfoButton"
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="summaryChartLegend" aria-label="Shift legend" title="Shift legend">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            </button>
+          </div>
           <span class="summary-chart-visual" style="align-self: center; position: relative; width: 150px; height: 150px; transform-origin: center;">
             <svg width="150" height="150" viewBox="0 0 160 160" style="transform: rotate(-90deg);" role="img" aria-labelledby="summaryChartTitle" aria-describedby="summaryChartOffDescription summaryChartW02Description">
               <circle cx="80" cy="80" r="58" fill="transparent" stroke="var(--border-subtle)" stroke-width="22" opacity="0.3"></circle>
-              <circle id="summaryChartOffCircle" cx="80" cy="80" r="58" fill="transparent" stroke="#06b6d4" stroke-width="22" stroke-dasharray="347.8 364.4" stroke-dashoffset="0"><title id="summaryChartOffDescription"></title></circle>
-              <circle id="summaryChartW02Circle" cx="80" cy="80" r="58" fill="transparent" stroke="#f43f5e" stroke-width="22" stroke-dasharray="16.5 364.4" stroke-dashoffset="-347.8"><title id="summaryChartW02Description"></title></circle>
+              <circle id="summaryChartOffCircle" cx="80" cy="80" r="58" fill="transparent" stroke="var(--off-day-color)" stroke-width="22" stroke-dasharray="347.8 364.4" stroke-dashoffset="0"><title id="summaryChartOffDescription"></title></circle>
+              <circle id="summaryChartW02Circle" cx="80" cy="80" r="58" fill="transparent" stroke="var(--w02-color)" stroke-width="22" stroke-dasharray="16.5 364.4" stroke-dashoffset="-347.8"><title id="summaryChartW02Description"></title></circle>
             </svg>
             <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
               <span id="summaryChartTotal" style="font-size: 20px; font-weight: 900; color: var(--text-primary);">287</span>
               <span id="summaryChartCenterLabel" style="font-size: 9.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Total Staff</span>
             </span>
           </span>
-        </a>
+          <dialog id="summaryChartLegend" aria-labelledby="summaryChartLegendTitle">
+            <form method="dialog">
+              <div class="sheet-header">
+                <h2 class="sheet-title" id="summaryChartLegendTitle">Shift Legend</h2>
+                <button type="submit" class="sheet-close-btn" aria-label="Close legend">
+                  <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+              </div>
+              <ul>
+                <li><span>Off Day</span><strong id="summaryLegendOff"></strong></li>
+                <li><span>W02 · Regular Day</span><strong id="summaryLegendW02"></strong></li>
+              </ul>
+            </form>
+          </dialog>
+        </section>
 
         <div class="summary-table-card">
           <div class="summary-table-hdr">
@@ -931,7 +981,7 @@
             <button type="button" class="icon-btn-ghost" onclick="switchView('view-no-work-summary')" aria-label="Back">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
-            <h1 tabindex="-1" style="font-size: 18px; font-weight: 800; color: #ffffff; margin: 0;">No Work Employee Detail</h1>
+            <h1 tabindex="-1">No Work Employee Detail</h1>
           </div>
         </div>
       </div>
@@ -947,7 +997,7 @@
             <button type="button" class="icon-btn-ghost" onclick="switchView('view-ot-plan-summary', true)" aria-label="Back">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
-            <h1 tabindex="-1" style="font-size: 18px; font-weight: 800; color: #ffffff; margin: 0;">OT Plan Employee Detail</h1>
+            <h1 tabindex="-1">OT Plan Employee Detail</h1>
           </div>
         </div>
       </div>
@@ -963,7 +1013,7 @@
             <button type="button" class="icon-btn-ghost" onclick="switchView('view-leave-summary', true)" aria-label="Back">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
-            <h1 tabindex="-1" style="font-size: 18px; font-weight: 800; color: #ffffff; margin: 0;">Leave Employee Detail</h1>
+            <h1 tabindex="-1">Leave Employee Detail</h1>
           </div>
         </div>
       </div>
@@ -1328,27 +1378,6 @@
     const shiftsById = new Map(shiftsMaster.map(shift => [shift.id, shift]));
     const planningStaffById = new Map(staffDatabase.map(employee => [employee.id, employee]));
 
-    const summaryRowsByMonth = {
-      '2026-09': [
-        { shift: 'N/A', shiftType: 'W02', jobTitle: 'ACCOUNT EXECUTIVE', department: 'Finance', branch: 'HQ', section: 'Accounts', costCenter: 'Management', headcount: 3 },
-        { shift: 'N/A', shiftType: 'W02', jobTitle: 'BARTENDER', department: 'Food & Beverage', branch: 'TS', section: 'Frontline', costCenter: 'Operations', headcount: 1 },
-        { shift: 'N/A', shiftType: 'W02', jobTitle: 'PRODUCTION OPERATOR', department: 'Operations', branch: 'MV', section: 'Production', costCenter: 'Operations', headcount: 4 },
-        { shift: 'N/A', shiftType: 'W02', jobTitle: 'QUALITY CHECKER', department: 'Quality', branch: 'SP', section: 'Quality Assurance', costCenter: 'Operations', headcount: 2 },
-        { shift: 'N/A', shiftType: 'W02', jobTitle: 'OPERATION DIRECTOR', department: 'Operations', branch: 'HQ', section: 'Production', costCenter: 'Management', headcount: 1 },
-        { shift: 'N/A', shiftType: 'W02', jobTitle: 'CLEANING SPECIALIST', department: 'Facilities', branch: 'HQ', section: 'Support', costCenter: 'Corporate Services', headcount: 2 },
-        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'PRODUCTION OPERATOR', department: 'Operations', branch: 'MV', section: 'Production', costCenter: 'Operations', headcount: 180 },
-        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'SENIOR BARISTA', department: 'Food & Beverage', branch: 'TS', section: 'Frontline', costCenter: 'Operations', headcount: 35 },
-        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'HR EXECUTIVE', department: 'Human Resource', branch: 'HQ', section: 'Human Resource', costCenter: 'Corporate Services', headcount: 12 },
-        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'ACCOUNT EXECUTIVE', department: 'Finance', branch: 'MV', section: 'Accounts', costCenter: 'Management', headcount: 15 },
-        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'WAREHOUSE ASSISTANT', department: 'Logistics', branch: 'SP', section: 'Warehouse', costCenter: 'Operations', headcount: 32 }
-      ]
-    };
-
-    const summaryEmployeeData = [
-      { id: '000008', name: 'Aqilah Antasha', shiftType: 'W02', jobTitle: 'ACCOUNT EXECUTIVE', department: 'Finance', branch: 'HQ', section: 'Accounts', costCenter: 'Management' },
-      { id: '000009', name: 'Chan Mee Ling', shiftType: 'W02', jobTitle: 'ACCOUNT EXECUTIVE', department: 'Finance', branch: 'HQ', section: 'Accounts', costCenter: 'Management' },
-      { id: '000100', name: 'Loh Siew Hong', shiftType: 'W02', jobTitle: 'ACCOUNT EXECUTIVE', department: 'Finance', branch: 'HQ', section: 'Accounts', costCenter: 'Management' }
-    ];
     const summaryGroupFields = ['shiftType', 'jobTitle', 'department', 'branch', 'section', 'costCenter'];
     let selectedSummaryRow = null;
     let summaryChartRefreshTimer;
@@ -1406,6 +1435,8 @@
       updateSummaryChartTotal(total, animateChart);
       document.getElementById('summaryChartOffDescription').textContent = `Off day, ${offTotal} staff (${offPercent.toFixed(1)}%)`;
       document.getElementById('summaryChartW02Description').textContent = `W02 regular day, ${w02Total} staff (${w02Percent.toFixed(1)}%)`;
+      document.getElementById('summaryLegendOff').textContent = `${offTotal} staff (${offPercent.toFixed(1)}%)`;
+      document.getElementById('summaryLegendW02').textContent = `${w02Total} staff (${w02Percent.toFixed(1)}%)`;
       const offCircle = document.getElementById('summaryChartOffCircle');
       const w02Circle = document.getElementById('summaryChartW02Circle');
       const drawChart = () => {
@@ -1421,7 +1452,7 @@
         }
       };
       const chartCard = document.getElementById('summaryChartCard');
-      chartCard.href = HistoryRecordPage.href('headcount', shiftHeadcountKey(dateKey, selectedSummaryRow ?? filteredRows[0]));
+      document.getElementById('summaryChartLink').href = HistoryRecordPage.href('headcount', shiftHeadcountKey(dateKey, selectedSummaryRow ?? filteredRows[0]));
       if (animateChart && chartCard) {
         chartCard.classList.remove('is-refreshing');
         chartCard.dataset.refreshCount = `${Number(chartCard.dataset.refreshCount || 0) + 1}`;
@@ -1476,6 +1507,16 @@
 
     // Initialization on DOM Load
     document.addEventListener('DOMContentLoaded', () => {
+      const legendButton = document.getElementById('summaryChartInfoButton');
+      const legend = document.getElementById('summaryChartLegend');
+      legendButton.addEventListener('click', () => {
+        legend.showModal();
+        legendButton.setAttribute('aria-expanded', 'true');
+      });
+      legend.addEventListener('close', () => legendButton.setAttribute('aria-expanded', 'false'));
+      legend.addEventListener('click', event => {
+        if (event.target === legend) legend.close();
+      });
       refreshPlanningView();
       HistoryRecordPage.register((kind, id) => kind === 'headcount' && renderShiftHeadcountDetails(id));
       document.getElementById('filterModal').addEventListener('keydown', event => {
@@ -1491,10 +1532,8 @@
       const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
       const formatted = currentDate.toLocaleDateString('en-GB', options);
       document.getElementById('currentDateDisplay').textContent = formatted;
-      const copyTitleEl = document.getElementById('copyBannerTitle');
-      if (copyTitleEl) copyTitleEl.textContent = `Copy from ${formatted}`;
+      document.getElementById('copySourceDateTitle').textContent = `Copy from ${formatted}`;
       document.getElementById('reviewApplyDate').textContent = formatted;
-      document.getElementById('copySourceDateTitle').textContent = formatted;
       updateFilterTextDisplay();
     }
 
@@ -1605,13 +1644,15 @@
         const isEligible = currentSelectionMode === 'copy_dates' || emp.eligibleForW02;
         const currentShift = rosterShift(emp, dayKey);
         const card = document.createElement('label');
-        card.className = `staff-card history-card-item ${isEligible ? 'theme-green' : 'theme-slate disabled'}`;
+        const dayTheme = currentShift.dayType === 'Rest day' ? 'theme-slate' : 'theme-green';
+        card.className = `staff-card history-card-item ${dayTheme}`;
+        card.classList.toggle('disabled', !isEligible);
         card.classList.toggle('selected', isEligible && emp.selected);
         card.dataset.staffId = emp.id;
         card.innerHTML = `
-          <span class="staff-card-top attendance-record-top history-card-header">
+          <span class="staff-card-top attendance-record-top history-card-header" title="${currentShift.dayType}">
             <span class="staff-select-control">
-              <input type="checkbox" class="staff-verify-checkbox" aria-labelledby="planName-${emp.id}">
+              <input type="checkbox" class="staff-verify-checkbox" aria-labelledby="planName-${emp.id}" aria-description="${currentShift.dayType}">
               <span class="staff-verify-box" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
             </span>
             <span class="staff-identity">
@@ -1619,10 +1660,9 @@
               <span class="staff-job-title">${emp.dept}</span>
             </span>
           </span>
-          <span class="staff-card-summary-panel history-card-details shift-plan-staff-details">
+          <span class="staff-card-summary-panel history-card-details">
             <span class="staff-card-detail"><span>Current Shift</span><strong>${currentShift.id}</strong></span>
             <span class="staff-card-detail"><span>Shift Group</span><strong>${emp.group}</strong></span>
-            <span class="staff-card-detail"><span>Day Type</span><strong>${currentShift?.dayType || '—'}</strong></span>
           </span>
         `;
         const checkbox = card.querySelector('input');
@@ -1931,14 +1971,11 @@
         currentDate = date;
         switchMainTab('summary');
       }
-      const employees = row ? summaryEmployeeData.filter(employee =>
-        summaryGroupFields.every(field => employee[field] === row[field])
-      ) : [];
       return document.getElementById('headcountDetailPage').render({
+        date,
         jobTitle: row ? row.jobTitle.replace(/\b[A-Z]{3,}\b/g, word => word[0] + word.slice(1).toLowerCase()) : '—',
         shift: row?.shift ?? '—',
-        headcount: row?.headcount ?? 0,
-        employees
+        employees: row?.employees ?? []
       });
     }
 
@@ -2000,6 +2037,44 @@
       { name: "KAVITHA RAMASAMY", id: "620980", jobTitle: "Quality Checker" },
       { name: "SURESH BABU", id: "621004", jobTitle: "Cleaning Specialist" }
     ];
+
+    // September demo only. Build the summary and drill-down from the same rosters.
+    const w02Accounts = [
+      { id: '000008', name: 'Aqilah Antasha' },
+      { id: '000009', name: 'Chan Mee Ling' },
+      { id: '000100', name: 'Loh Siew Hong' }
+    ];
+    const offDayOperators = noWorkEmployeeDataset.filter(employee => employee.jobTitle === 'Production Operator');
+    let demoEmployeeIndex = 0;
+    function demoSummaryEmployees(count, known = []) {
+      const givenNames = ['Amir', 'Priya', 'Mei Ling', 'Daniel', 'Nadia', 'Wei Jian', 'Asha', 'Ravi', 'Hana', 'Kiran',
+        'Sara', 'Arun', 'Lina', 'Jason', 'Nina', 'Anil', 'Maya', 'Ryan', 'Sofia', 'Aaron'];
+      const surnames = ['Tan', 'Kumar', 'Lim', 'Lee', 'Singh', 'Ng', 'Chan', 'Rajan', 'Wong', 'Das', 'Teo', 'Shah', 'Goh', 'Rao', 'Ong'];
+      const employees = [...known];
+      while (employees.length < count) {
+        const index = demoEmployeeIndex++;
+        const surname = surnames[(index + Math.floor(index / givenNames.length)) % surnames.length];
+        const name = givenNames[index % givenNames.length] + ' ' + surname;
+        employees.push({ id: 'DEMO' + String(index + 1).padStart(3, '0'), name });
+      }
+      return employees;
+    }
+
+    const summaryRowsByMonth = {
+      '2026-09': [
+        { shift: 'N/A', shiftType: 'W02', jobTitle: 'ACCOUNT EXECUTIVE', department: 'Finance', branch: 'HQ', section: 'Accounts', costCenter: 'Management', employees: w02Accounts },
+        { shift: 'N/A', shiftType: 'W02', jobTitle: 'BARTENDER', department: 'Food & Beverage', branch: 'TS', section: 'Frontline', costCenter: 'Operations', employees: demoSummaryEmployees(1) },
+        { shift: 'N/A', shiftType: 'W02', jobTitle: 'PRODUCTION OPERATOR', department: 'Operations', branch: 'MV', section: 'Production', costCenter: 'Operations', employees: demoSummaryEmployees(4) },
+        { shift: 'N/A', shiftType: 'W02', jobTitle: 'QUALITY CHECKER', department: 'Quality', branch: 'SP', section: 'Quality Assurance', costCenter: 'Operations', employees: demoSummaryEmployees(2) },
+        { shift: 'N/A', shiftType: 'W02', jobTitle: 'OPERATION DIRECTOR', department: 'Operations', branch: 'HQ', section: 'Production', costCenter: 'Management', employees: demoSummaryEmployees(1) },
+        { shift: 'N/A', shiftType: 'W02', jobTitle: 'CLEANING SPECIALIST', department: 'Facilities', branch: 'HQ', section: 'Support', costCenter: 'Corporate Services', employees: demoSummaryEmployees(2) },
+        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'PRODUCTION OPERATOR', department: 'Operations', branch: 'MV', section: 'Production', costCenter: 'Operations', employees: demoSummaryEmployees(180, offDayOperators) },
+        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'SENIOR BARISTA', department: 'Food & Beverage', branch: 'TS', section: 'Frontline', costCenter: 'Operations', employees: demoSummaryEmployees(35) },
+        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'HR EXECUTIVE', department: 'Human Resource', branch: 'HQ', section: 'Human Resource', costCenter: 'Corporate Services', employees: demoSummaryEmployees(12) },
+        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'ACCOUNT EXECUTIVE', department: 'Finance', branch: 'MV', section: 'Accounts', costCenter: 'Management', employees: demoSummaryEmployees(15) },
+        { shift: 'OFF DAY', shiftType: 'OFF', jobTitle: 'WAREHOUSE ASSISTANT', department: 'Logistics', branch: 'SP', section: 'Warehouse', costCenter: 'Operations', employees: demoSummaryEmployees(32) }
+      ].map(row => ({ ...row, headcount: row.employees.length }))
+    };
 
     const otPlanEmployeeDataset = [
       { name: "Raju Kumar", id: "000016", jobTitle: "ACCOUNT EXECUTIVE", hours: "1.00" },
@@ -2203,7 +2278,7 @@
       const view = document.getElementById('view-work-shift-detail');
       const detail = view.querySelector('work-shift-employee-detail');
       const roster = employees ?? (headcount <= 3 ? workShiftEmployeeDataset.slice(0, headcount) : workShiftEmployeeDataset);
-      detail.render({ shift, headcount, scheduledHours, workHours, employees: roster });
+      detail.render({ date: currentDate, shift, headcount, scheduledHours, workHours, employees: roster });
       switchView(view.id);
       detail.scrollTop = 0;
       view.querySelector('h1').focus({ preventScroll: true });
@@ -2212,7 +2287,7 @@
     function openNoWorkDetail(shift, headcount, employees = noWorkEmployeeDataset) {
       const view = document.getElementById('view-no-work-detail');
       const detail = view.querySelector('no-work-employee-detail');
-      detail.render({ shift, headcount, employees });
+      detail.render({ date: currentDate, shift, headcount, employees });
       switchView(view.id);
       detail.scrollTop = 0;
       view.querySelector('h1').focus({ preventScroll: true });

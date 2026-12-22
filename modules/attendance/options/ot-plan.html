@@ -9,8 +9,8 @@
   <script src="../../../js/components.js"></script>
   <script src="../../../js/calendar-month.js" defer></script>
   <script src="../../../js/attendance/planning-calendar.js" defer></script>
-  <script src="../../../js/attendance/work-shift-summary.js" defer></script>
-  <script src="../../../js/attendance/planning-headcount-details.js" defer></script>
+  <script src="../../../js/attendance/work-shift-summary.js?v=6" defer></script>
+  <script src="../../../js/attendance/planning-headcount-details.js?v=4" defer></script>
   <script src="../../../js/app.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="../../../css/theme.css">
   <link rel="stylesheet" href="../../../css/app.css">
   <link rel="stylesheet" href="../../../css/detail-popout.css">
-  <link rel="stylesheet" href="../../../css/attendance-planning.css">
+  <link rel="stylesheet" href="../../../css/attendance-planning.css?v=4">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background-color: var(--bg-page); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-primary); padding: 20px 0; }
@@ -504,7 +504,7 @@
 
   </style>
   <link rel="stylesheet" href="../../../css/form-section-headings.css">
-  <link rel="stylesheet" href="../../../css/attendance-work-shift-summary.css">
+  <link rel="stylesheet" href="../../../css/attendance-work-shift-summary.css?v=6">
 </head>
 <body>
   <preview-top-bar active-page="attendance"></preview-top-bar>
@@ -787,7 +787,7 @@
             <button type="button" class="icon-btn-ghost" onclick="switchView('view-no-work-summary')" aria-label="Back">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
-            <h1 tabindex="-1" style="font-size: 18px; font-weight: 800; color: #ffffff; margin: 0;">No Work Employee Detail</h1>
+            <h1 tabindex="-1">No Work Employee Detail</h1>
           </div>
         </div>
       </div>
@@ -803,7 +803,7 @@
             <button type="button" class="icon-btn-ghost" onclick="switchView(otDetailSummaryView, true)" aria-label="Back">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
-            <h1 tabindex="-1" style="font-size: 18px; font-weight: 800; color: #ffffff; margin: 0;">OT Plan Employee Detail</h1>
+            <h1 tabindex="-1">OT Plan Employee Detail</h1>
           </div>
         </div>
       </div>
@@ -819,7 +819,7 @@
             <button type="button" class="icon-btn-ghost" onclick="switchView('view-leave-summary', true)" aria-label="Back">
               <i class="fa-solid fa-chevron-left"></i>
             </button>
-            <h1 tabindex="-1" style="font-size: 18px; font-weight: 800; color: #ffffff; margin: 0;">Leave Employee Detail</h1>
+            <h1 tabindex="-1">Leave Employee Detail</h1>
           </div>
         </div>
       </div>
@@ -1774,6 +1774,7 @@
       const titles = new Set(employees.map(employee => employee.dept));
       const shifts = new Set(employees.map(employee => employee.currentShift));
       return document.getElementById('headcountDetailPage').render({
+        date: currentDate,
         jobTitle: title === 'all' ? (titles.size === 1 ? employees[0].dept : 'All job titles') : title,
         shift: [...shifts].join(', ') || '—',
         employees
@@ -1912,7 +1913,7 @@
       const view = document.getElementById('view-work-shift-detail');
       const detail = view.querySelector('work-shift-employee-detail');
       const roster = employees ?? (headcount <= 3 ? workShiftEmployeeDataset.slice(0, headcount) : workShiftEmployeeDataset);
-      detail.render({ shift, headcount, scheduledHours, workHours, employees: roster });
+      detail.render({ date: selectedCalendarDate, shift, headcount, scheduledHours, workHours, employees: roster });
       switchView(view.id);
       detail.scrollTop = 0;
       view.querySelector('h1').focus({ preventScroll: true });
@@ -1921,7 +1922,7 @@
     function openNoWorkDetail(shift, headcount, employees = noWorkEmployeeDataset) {
       const view = document.getElementById('view-no-work-detail');
       const detail = view.querySelector('no-work-employee-detail');
-      detail.render({ shift, headcount, employees });
+      detail.render({ date: selectedCalendarDate, shift, headcount, employees });
       switchView(view.id);
       detail.scrollTop = 0;
       view.querySelector('h1').focus({ preventScroll: true });

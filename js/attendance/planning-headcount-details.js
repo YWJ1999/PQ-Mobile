@@ -20,15 +20,17 @@ customElements.define('planning-headcount-details', class extends HTMLElement {
                 aria-haspopup="dialog" aria-controls="headcountFilterDialog" aria-expanded="false">
           <span class="planning-filter-copy">
             <span class="enterprise-toast-label">Current filter</span>
-            <span class="enterprise-toast-value" hidden><span id="headcountFilterText"></span></span>
+            <span class="enterprise-toast-value"><span id="headcountFilterText"></span></span>
           </span>
           <span class="enterprise-toast-btn filter-trigger-btn" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
         </button>
-        <dl class="history-card-item record-summary-card planning-detail-facts headcount-facts">
-          <div><dt>Job title</dt><dd id="headcountDetailJobTitle"></dd></div>
-          <div><dt>Shift</dt><dd id="headcountDetailShift"></dd></div>
-          <div><dt>Headcount</dt><dd id="headcountDetailCount"></dd></div>
-        </dl>
+        <section class="history-card-item record-summary-card headcount-facts">
+          <header></header>
+          <dl class="planning-detail-facts">
+            <div><dt>Job title</dt><dd id="headcountDetailJobTitle"></dd></div>
+            <div><dt>Headcount</dt><dd id="headcountDetailCount"></dd></div>
+          </dl>
+        </section>
         <div class="summary-table-card">
           <table class="planning-detail-table headcount-employee-table" id="headcountEmployeeTable" aria-label="Employees in this headcount">
             <thead><tr><th scope="col">Emp No.</th><th scope="col">Name</th></tr></thead>
@@ -41,15 +43,17 @@ customElements.define('planning-headcount-details', class extends HTMLElement {
         <form method="dialog">
           <div class="sheet-header">
             <h2 class="sheet-title" id="headcountFilterTitle">Filter</h2>
+            <button type="reset">Reset</button>
             <button type="button" class="sheet-close-btn" aria-label="Close filter"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
           </div>
           <div class="sheet-body">
-            <label for="headcountFilterKeyword">Employee name or ID</label>
-            <input type="search" id="headcountFilterKeyword" autocomplete="off" enterkeyhint="search" autofocus>
+            <div>
+              <label for="headcountFilterKeyword">Employee name or ID</label>
+              <input type="search" id="headcountFilterKeyword" autocomplete="off" enterkeyhint="search" autofocus>
+            </div>
           </div>
           <div class="sheet-footer">
-            <button type="reset" class="btn-secondary">Reset</button>
-            <button type="submit" class="btn-primary">Apply filter</button>
+            <button type="submit" class="btn-primary">Apply Filter</button>
           </div>
         </form>
       </dialog>`;
@@ -76,11 +80,13 @@ customElements.define('planning-headcount-details', class extends HTMLElement {
     if (this.hidden) this.querySelector('dialog[open]')?.close();
   }
 
-  render({ jobTitle, shift, employees, headcount = employees.length }) {
+  render({ date, jobTitle, shift, employees, headcount = employees.length }) {
     this.employees = employees;
     this.headcount = headcount;
+    const title = shiftDetailTitle(date, shift, 'fa-calendar-days');
+    title.querySelector('[data-shift]').id = 'headcountDetailShift';
+    this.querySelector('.headcount-facts header').replaceChildren(title);
     this.querySelector('#headcountDetailJobTitle').textContent = jobTitle;
-    this.querySelector('#headcountDetailShift').textContent = shift;
     this.querySelector('#headcountFilterButton').disabled = employees.length === 0;
     this.filterEmployees('');
     return this;
@@ -101,9 +107,7 @@ customElements.define('planning-headcount-details', class extends HTMLElement {
     const empty = this.querySelector('#headcountEmpty');
     empty.hidden = employees.length > 0;
     empty.textContent = missingRoster ? 'Employee details are unavailable for this group.' : 'No employees match this selection.';
-    const text = this.querySelector('#headcountFilterText');
-    text.textContent = this.keyword;
-    text.parentElement.hidden = !this.keyword;
+    this.querySelector('#headcountFilterText').textContent = this.keyword || 'All Staff';
     this.querySelector('#headcountFilterButton').classList.toggle('has-filters', Boolean(this.keyword));
   }
 });

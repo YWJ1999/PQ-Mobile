@@ -21,8 +21,9 @@ function totalLeaveDays({ leaveDays, employees, headcount }) {
   return roster.reduce((sum, employee) => sum + parseShiftNumber(employee.leaveDay), 0);
 }
 
-function formatShiftSummaryDate(date) {
+function formatShiftSummaryDate(date, includeWeekday = false) {
   return date.toLocaleDateString('en-GB', {
+    weekday: includeWeekday ? 'short' : undefined,
     day: '2-digit', month: 'short', year: 'numeric'
   }).replace('Sept', 'Sep');
 }
@@ -53,7 +54,7 @@ function shiftEmployeeButton(record, onSelect) {
   return button;
 }
 
-function appendShiftHeadcountRow(body, record, label, description, onSelect, plannedHours) {
+function appendShiftHeadcountRow(body, record, label, description, onSelect) {
   const row = body.insertRow();
   const heading = document.createElement('th');
   heading.scope = 'row';
@@ -64,61 +65,47 @@ function appendShiftHeadcountRow(body, record, label, description, onSelect, pla
   button.className = 'shift-headcount-button';
   button.textContent = record.headcount.toLocaleString('en-GB');
   row.insertCell().append(button);
-  let actionLabel = `View employees for ${description}, headcount ${button.textContent}`;
-  if (plannedHours !== undefined) {
-    row.insertCell().textContent = plannedHours;
-    actionLabel += `, ${plannedHours} planned hours`;
-  }
-  button.setAttribute('aria-label', actionLabel);
+  button.setAttribute('aria-label', `View employees for ${description}, headcount ${button.textContent}`);
   return button;
 }
 
 function workShiftMetrics(record, includeHeadcount = true) {
-  const metrics = document.createElement('span');
-  metrics.className = 'work-shift-metrics';
   const fields = [
     ['Scheduled hours', 'scheduled', formatShiftDuration(record.scheduledHours)],
     ['Work hours', 'worked', formatShiftDuration(record.workHours)]
   ];
   if (includeHeadcount) fields.unshift(['Headcount', 'headcount', record.headcount ?? '—']);
+  return shiftMetrics(fields);
+}
+
+function shiftMetrics(fields) {
+  const metrics = document.createElement('span');
+  metrics.className = 'work-shift-metrics';
   for (const [label, key, value] of fields) {
     const field = document.createElement('span');
     const caption = document.createElement('span');
     caption.className = 'work-shift-label';
     caption.textContent = label;
-    const number = document.createElement('strong');
-    number.dataset[key] = '';
-    number.textContent = value;
-    field.append(caption, number);
+    const content = document.createElement('strong');
+    content.dataset[key] = '';
+    content.textContent = value;
+    field.append(caption, content);
     metrics.append(field);
   }
   return metrics;
 }
 
 class AttendanceShiftSummary extends HTMLElement {
-  render({ date, scope = {}, records, onSelect }) {
+  render({ date, records, onSelect }) {
     this.innerHTML = `
-      <section class="record-summary-card work-shift-context" aria-label="Date and organization">
-        <div class="work-shift-context-top">
-          <div>
-            <span class="work-shift-label">Date</span>
-            <strong class="work-shift-date"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span data-date></span></strong>
-          </div>
-          <span class="work-shift-count"></span>
-        </div>
-        <dl class="work-shift-scope">
-          <div><dt>Company</dt><dd data-company></dd></div>
-          <div><dt>Section</dt><dd data-section></dd></div>
-          <div><dt>Cost center</dt><dd data-cost-center></dd></div>
-        </dl>
+      <section class="work-shift-date-bar" aria-label="Date and record count">
+        <strong class="work-shift-date"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span data-date></span></strong>
+        <span class="work-shift-count"></span>
       </section>
       <div class="work-shift-records"></div>`;
 
-    this.querySelector('[data-date]').textContent = formatShiftSummaryDate(date);
+    this.querySelector('[data-date]').textContent = formatShiftSummaryDate(date, true);
     this.querySelector('.work-shift-count').textContent = PeopleHcmRecordSummary.formatCount(records.length).toLowerCase();
-    this.querySelector('[data-company]').textContent = scope.company || 'All companies';
-    this.querySelector('[data-section]').textContent = scope.section || 'All sections';
-    this.querySelector('[data-cost-center]').textContent = scope.costCenter || 'All cost centers';
 
     const list = this.querySelector('.work-shift-records');
     if (records.length) {
@@ -141,7 +128,6 @@ class WorkShiftSummary extends AttendanceShiftSummary {
         <span class="history-time-row work-shift-card-header">
           <i class="fa-regular fa-clock" aria-hidden="true"></i>
           <strong></strong>
-          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
         </span>`;
       card.querySelector('.work-shift-card-header strong').textContent = workShiftDisplayName(record.shift);
       card.append(workShiftMetrics(record));
@@ -204,21 +190,33 @@ function shiftTypeLabel(type) {
   return type.toLowerCase().replace(/\bot\b|\b[a-z]/g, word => word.toUpperCase());
 }
 
+function summaryShiftLabel(shift) {
+  const code = shift?.trim().replace(/(\d)\s*W$/i, '$1(W)');
+  return workShiftDisplayName(code).replace(/\s*–\s*/g, '–');
+}
+
 class GroupedShiftSummary extends HTMLElement {
   render({ date, records, totalHeadcount, onSelect }) {
     const typeField = this.constructor.typeField;
     const hasHours = typeField === 'otType';
-    const category = hasHours ? 'OT' : 'Leave';
-    this.selectedButton = null;
-    this.innerHTML = `
-      <dl class="history-card-item record-summary-card shift-headcount-overview" aria-label="${category} totals">
-        <div><dt class="work-shift-label">Date</dt><dd data-date></dd></div>
-        <div><dt class="work-shift-label">Total headcount</dt><dd data-headcount></dd></div>
-        ${hasHours ? '<div><dt class="work-shift-label">Total planned hours</dt><dd data-planned-hours></dd></div>' : ''}
-      </dl>
-      <div class="work-shift-records"></div>`;
     const { shifts, headcount, plannedHours } = groupShiftRecordsByType(records, typeField);
-    this.querySelector('[data-date]').textContent = formatShiftSummaryDate(date);
+    this.selectedButton = null;
+    const overview = hasHours ? `
+      <section class="record-summary-card ot-plan-overview" aria-label="OT totals">
+        <div class="ot-plan-date-row">
+          <strong class="work-shift-date"><i class="fa-regular fa-calendar-days" aria-hidden="true"></i><span data-date></span></strong>
+        </div>
+        <dl class="shift-headcount-overview">
+          <div><dt class="work-shift-label">Total headcount</dt><dd data-headcount></dd></div>
+          <div><dt class="work-shift-label">Planned OT hours</dt><dd data-planned-hours></dd></div>
+        </dl>
+      </section>` : `
+      <section class="work-shift-date-bar leave-summary-overview" aria-label="Leave totals">
+        <strong class="work-shift-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><span data-date></span></strong>
+        <div class="leave-summary-count"><strong data-headcount></strong><span>Total headcount</span></div>
+      </section>`;
+    this.innerHTML = `${overview}<div class="work-shift-records"></div>`;
+    this.querySelector('[data-date]').textContent = formatShiftSummaryDate(date, true);
     this.querySelector('[data-headcount]').textContent = (totalHeadcount ?? headcount).toLocaleString('en-GB');
     if (hasHours) this.querySelector('[data-planned-hours]').textContent = formatShiftDuration(plannedHours);
 
@@ -232,30 +230,20 @@ class GroupedShiftSummary extends HTMLElement {
       onSelect(record);
     };
     for (const [shift, types] of shifts) {
-      const card = document.createElement('details');
-      card.className = 'history-card-item shift-table-card shift-type-group';
-      card.open = true;
-      card.innerHTML = `
-        <summary class="history-time-row work-shift-card-header">
-          <i class="fa-regular fa-clock" aria-hidden="true"></i><strong></strong>
-          <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-        </summary>
-        <table class="shift-headcount-table">
-          <thead><tr>
-            <th scope="col">${category} type</th><th scope="col">Headcount</th>
-            ${hasHours ? '<th scope="col">Planned hours</th>' : ''}
-          </tr></thead>
-          <tbody></tbody>
-        </table>`;
-      card.querySelector('summary strong').textContent = `Shift · ${shift}`;
-      card.querySelector('table').setAttribute('aria-label', `${category} headcount${hasHours ? ' and planned hours' : ''} for shift ${shift}`);
-      const body = card.querySelector('tbody');
-      for (const entry of types.values()) {
-        const label = shiftTypeLabel(entry[typeField]);
-        const hours = hasHours ? formatShiftDuration(entry.hours) : undefined;
-        appendShiftHeadcountRow(body, entry, label, `${label}, shift ${shift}`, selectRecord, hours);
+      const shiftLabel = summaryShiftLabel(shift);
+      for (const record of types.values()) {
+        const card = shiftEmployeeButton(record, selectRecord);
+        card.className = 'history-card-item work-shift-card';
+        card.innerHTML = '<span class="history-time-row work-shift-card-header"><strong></strong></span>';
+        card.querySelector('strong').textContent = shiftTypeLabel(record[typeField]);
+        const fields = [
+          ['Shift', 'shift', shiftLabel],
+          ['Headcount', 'headcount', record.headcount.toLocaleString('en-GB')]
+        ];
+        if (hasHours) fields.push(['Planned hours', 'plannedHours', formatShiftDuration(record.hours)]);
+        card.append(shiftMetrics(fields));
+        list.append(card);
       }
-      list.append(card);
     }
   }
 }
@@ -268,18 +256,25 @@ class OtPlanSummary extends GroupedShiftSummary {
   static typeField = 'otType';
 }
 
+function shiftDetailTitle(date, shiftLabel, calendarIcon = 'fa-calendar') {
+  const title = document.createElement('h2');
+  title.className = 'work-shift-detail-title';
+  title.innerHTML = `
+    <span><i class="fa-regular ${calendarIcon}" aria-hidden="true"></i><span data-date></span></span>
+    <span><i class="fa-regular fa-clock" aria-hidden="true"></i><span data-shift></span></span>`;
+  title.querySelector('[data-date]').textContent = formatShiftSummaryDate(date, true);
+  title.querySelector('[data-shift]').textContent = shiftLabel;
+  return title;
+}
+
 class WorkShiftEmployeeDetail extends HTMLElement {
   render(record) {
     this.innerHTML = `
-      <section class="record-summary-card work-shift-overview" aria-label="Shift totals">
-        <h2 class="work-shift-detail-title"><i class="fa-regular fa-clock" aria-hidden="true"></i><span></span></h2>
-      </section>
-      <section class="work-shift-roster">
-        <h2>Employees</h2>
+      <section class="record-summary-card work-shift-overview" aria-label="Shift totals"></section>
+      <section class="work-shift-roster" aria-label="Employees">
         <div class="work-shift-employee-list"></div>
       </section>`;
-    this.querySelector('.work-shift-detail-title span').textContent = `Shift · ${workShiftDisplayName(record.shift)}`;
-    this.querySelector('.work-shift-overview').append(workShiftMetrics(record));
+    this.querySelector('.work-shift-overview').append(shiftDetailTitle(record.date, workShiftDisplayName(record.shift)), workShiftMetrics(record));
 
     const list = this.querySelector('.work-shift-employee-list');
     for (const employee of record.employees ?? []) {
@@ -301,14 +296,22 @@ class WorkShiftEmployeeDetail extends HTMLElement {
 }
 
 class NoWorkEmployeeDetail extends HTMLElement {
-  render({ shift, headcount, employees }) {
+  render({ date, shift, headcount, employees }) {
     this.innerHTML = `
-      <dl class="history-card-item record-summary-card shift-headcount-overview no-work-detail-overview" aria-label="Shift totals">
-        <div><dt class="work-shift-label">Shift</dt><dd data-shift></dd></div>
-        <div><dt class="work-shift-label">Total headcount</dt><dd data-headcount></dd></div>
-      </dl>
+      <section class="no-work-overview" aria-label="Shift summary">
+        <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
+        <div class="no-work-date">
+          <strong data-date></strong>
+          <span data-shift></span>
+        </div>
+        <div class="no-work-count">
+          <strong data-headcount></strong>
+          <span>${recordCountUnit(headcount, 'Employee')}</span>
+        </div>
+      </section>
       <div class="history-card-item shift-table-card no-work-table-card"></div>`;
     const shiftLabel = shift?.trim();
+    this.querySelector('[data-date]').textContent = formatShiftSummaryDate(date, true);
     this.querySelector('[data-shift]').textContent = shiftLabel?.toLowerCase() === 'no work' ? '—' : workShiftDisplayName(shiftLabel);
     this.querySelector('[data-headcount]').textContent = headcount?.toLocaleString('en-GB') ?? '—';
 
@@ -337,27 +340,24 @@ class NoWorkEmployeeDetail extends HTMLElement {
 }
 
 class ShiftTypeEmployeeDetail extends HTMLElement {
-  renderDetail({ date, shift, headcount, employees }, { type, column, employeeField, total, totalAttribute }) {
-    this.innerHTML = `
-      <section class="history-card-item record-summary-card shift-employee-overview" aria-label="${column} summary">
-        <h2 class="history-time-row"></h2>
-        <p class="shift-employee-context">
-          <span><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> <span data-date></span></span>
-          <span>Shift <span data-shift></span></span>
-        </p>
-        <dl class="shift-headcount-overview">
-          <div><dt class="work-shift-label">Total headcount</dt><dd data-headcount></dd></div>
-          <div><dt class="work-shift-label">Total ${column.toLowerCase()}</dt><dd ${totalAttribute}></dd></div>
-        </dl>
-      </section>
-      <div class="history-card-item shift-table-card"></div>`;
-    this.querySelector('h2').textContent = shiftTypeLabel(type?.trim() || '—');
-    this.querySelector('[data-date]').textContent = formatShiftSummaryDate(date);
-    this.querySelector('[data-shift]').textContent = shift?.trim() || '—';
-    this.querySelector('[data-headcount]').textContent = headcount?.toLocaleString('en-GB') ?? '—';
-    this.querySelector(`[${totalAttribute}]`).textContent = formatShiftDuration(total);
+  renderOverview({ date, shift, headcount }, typeMetric, totalMetric) {
+    this.innerHTML = '<section class="history-card-item work-shift-overview"></section>';
+    const overview = this.querySelector('.work-shift-overview');
+    overview.setAttribute('aria-label', totalMetric[0] + ' summary');
+    overview.append(
+      shiftDetailTitle(date, summaryShiftLabel(shift), 'fa-calendar-days'),
+      shiftMetrics([
+        typeMetric,
+        ['Headcount', 'headcount', headcount?.toLocaleString('en-GB') ?? '—'],
+        totalMetric
+      ])
+    );
+  }
 
-    const roster = this.querySelector('.shift-table-card');
+  renderRoster(employees, column, employeeField) {
+    const roster = document.createElement('div');
+    roster.className = 'history-card-item shift-table-card';
+    this.append(roster);
     if (!employees?.length) {
       roster.innerHTML = '<p class="work-shift-empty">No employee details available.</p>';
       return;
@@ -372,38 +372,45 @@ class ShiftTypeEmployeeDetail extends HTMLElement {
       const row = body.insertRow();
       const identity = document.createElement('th');
       identity.scope = 'row';
+      identity.textContent = employee.name?.trim() || '—';
       const number = formatEmployeeNumber(employee.empNo ?? employee.id);
-      const heading = employeeCardHeading.text(number, employee.name);
-      if (number && (heading === number || heading.startsWith(number + ' - '))) {
+      if (number) {
         const id = document.createElement('span');
         id.className = 'shift-employee-number';
         id.textContent = number;
-        identity.append(id, heading.slice(number.length));
-      } else {
-        identity.textContent = heading;
+        identity.append(id);
       }
       row.append(identity);
-      row.insertCell().textContent = employee.jobTitle?.trim() || '—';
+      row.insertCell().textContent = this.positionLabel(employee.jobTitle?.trim() || '—');
       row.insertCell().textContent = formatShiftDuration(employee[employeeField]);
     }
+  }
+
+  positionLabel(title) {
+    if (/^[A-Z ]+$/.test(title)) {
+      return title.replace(/\b[A-Z]{4,}\b/g, word => word[0] + word.slice(1).toLowerCase());
+    }
+    return title.replace(/\.(?=[A-Z])/g, '. ');
   }
 }
 
 class OtPlanEmployeeDetail extends ShiftTypeEmployeeDetail {
   render(record) {
-    this.renderDetail(record, {
-      type: record.otType, column: 'Planned hours', employeeField: 'hours',
-      total: record.hours, totalAttribute: 'data-planned-hours'
-    });
+    this.renderOverview(record,
+      ['OT type', 'otType', shiftTypeLabel(record.otType?.trim() || '—')],
+      ['Planned hours', 'plannedHours', formatShiftDuration(record.hours)]
+    );
+    this.renderRoster(record.employees, 'Planned hours', 'hours');
   }
 }
 
 class LeaveEmployeeDetail extends ShiftTypeEmployeeDetail {
   render(record) {
-    this.renderDetail(record, {
-      type: record.leaveType, column: 'Leave days', employeeField: 'leaveDay',
-      total: totalLeaveDays(record), totalAttribute: 'data-leave-days'
-    });
+    this.renderOverview(record,
+      ['Leave type', 'leaveType', shiftTypeLabel(record.leaveType?.trim() || '—')],
+      ['Leave days', 'leaveDays', formatShiftDuration(totalLeaveDays(record))]
+    );
+    this.renderRoster(record.employees, 'Leave days', 'leaveDay');
   }
 }
 
