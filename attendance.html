@@ -389,20 +389,16 @@
              </a>
 
              <!-- 2. Attendance Verification -->
-             <a href="modules/attendance/options/staff-attendance.html?verification=unverified" style="text-decoration: none; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px 14px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: transform 0.15s;" onmousedown="this.style.transform='scale(0.98)'" onmouseup="this.style.transform='scale(1)'">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                   <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(124, 58, 237, 0.15); color: var(--purple-primary); display: flex; align-items: center; justify-content: center;">
-                      <i class="fa-solid fa-clipboard-check" style="font-size: 18px;" aria-hidden="true"></i>
-                   </div>
-                   <div>
-                      <div style="font-size: 14px; font-weight: 800; color: var(--text-primary); line-height: 1.2;">Attendance Verification</div>
-                      <div style="font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-top: 2px;">Unverified staff attendance from the last 30 days</div>
-                   </div>
-                </div>
-                <div style="display: flex; align-items: center; gap: 8px;">
-                   <span id="attendanceVerificationCount" style="font-size: 12px; font-weight: 800; color: var(--purple-primary); background: rgba(124, 58, 237, 0.15); padding: 3px 10px; border-radius: 10px;"></span>
-                   <i class="fa-solid fa-chevron-right" style="font-size: 13px; color: var(--text-caption);" aria-hidden="true"></i>
-                </div>
+             <a class="team-pending-approval-action" href="modules/attendance/options/staff-attendance.html?verification=unverified" style="margin-top: 10px;">
+               <span class="team-pending-approval-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-check"></i></span>
+               <span class="team-pending-approval-copy">
+                 <span class="team-pending-approval-title">Attendance Verification</span>
+                 <span class="team-pending-approval-description" style="white-space: normal;">Unverified staff attendance from the last 30 days</span>
+               </span>
+               <span class="team-pending-approval-end">
+                 <span class="team-pending-approval-count" id="attendanceVerificationCount"></span>
+                 <i class="fa-solid fa-chevron-right team-pending-approval-chevron" aria-hidden="true"></i>
+               </span>
              </a>
           </div>
 
