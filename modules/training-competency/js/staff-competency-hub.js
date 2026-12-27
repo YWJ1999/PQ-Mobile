@@ -123,7 +123,7 @@
     const chartOpen = params.get('hubChart') === '1' && active !== 'assessment';
     $('competencyHubChart').hidden = !chartOpen;
     $('competencyHubViewChart').setAttribute('aria-expanded', String(chartOpen));
-    $('competencyHubViewChart').querySelector('span').textContent = chartOpen ? 'Hide Chart' : 'Chart';
+    $('competencyHubViewChart').querySelector('span').textContent = chartOpen ? 'Hide Chart' : 'View Chart';
     const breakdown = active === 'gap' ? groups.map(group => ({ title: group.title, count: group.count }))
       : source.definitions.map(skill => ({ title: skill.title, count: rows.filter(row => row.competency === skill.id).length })).filter(item => item.count);
     $('competencyHubChartTitle').textContent = active === 'gap' ? 'Employees by competency' : 'Records by competency';
