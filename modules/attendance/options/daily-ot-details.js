@@ -34,10 +34,11 @@
     row.querySelector('.record-readonly').textContent = item.actual;
     approved.id = `dailyOtApproved${index}`;
     approved.setAttribute('aria-label', `Approved time for ${description} (HHMM)`);
-    approved.value = item.approve;
+    let previousApproval = item.approve;
     voidBox.id = `dailyOtVoid${index}`;
     voidBox.setAttribute('aria-label', `Void entry for ${description}`);
     voidBox.checked = Boolean(item.voided);
+    approved.value = voidBox.checked ? '0000' : previousApproval;
     approved.disabled = voidBox.checked;
 
     approved.addEventListener('input', () => {
@@ -45,7 +46,8 @@
       updateTotal();
     });
     voidBox.addEventListener('change', () => {
-      if (voidBox.checked && !approved.validity.valid) approved.value = item.approve;
+      if (voidBox.checked && approved.validity.valid) previousApproval = approved.value;
+      approved.value = voidBox.checked ? '0000' : previousApproval;
       approved.disabled = voidBox.checked;
       updateTotal();
     });

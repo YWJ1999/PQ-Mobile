@@ -64,19 +64,52 @@
 #staffCardsContainer .attendance-exception-status i { font-size: 15px; }
 .staff-attendance-page .staff-follow-up-context .staff-hdr-name { color: var(--text-primary); font-weight: 800; white-space: normal; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.4; }
 .staff-attendance-page .staff-hdr-empno { display: block; margin: 0 0 4px; color: var(--text-muted); opacity: .8; font-size: 11.5px; font-weight: 700; font-family: monospace, sans-serif; }
+.staff-hours-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+.staff-hours-summary > div + div { border-inline-start: 1px solid var(--border-subtle); padding-inline-start: 14%; }
+.staff-hours-summary dt { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+.staff-hours-summary dd {
+  margin: 2px 0 0;
+  color: var(--purple-text);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.staff-record-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.staff-record-count { font-size: 14px; font-variant-numeric: tabular-nums; }
+.staff-record-count strong { color: var(--purple-text); font-size: 16px; font-weight: 800; }
+.staff-record-count span { text-transform: lowercase; }
 .staff-attendance-page .verify-all-wrap,
 .staff-attendance-page .staff-verify-control { position: relative; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; user-select: none; }
-.staff-attendance-page .verify-all-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+.staff-attendance-page .verify-all-wrap { display: flex; align-items: center; gap: 7px; min-height: 44px; flex-shrink: 0; }
 .staff-attendance-page .staff-verify-control { display: flex; align-items: center; justify-content: center; min-height: 44px; }
 .staff-attendance-page .staff-verify-checkbox { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; overflow: hidden; }
 .staff-verify-control .staff-verify-checkbox { inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .staff-attendance-page .staff-verify-box { display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 2px solid var(--border-subtle); border-radius: 7px; background: var(--bg-input); cursor: pointer; transition: all .2s cubic-bezier(.4,0,.2,1); }
-.staff-attendance-page .staff-verify-all-box { width: 24px; height: 24px; border-color: var(--purple-primary); border-radius: 8px; background: rgba(124,58,237,.12); }
+.staff-attendance-page .staff-verify-all-box { border: 1.5px solid var(--purple-primary); border-radius: 6px; background: transparent; }
 .staff-attendance-page .staff-verify-box i { opacity: 0; color: #fff; font-size: 11px; transform: scale(.5); transition: all .2s cubic-bezier(.175,.885,.32,1.275); }
 .staff-attendance-page .staff-verify-checkbox:checked + .staff-verify-box { border-color: var(--purple-primary); background: var(--purple-primary); box-shadow: 0 2px 8px rgba(124,58,237,.4); }
 .staff-attendance-page .staff-verify-checkbox:checked + .staff-verify-all-box { box-shadow: 0 3px 10px rgba(124,58,237,.45); }
 .staff-attendance-page .staff-verify-checkbox:checked + .staff-verify-box i { opacity: 1; transform: scale(1); }
-.staff-attendance-page .verify-all-wrap .staff-verify-label { color: var(--purple-primary); font-size: 10.5px; font-weight: 800; letter-spacing: .3px; line-height: normal; text-transform: uppercase; white-space: normal; }
+.staff-attendance-page .verify-all-wrap .staff-verify-label { color: var(--purple-text); }
 .staff-attendance-page .verify-all-wrap:has(.staff-verify-checkbox:focus-visible) { outline: 3px solid rgba(124,58,237,.3); outline-offset: 4px; border-radius: 10px; }
 .staff-verify-control:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
 .staff-card-body { padding: 12px 12px 14px; }
@@ -125,8 +158,6 @@
 .staff-follow-up-context .attendance-record-detail { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
 .staff-follow-up-context .attendance-record-detail > span { color: var(--text-secondary); font-size: 11.5px; font-weight: 600; }
 .staff-follow-up-context .attendance-record-detail > strong { min-width: 0; color: var(--text-primary); font-size: 12px; font-weight: 800; text-align: right; overflow-wrap: anywhere; }
-.staff-attendance-page .summary-stats-bar { gap: 12px; border-radius: 18px; }
-.staff-attendance-page .stats-info-col { min-width: 0; }
 .staff-attendance-page .staff-dialog { max-height: 88%; }
 .staff-attendance-page .staff-dialog-identity { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .staff-attendance-page .staff-dialog-identity .staff-hdr-empno { color: rgba(255,255,255,.8); }

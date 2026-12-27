@@ -32,3 +32,62 @@
 }
 .hours-costing-page .attendance-report-table tbody tr:hover { background: var(--bg-card); }
 .hours-costing-page .attendance-report-table tbody tr:nth-child(even):hover { background: var(--bg-card-hover); }
+.hours-costing-page .action-icon-btn:disabled { opacity: .5; cursor: default; }
+.hours-costing-page .hours-highlight-chart-heading p { overflow-wrap: anywhere; }
+.hours-costing-page .hours-highlight-legend-head,
+.hours-costing-page .hours-highlight-legend-row {
+  grid-template-columns: minmax(0, 1fr) 90px 60px;
+  gap: 8px;
+}
+
+@media print {
+  html:has(.hours-costing-page), .hours-costing-page {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .hours-costing-page {
+    --bg-page: #fff;
+    --bg-phone: #fff;
+    --bg-card: #fff;
+    --bg-card-hover: #f6f7fb;
+    --record-summary-background: #fff;
+    --text-primary: #111827;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --purple-primary: #592398;
+    --border-subtle: #dbe1eb;
+    --table-header-background: #ede9fe;
+    --table-header-text: #3b176f;
+    --table-header-divider: #c4b5fd;
+  }
+  .hours-costing-page .cal-top-header,
+  .hours-costing-page .filter-summary-bar {
+    display: block !important;
+    padding: 0;
+    margin: 0 0 12px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .hours-costing-page .hours-highlight-header h1 { color: var(--text-primary); }
+  .hours-costing-page :is(phone-status-bar, .filter-bar-value i, .hours-highlight-exports, #costingChartView) { display: none !important; }
+  .hours-costing-page .attendance-report-summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px !important;
+    margin-bottom: 12px;
+  }
+  .hours-costing-page .attendance-report-summary-row { border: 0; padding: 0; }
+  .hours-costing-page :is(.attendance-report-table-card, .attendance-report-table-scroll) {
+    display: block;
+    overflow: visible;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  .hours-costing-page .attendance-report-table :is(th, td) { padding: 7px 10px; }
+  .hours-costing-page .attendance-report-table tr { break-inside: avoid; }
+}

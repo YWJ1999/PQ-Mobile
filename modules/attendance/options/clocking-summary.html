@@ -621,9 +621,9 @@
             </button>
           </div>
           <div class="attendance-report-summary-row">
-            <div>
-              <span class="attendance-report-summary-label">Total Count</span>
+            <div style="display: flex; align-items: baseline; gap: 4px;">
               <strong id="totalCountVal" class="attendance-report-summary-value">6</strong>
+              <span id="totalCountLabel" class="attendance-report-summary-label">Clockings</span>
             </div>
           </div>
         </div>
@@ -706,6 +706,13 @@
             </div>
           </div>
           <div id="detailsListContainer" data-record-colour-view="Clocking types" data-record-legend='{"Clock In":"approved","Clock Out":"theme-purple","Break Out":"theme-purple","Break In":"approved"}'></div>
+          <dialog id="clockingPhotoPreview" aria-labelledby="clockingPhotoTitle">
+            <form method="dialog">
+              <img alt="">
+              <button type="submit" aria-label="Close photo"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+              <strong id="clockingPhotoTitle"></strong>
+            </form>
+          </dialog>
         </section>
       </div>
 

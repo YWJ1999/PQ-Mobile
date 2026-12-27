@@ -37,6 +37,7 @@
 .work-shift-count { color: var(--purple-text); font-size: 13px; font-weight: 800; white-space: nowrap; }
 
 #view-work-shift-summary,
+work-shift-employee-detail,
 ot-plan-summary,
 leave-summary {
   --shift-header-gradient: linear-gradient(110deg, #5120ac, #7731ec 70%, #8034fb);
@@ -160,8 +161,8 @@ work-shift-summary .work-shift-metrics strong { font-size: 16px; }
 .shift-headcount-button:focus-visible::after { outline: 2px solid var(--purple-primary); outline-offset: -3px; }
 
 #view-leave-summary .shift-top-header { background: linear-gradient(110deg, #5021bd, #7935f7); }
+leave-summary { container-type: inline-size; }
 leave-summary.scroll-body {
-  container-type: inline-size;
   gap: 14px;
   padding: 10px 9px 32px;
 }
@@ -254,7 +255,7 @@ work-shift-employee-detail .work-shift-metrics strong { font-size: 16px; }
   display: block;
   margin: 0;
   padding: 11px 15px;
-  background: linear-gradient(105deg, #105b42, #108357);
+  background: var(--shift-header-gradient);
   color: #fff;
   overflow-wrap: anywhere;
 }
@@ -305,11 +306,14 @@ work-shift-employee-detail .work-shift-metrics strong { font-size: 16px; }
 .ot-plan-overview .shift-headcount-overview dd { font-size: 22px; line-height: 1.2; }
 .ot-plan-overview [data-planned-hours] { color: var(--purple-text); }
 
-#view-no-work-detail { --no-work-gradient: linear-gradient(110deg, #5526a4, #7735ee); }
+:is(no-work-employee-detail, ot-plan-employee-detail, leave-employee-detail) {
+  container-type: inline-size;
+}
+
+#view-no-work-detail, no-work-employee-detail { --no-work-gradient: linear-gradient(110deg, #5526a4, #7735ee); }
 #view-no-work-detail .shift-top-header { background: var(--no-work-gradient); }
 #view-no-work-detail h1 { margin: 0; color: #fff; font-size: clamp(15px, 4.6vw, 19px); font-weight: 800; }
 no-work-employee-detail.scroll-body {
-  container-type: inline-size;
   padding: 12px 6px 32px;
 }
 .no-work-overview {
@@ -355,7 +359,7 @@ no-work-employee-detail.scroll-body {
 
 .phone-container :is(ot-plan-employee-detail, leave-employee-detail) .history-card-item:active { transform: none; }
 
-:is(#view-ot-plan-detail, #view-leave-detail) { --shift-detail-gradient: linear-gradient(110deg, #4320ab, #7541f5); }
+#view-ot-plan-detail, #view-leave-detail, ot-plan-employee-detail, leave-employee-detail { --shift-detail-gradient: linear-gradient(110deg, #4320ab, #7541f5); }
 :is(#view-ot-plan-detail, #view-leave-detail) .shift-top-header { background: var(--shift-detail-gradient); }
 :is(#view-ot-plan-detail, #view-leave-detail, #view-leave-summary) .shift-top-header {
   padding: 2px 15px 9px;
@@ -364,7 +368,6 @@ no-work-employee-detail.scroll-body {
 }
 :is(#view-ot-plan-detail, #view-leave-detail) h1 { margin: 0; color: white; font-size: clamp(15px, 4.6vw, 18px); font-weight: 800; }
 :is(ot-plan-employee-detail, leave-employee-detail).scroll-body {
-  container-type: inline-size;
   padding: 8px 7px 32px;
   gap: 9px;
 }

@@ -6,14 +6,28 @@
   <script>(()=>{const q=new URLSearchParams(location.search).get('theme');document.documentElement.dataset.theme=q==='light'?'light':'dark';})();</script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../../../assets/vendor/fontawesome-6.7.2/css/all.min.css">
   <link rel="stylesheet" href="../../../../css/theme.css"><link rel="stylesheet" href="../../../../css/app.css"><link rel="stylesheet" href="../../../../css/attendance-highlight-report.css"><link rel="stylesheet" href="../../css/employee-career.css"><link rel="stylesheet" href="../../css/ir-highlight.css">
-  <script src="../../../../js/components.js"></script><script src="../../../../js/app.js" defer></script><script src="../../js/employee-career-option.js" defer></script><script src="../../js/ir-highlight-data.js" defer></script><script src="../../js/ir-highlight.js" defer></script>
+  <script src="../../../../js/components.js"></script><script src="../../../../js/app.js" defer></script><script src="../../js/employee-career-option.js" defer></script><script src="../../js/ir-highlight-data.js" defer></script>
+  <script src="../../../performance/js/highlight-export.js" defer></script>
+  <script src="../../js/ir-highlight.js" defer></script>
 </head>
 <body class="employee-career-option-page ir-highlight-page"><preview-top-bar active-page="v2"></preview-top-bar><div class="phone-container">
   <header class="employee-career-header"><phone-status-bar time="9:41"></phone-status-bar><div class="employee-career-header-row"><a id="irHighlightBack" class="employee-career-back" data-option-back href="../../index.html?scope=team" aria-label="Back to Employee and Career"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a><div class="employee-career-heading"><h1 id="irHighlightTitle">IR Highlight</h1></div><span class="employee-career-header-spacer" aria-hidden="true"></span></div></header>
   <main class="main-content employee-career-content">
     <section id="irHighlightReportView" aria-label="IR cases by employee">
       <div class="ir-highlight-filter-summary filter-summary-bar"><div><small>Current Filter</small><strong id="irHighlightFilterSummary"></strong></div><button type="button" id="irHighlightFilterTrigger" aria-label="Open IR Highlight filter" aria-haspopup="dialog" aria-controls="irHighlightFilterOverlay"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button></div>
-      <div class="attendance-report-summary ir-highlight-summary record-summary-card" aria-live="polite"><div class="attendance-report-summary-row"><record-chart-count><strong id="irHighlightTotalRecords" class="attendance-report-summary-value record-summary-value">0</strong> <span class="attendance-report-summary-label record-summary-label">Records</span></record-chart-count><button type="button" id="irHighlightViewChart" class="view-chart-btn record-chart-button"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Chart</span></button></div><div class="attendance-report-summary-row"><div><span class="attendance-report-summary-label">Total Cases</span><strong id="irHighlightTotalCases" class="ir-highlight-total-cases">0</strong></div></div></div>
+      <div class="attendance-report-summary ir-highlight-summary record-summary-card" aria-live="polite">
+        <div class="attendance-report-summary-row">
+          <record-chart-count><strong id="irHighlightTotalRecords" class="attendance-report-summary-value record-summary-value">0</strong> <span class="attendance-report-summary-label record-summary-label">Records</span></record-chart-count>
+          <button type="button" id="irHighlightViewChart" class="view-chart-btn record-chart-button"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span>Chart</span></button>
+        </div>
+        <div class="attendance-report-summary-row">
+          <div><span class="attendance-report-summary-label">Total Cases</span><strong id="irHighlightTotalCases" class="ir-highlight-total-cases">0</strong></div>
+          <div class="ir-highlight-exports">
+            <button type="button" id="irHighlightExportPdf" class="action-icon-btn pdf" aria-label="Print or save as PDF" title="Print or save as PDF"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i></button>
+            <button type="button" id="irHighlightExportExcel" class="action-icon-btn excel" aria-label="Download CSV for Excel" title="Download CSV for Excel"><i class="fa-solid fa-file-excel" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
       <section class="ir-highlight-table-card"><div class="ir-highlight-table-scroll"><table id="irHighlightTable" aria-label="Employee industrial relations cases"><colgroup><col class="ir-highlight-col-emp"><col><col class="ir-highlight-col-cases"></colgroup><thead><tr><th scope="col">Emp No.</th><th scope="col">Name</th><th scope="col">Cases</th></tr></thead><tbody></tbody></table></div><div id="irHighlightEmpty" class="ir-highlight-empty" hidden><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><h2>No IR Cases Found</h2><p>Adjust the filters to find employee cases.</p></div></section>
     </section>
     <section id="irHighlightChartView" class="attendance-report-chart" aria-label="IR case analysis" hidden>

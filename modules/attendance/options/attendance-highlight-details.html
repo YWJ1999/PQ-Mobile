@@ -47,15 +47,19 @@
   <template id="attendanceDetailRecord">
     <article class="history-card-item attendance-detail-record">
       <header class="history-time-row">
-        <h2><time></time></h2>
+        <div>
+          <h2><time></time></h2>
+          <p class="attendance-detail-schedule">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <span data-field="schedule"></span>
+          </p>
+        </div>
         <span class="attendance-detail-exception" hidden>
           <i class="fa-solid fa-exclamation" aria-hidden="true"></i>
           <span data-field="exception"></span>
         </span>
       </header>
       <dl class="attendance-detail-fields">
-        <div><dt>Day Type</dt><dd data-field="dayType"></dd></div>
-        <div><dt>Shift</dt><dd data-field="shift"></dd></div>
         <div><dt>Clock times</dt><dd data-field="clockTimes"></dd></div>
         <div><dt>Hours</dt><dd data-field="hours"></dd></div>
       </dl>

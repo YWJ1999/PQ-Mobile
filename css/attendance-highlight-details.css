@@ -56,26 +56,36 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 50px;
-  padding: 12px 16px;
+  padding: 14px 16px;
   background: var(--record-approved-surface);
   color: #fff;
 }
 
-.attendance-detail-record h2,
-.attendance-detail-fields dd { font-size: 13.5px; font-weight: 600; }
-.attendance-detail-record h2 { line-height: 1.35; }
+.attendance-detail-record h2 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.attendance-detail-schedule {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 7px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.attendance-detail-schedule i { font-size: 11px; }
 .attendance-detail-exception {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
+  max-width: 36%;
   gap: 5px;
-  color: #fef3c7;
-  font-size: 12px;
+  color: inherit;
+  font-size: 13px;
   font-weight: 700;
 }
 .attendance-detail-exception i {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 15px;
   height: 15px;
   border: 1.5px solid currentColor;
@@ -85,16 +95,20 @@
 
 .attendance-detail-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 14px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
   margin: 10px;
-  padding: 14px;
-  border: 1px solid var(--border-subtle);
+  padding: 12px 14px;
   border-radius: 12px;
   background: var(--bg-input);
 }
 
-.attendance-detail-fields dt { margin-bottom: 3px; color: var(--text-secondary); font-size: 12.5px; font-weight: 500; }
-.attendance-detail-fields dd { color: var(--text-primary); line-height: 1.5; overflow-wrap: anywhere; }
-.attendance-detail-fields [data-field="shift"] { max-width: 11em; }
-.attendance-detail-fields [data-field="clockTimes"] { max-width: 15ch; font-family: ui-monospace, monospace; word-spacing: .25ch; }
+.attendance-detail-fields dt { margin-bottom: 4px; color: var(--text-secondary); font-size: 12.5px; font-weight: 500; }
+.attendance-detail-fields dd { margin: 0; color: var(--text-primary); font-size: 14px; font-weight: 600; line-height: 1.5; }
+.attendance-detail-fields [data-field="clockTimes"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 3em);
+  max-width: 11em;
+  gap: 3px 12px;
+  font-variant-numeric: tabular-nums;
+}

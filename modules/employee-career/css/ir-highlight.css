@@ -9,6 +9,8 @@
 .ir-highlight-filter-summary button { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-input); color: var(--purple-text); font-size: 16px; }
 .ir-highlight-page .view-chart-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; padding: 7px 13px; border: 1px solid rgba(245,158,11,.3); border-radius: 12px; background: rgba(245,158,11,.14); color: #f59e0b; font-size: 12px; font-weight: 800; white-space: nowrap; box-shadow: var(--shadow-sm); }
 .ir-highlight-total-cases { display: block; color: var(--text-primary); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ir-highlight-exports { display: flex; gap: 12px; }
+.ir-highlight-exports button:disabled { opacity: .5; cursor: default; }
 .ir-highlight-table-card { min-height: 430px; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 20px; background: var(--bg-card); box-shadow: var(--shadow-card); }
 .ir-highlight-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 #irHighlightTable { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
@@ -93,4 +95,64 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ir-highlight-cases-button { transition: none; }
+}
+
+@media print {
+  .ir-highlight-page {
+    --bg-page: #fff;
+    --bg-phone: #fff;
+    --bg-card: #fff;
+    --bg-card-hover: #f6f7fb;
+    --record-summary-background: #fff;
+    --text-primary: #111827;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --purple-primary: #592398;
+    --border-subtle: #dbe1eb;
+    --table-header-background: #ede9fe;
+    --table-header-text: #3b176f;
+    --table-header-divider: #c4b5fd;
+  }
+  .ir-highlight-page :is(preview-top-bar, phone-status-bar, phone-bottom-nav, .employee-career-back,
+    .employee-career-header-spacer, #irHighlightFilterTrigger, #irHighlightViewChart, .ir-highlight-exports,
+    #irHighlightChartView, #irHighlightFilterOverlay, #irHighlightDetailsOverlay) { display: none !important; }
+  html:has(.ir-highlight-page), .ir-highlight-page,
+  .ir-highlight-page :is(.phone-container, .employee-career-content, .employee-career-header-row,
+    .ir-highlight-table-card, .ir-highlight-table-scroll) {
+    display: block;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .ir-highlight-page :is(.employee-career-header, .ir-highlight-filter-summary) {
+    margin: 0 0 12px;
+    padding: 0;
+    color: var(--text-primary);
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .ir-highlight-page .ir-highlight-summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px !important;
+    margin-bottom: 12px;
+  }
+  .ir-highlight-page .attendance-report-summary-row { border: 0; padding: 0; }
+  .ir-highlight-page #irHighlightTable :is(th, td) { padding: 7px 10px; }
+  .ir-highlight-page #irHighlightTable tr { break-inside: avoid; }
+  .ir-highlight-page .ir-highlight-cases-button {
+    appearance: none;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-primary);
+  }
 }

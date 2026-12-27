@@ -80,6 +80,7 @@ function renderTable() {
   });
   document.getElementById('totalRecordsVal').textContent = groups.size;
   document.getElementById('totalCountVal').textContent = transactions.length;
+  document.getElementById('totalCountLabel').textContent = transactions.length === 1 ? 'Clocking' : 'Clockings';
   document.getElementById('summaryTableBody').innerHTML = [...groups.values()].map(group => `
     <tr class="summary-table-row">
       <td class="cell-section attendance-report-name">${escapeClockingText(group.section)}</td>
@@ -163,6 +164,28 @@ function openDetailsPage(id) {
   showClockingDetails({ title: group.section, meta: `Cost Centre: ${group.costCenter} • ${formatClockingDate(appliedClockingFilters.date)}`, records: filteredClockingTransactions().filter(record => record.section === group.section && record.costCenter === group.costCenter) });
 }
 
+// Demo records have no captured images. Prefer the transaction photo when supplied.
+const clockingSamplePortraits = new Map([
+  ['EBB15', 3], ['A0001', 5], ['EBB12', 12], ['EBB01', 2], ['004177', 7],
+  ['0000101', 10], ['EBB02', 1], ['EBB03', 6], ['004199', 11]
+]);
+
+function clockingPhoto(record) {
+  const sample = clockingSamplePortraits.get(record.empNo);
+  const src = record.photoUrl || (sample != null ? `../../../assets/img/new-user-portraits/user-${sample}.jpg` : '');
+  if (!src) return '<span class="clocking-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>';
+  const label = escapeClockingText(`${record.name} · ${record.type} · ${record.time}`);
+  return `<button type="button" class="clocking-photo" aria-label="Enlarge photo for ${label}" aria-haspopup="dialog" aria-controls="clockingPhotoPreview">
+    <img src="${escapeClockingText(src)}" alt="${record.photoUrl ? 'Clocking photo' : 'Sample portrait'}" loading="lazy">
+    <i class="fa-solid fa-expand" aria-hidden="true"></i>
+  </button>`;
+}
+
+const clockingPhotoPreview = document.getElementById('clockingPhotoPreview');
+clockingPhotoPreview.addEventListener('click', event => {
+  if (event.target === clockingPhotoPreview) clockingPhotoPreview.close();
+});
+
 function showClockingDetails(context, returnSection = currentActiveSection === 'chart' ? 'chart' : 'summary') {
   detailsContext = context;
   detailsReturnSection = returnSection;
@@ -172,7 +195,11 @@ function showClockingDetails(context, returnSection = currentActiveSection === '
     const location = record.location?.trim();
     return `<article class="staff-clock-card history-card-item ${isIn ? 'clocking-in-card' : 'clocking-out-card'}">
       <div class="clocking-record-header history-card-header">
-        <div class="clocking-record-heading history-card-heading"><h3 class="staff-name-text">${employeeCardHeading.html(record.empNo, record.name)}</h3></div>
+        ${clockingPhoto(record)}
+        <div class="clocking-record-heading history-card-heading">
+          <h3 class="staff-name-text">${escapeClockingText(record.name)}</h3>
+          <span class="staff-emp-badge">${escapeClockingText(formatEmployeeNumber(record.empNo))}</span>
+        </div>
         <span class="clocking-status-badge clocking-record-type ${isIn ? 'is-in' : 'is-out'}"><i class="fa-solid ${isIn ? 'fa-right-to-bracket' : 'fa-right-from-bracket'}" aria-hidden="true"></i>${escapeClockingText(record.type)}</span>
       </div>
       <div class="clocking-record-body history-card-details">
@@ -183,6 +210,20 @@ function showClockingDetails(context, returnSection = currentActiveSection === '
       ${location ? `<div class="clocking-card-actions"><button type="button" class="clocking-map-btn" aria-label="View ${escapeClockingText(location)} map full screen"><span>View Map</span></button></div>` : ''}
     </article>`;
   }).join('') || '<div class="attendance-report-empty">No clocking records match the current filter.</div>';
+  document.querySelectorAll('#detailsListContainer button.clocking-photo').forEach(button => {
+    const thumbnail = button.querySelector('img');
+    thumbnail.addEventListener('error', () => {
+      button.replaceWith(Object.assign(document.createElement('span'), { className: 'clocking-photo', textContent: '—' }));
+    });
+    button.addEventListener('click', () => {
+      const preview = clockingPhotoPreview.querySelector('img');
+      preview.src = thumbnail.src;
+      preview.alt = thumbnail.alt;
+      const card = button.closest('.staff-clock-card');
+      document.getElementById('clockingPhotoTitle').textContent = card.querySelector('.staff-name-text').textContent;
+      clockingPhotoPreview.showModal();
+    });
+  });
   document.querySelectorAll('#detailsListContainer .clocking-map-btn').forEach(button => {
     button.addEventListener('click', () => openClockingMap(button));
   });

@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="../../../assets/vendor/fontawesome-6.7.2/css/all.min.css">
   <link rel="stylesheet" href="../../../css/theme.css">
   <link rel="stylesheet" href="../../../css/app.css">
-  <link rel="stylesheet" href="../../../css/attendance-planning.css?v=4">
+  <link rel="stylesheet" href="../../../css/attendance-planning.css?v=5">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background-color: var(--bg-page); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-primary); padding: 20px 0; }
@@ -773,12 +773,12 @@
           <p id="copyDateError" class="copy-date-error" role="alert" hidden></p>
         </div>
 
-        <div class="list-header record-summary-card">
-          <div class="staff-record-counts" aria-live="polite" aria-atomic="true">
-            <strong class="staff-record-total"><span id="listCounterText" data-record-count>0</span> <span class="staff-record-label">Records</span></strong>
-            <span class="staff-selection-count"><span id="selectedRecordsText">0</span> selected</span>
-          </div>
-          <label class="select-all-control" id="selectAllControl"><input type="checkbox" id="selectAllCheckbox" onchange="handleSelectAllCheckbox(this.checked)">Select all</label>
+        <div class="planning-selection-row">
+          <p aria-live="polite" aria-atomic="true">
+            <strong><span id="selectedRecordsText">0</span> of <span id="listCounterText">0</span></strong>
+            <span id="selectionUnit">employees</span> selected
+          </p>
+          <label class="select-all-control" id="selectAllControl"><input type="checkbox" id="selectAllCheckbox" onchange="handleSelectAllCheckbox(this.checked)"><span>Select all</span></label>
         </div>
 
         <!-- Staff List Items Container -->
@@ -838,8 +838,8 @@
               <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
             </button>
           </div>
-          <span class="summary-chart-visual" style="align-self: center; position: relative; width: 150px; height: 150px; transform-origin: center;">
-            <svg width="150" height="150" viewBox="0 0 160 160" style="transform: rotate(-90deg);" role="img" aria-labelledby="summaryChartTitle" aria-describedby="summaryChartOffDescription summaryChartW02Description">
+          <span class="summary-chart-visual" style="align-self: center; position: relative; width: min(210px, 100%); aspect-ratio: 1; transform-origin: center;">
+            <svg width="100%" height="100%" viewBox="0 0 160 160" style="display: block; transform: rotate(-90deg);" role="img" aria-labelledby="summaryChartTitle" aria-describedby="summaryChartOffDescription summaryChartW02Description">
               <circle cx="80" cy="80" r="58" fill="transparent" stroke="var(--border-subtle)" stroke-width="22" opacity="0.3"></circle>
               <circle id="summaryChartOffCircle" cx="80" cy="80" r="58" fill="transparent" stroke="var(--off-day-color)" stroke-width="22" stroke-dasharray="347.8 364.4" stroke-dashoffset="0"><title id="summaryChartOffDescription"></title></circle>
               <circle id="summaryChartW02Circle" cx="80" cy="80" r="58" fill="transparent" stroke="var(--w02-color)" stroke-width="22" stroke-dasharray="16.5 364.4" stroke-dashoffset="-347.8"><title id="summaryChartW02Description"></title></circle>
@@ -1689,6 +1689,7 @@
       }
 
       document.getElementById('listCounterText').textContent = String(staff.length);
+      document.getElementById('selectionUnit').textContent = staff.length === 1 ? 'employee' : 'employees';
       updateStickyBar();
     }
 

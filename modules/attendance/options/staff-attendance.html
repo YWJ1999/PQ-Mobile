@@ -214,51 +214,6 @@
       box-shadow: 0 4px 14px rgba(124, 58, 237, 0.3);
     }
 
-    /* Executive KPI Stats Overview Bar */
-    .summary-stats-bar {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: var(--shadow-sm);
-    }
-    .stats-info-col {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .stat-line-item {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-    .stat-line-item strong {
-      font-weight: 900;
-      color: var(--text-primary);
-    }
-    .stat-line-item strong.purple {
-      color: var(--purple-primary);
-    }
-
-    /* Verify All Toggle Pill */
-    .verify-all-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-primary);
-      cursor: pointer;
-      user-select: none;
-      background: var(--bg-input);
-      padding: 6px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-    }
     /* Verify Trigger Pill & Custom Checkbox */
     .verify-trigger-pill {
       display: flex;
@@ -540,16 +495,17 @@
           </button>
         </div>
 
-        <!-- 2. Summary KPI Overview Bar -->
-        <div class="summary-stats-bar record-summary-card">
-          <div class="stats-info-col">
-            <div class="stat-line-item record-summary-metric"><strong id="totalRecordsText" class="record-summary-value" data-record-count>8,804</strong> <span class="record-summary-label">Records</span></div>
-            <div class="stat-line-item">Total Hours: <strong class="purple" id="totalHoursText">31,798.47 / 3,680.12</strong></div>
-          </div>
+        <!-- 2. Attendance totals and verification -->
+        <dl class="staff-hours-summary">
+          <div><dt>Normal hours</dt><dd id="totalNormalHoursText">0.00</dd></div>
+          <div><dt>OT hours</dt><dd id="totalOtHoursText">0.00</dd></div>
+        </dl>
+        <div class="staff-record-tools">
+          <div class="staff-record-count" role="status"><strong id="selectedRecordsText">0</strong> of <strong id="totalRecordsText" data-record-count>0</strong> <span>records</span> selected</div>
           <label class="verify-all-wrap">
             <input type="checkbox" class="staff-verify-checkbox" id="staffVerifyAll" onchange="toggleVerifyAll()">
             <span class="staff-verify-box staff-verify-all-box" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
-            <span class="staff-verify-label" id="staffVerifyAllText">Verify All</span>
+            <span class="staff-verify-label" id="staffVerifyAllText">Verify all</span>
           </label>
         </div>
 
@@ -588,7 +544,7 @@
         </template>
 
       </div>
-      <button type="button" id="staffAttendanceUpdate" class="staff-update-button" onclick="updateStaffAttendanceVerification()" disabled hidden>Verify selected (<span data-selected-count>0</span>)</button>
+      <button type="button" id="staffAttendanceUpdate" class="staff-update-button" onclick="updateStaffAttendanceVerification()" disabled hidden>Update</button>
     </div>
 
     <div class="modal-overlay popout-mode" id="detailsModal" onclick="closeDetailsModal(event)">
@@ -838,9 +794,7 @@
     let renderedStaffRecords = [];
     function syncStaffAttendanceUpdate() {
       const updateButton = document.getElementById('staffAttendanceUpdate');
-      const changes = masterStaffDataset.filter(item => item.verified !== staffSavedVerification.get(StaffAttendanceRecords.key(item)));
-      const hasChanges = changes.length > 0;
-      updateButton.querySelector('[data-selected-count]').textContent = changes.length;
+      const hasChanges = masterStaffDataset.some(item => item.verified !== staffSavedVerification.get(StaffAttendanceRecords.key(item)));
       updateButton.disabled = !hasChanges;
       updateButton.hidden = !hasChanges;
       updateButton.closest('#view-list')?.classList.toggle('has-pending-update', hasChanges);
@@ -873,16 +827,18 @@
     function renderStaffCards(filtered = getFilteredStaffRecords()) {
       renderedStaffRecords = [...filtered];
 
-      document.getElementById('totalRecordsText').innerText = filtered.length.toLocaleString();
       const normalHours = filtered.reduce((total, item) => total + Number(item.normalHours), 0);
       const otHours = filtered.reduce((total, item) => total + Number(item.otHours), 0);
-      document.getElementById('totalHoursText').textContent = `${normalHours.toFixed(2)} / ${otHours.toFixed(2)}`;
+      document.getElementById('totalNormalHoursText').textContent = normalHours.toFixed(2);
+      document.getElementById('totalOtHoursText').textContent = otHours.toFixed(2);
       const verifyAll = document.getElementById('staffVerifyAll');
       const verifiedCount = filtered.filter(item => item.verified).length;
+      document.getElementById('selectedRecordsText').textContent = verifiedCount.toLocaleString();
+      document.getElementById('totalRecordsText').textContent = filtered.length.toLocaleString();
       verifyAll.checked = filtered.length > 0 && verifiedCount === filtered.length;
       verifyAll.indeterminate = false;
       verifyAll.disabled = !filtered.length;
-      document.getElementById('staffVerifyAllText').textContent = verifyAll.checked ? 'Verified All' : 'Verify All';
+      document.getElementById('staffVerifyAllText').textContent = verifyAll.checked ? 'Verified all' : 'Verify all';
       syncStaffAttendanceUpdate();
 
       const container = document.getElementById('staffCardsContainer');

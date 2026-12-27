@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="../../../css/theme.css">
   <link rel="stylesheet" href="../../../css/app.css">
   <link rel="stylesheet" href="../../../css/detail-popout.css">
-  <link rel="stylesheet" href="../../../css/attendance-planning.css?v=4">
+  <link rel="stylesheet" href="../../../css/attendance-planning.css?v=5">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background-color: var(--bg-page); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; color: var(--text-primary); padding: 20px 0; }
@@ -136,15 +136,19 @@
 
     #staffTabView .ot-details-card {
       display: block;
+      container-type: inline-size;
       margin: 0 0 6px;
-      padding: 8px 12px;
-      border-color: var(--border-subtle);
+      padding: 7px 14px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
       background: var(--bg-card);
-      box-shadow: var(--shadow-pill);
+      box-shadow: none;
+      cursor: default;
     }
     #staffTabView .ot-details-card:active, #staffTabView .ot-staff-card:active { transform: none; }
     .ot-details-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .ot-details-heading h2 { min-width: 0; font-size: 16px; font-weight: 800; color: var(--text-primary); }
+    .ot-details-heading h2 { min-width: 0; font-size: clamp(15px, 5cqi, 17px); font-weight: 800; color: var(--text-primary); }
+    .ot-details-heading .ot-edit-link { padding-inline-end: 0; font-size: 14px; }
     .ot-edit-link {
       flex: none;
       display: inline-flex;
@@ -164,22 +168,27 @@
     .ot-edit-link:hover { background: var(--purple-subtle); }
     .ot-edit-link:focus-visible, .action-btn-primary:focus-visible { outline: 2px solid var(--purple-text); outline-offset: 2px; }
     .ot-time-summary {
-      display: grid;
-      grid-template-columns: 1fr 1fr .85fr;
-      padding: 8px 0;
-      margin: 4px 0;
-      border-radius: 12px;
-      background: var(--purple-subtle);
+      display: flex;
+      align-items: baseline;
+      gap: 2.5cqi;
+      margin: 5px 0 9px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: clamp(12px, 4.95cqi, 18px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      white-space: nowrap;
     }
-    .ot-time-summary > div { min-width: 0; padding: 0 clamp(6px, 2.5vw, 12px); }
-    .ot-time-summary > div + div { border-inline-start: 1px solid var(--purple-border); }
-    .ot-time-summary dt, .ot-assignment dt { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
-    .ot-time-value { display: block; margin: 3px 0 1px; color: var(--text-primary); font-size: clamp(14px, 4vw, 17px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .ot-time-day { display: block; color: var(--text-muted); font-size: 11.5px; font-weight: 600; }
-    .ot-assignment > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; }
-    .ot-assignment > div + div { border-top: 1px solid var(--border-subtle); }
-    .ot-assignment > div:last-child { padding-bottom: 2px; }
-    .ot-assignment dd { color: var(--text-primary); font-size: 12.5px; font-weight: 700; text-align: end; overflow-wrap: anywhere; }
+    .ot-time-summary .fa-clock { color: var(--purple-primary); }
+    .ot-time-range { display: flex; align-items: baseline; gap: .25em; }
+    .ot-time-day:not(:empty) { display: block; margin-top: 2px; color: var(--text-secondary); font-size: 11px; font-weight: 600; }
+    #otDetailHoursLabel { margin-inline-start: auto; color: var(--purple-text); font-weight: 800; }
+    .ot-assignment { display: grid; gap: 5px; }
+    .ot-assignment > div { display: grid; grid-template-columns: max(30%, 80px) minmax(0, 1fr); align-items: baseline; }
+    .ot-assignment dt { color: var(--text-secondary); font-size: 12.5px; font-weight: 600; }
+    .ot-assignment dd { margin: 0; color: var(--text-primary); font-size: clamp(12px, 4cqi, 14px); font-weight: 800; overflow-wrap: anywhere; }
 
     /* Search Input Bar */
     .search-bar-wrap { position: relative; margin-bottom: 12px; }
@@ -198,7 +207,6 @@
     .ot-filter-switch-control input:focus-visible + .ot-filter-switch-track { outline: 3px solid var(--purple-border); outline-offset: 3px; }
     [data-theme="dark"] .ot-filter-switch-track, html[data-theme="dark"] .ot-filter-switch-track { background: #475569; }
 
-    #staffTabView .list-header { padding-block: 5px !important; margin-bottom: 6px; }
     #staffCardsContainer .ot-staff-card { position: relative; margin-bottom: 8px; padding: 0 10px 10px !important; outline: none; }
     #staffCardsContainer .ot-staff-card-top { margin: 0 -10px !important; padding: 8px 12px !important; gap: 8px; }
     #staffCardsContainer .ot-staff-summary-panel { margin-top: 8px !important; padding: 7px 10px !important; }
@@ -209,7 +217,7 @@
     .ot-staff-name { grid-column: 1 / -1; text-decoration: none; }
     .ot-staff-name::after { content: ""; position: absolute; inset: 0; }
     .ot-staff-card .emp-id-label { margin: 0; }
-    .ot-staff-job { padding-inline-start: 7px; border-inline-start: 1px solid rgba(255,255,255,.4); font-size: 12px; font-weight: 600; }
+    .ot-staff-job { font-size: 12px; font-weight: 600; }
     .ot-staff-card .ot-hours-field {
       display: flex;
       align-items: center;
@@ -301,6 +309,12 @@
     .sheet-body::-webkit-scrollbar { display: none; }
     .ot-form-label { display: block; margin-bottom: 6px; color: #7c3aed; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
     [data-theme="dark"] .ot-form-label, html[data-theme="dark"] .ot-form-label { color: #c4b5fd; }
+    .ot-time-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; column-gap: 12px; }
+    .ot-time-row > .ot-form-label { grid-column: 1 / -1; }
+    .ot-time-row > input { min-width: 0; }
+    .ot-day-options { display: flex; flex-wrap: wrap; column-gap: 10px; }
+    .ot-day-options label { display: flex; align-items: center; gap: 5px; min-height: 32px; white-space: nowrap; color: var(--text-primary); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .ot-day-options input { width: 16px; height: 16px; accent-color: var(--purple-primary); cursor: pointer; }
     .sheet-footer { padding: 14px 18px 20px; border-top: 1px solid var(--border-subtle); display: flex; gap: 10px; background: var(--bg-card); }
     .btn-secondary { flex: 1; padding: 12px; border-radius: 14px; background: var(--bg-input); border: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 13.5px; font-weight: 800; cursor: pointer; text-align: center; }
     .btn-primary { flex: 1; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); border: none; color: #ffffff; font-size: 13.5px; font-weight: 800; cursor: pointer; text-align: center; box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35); }
@@ -331,8 +345,11 @@
       border-bottom: 1.5px solid var(--border-subtle);
       align-items: center;
     }
+    #summaryTabView .summary-table-hdr,
+    #summaryOtTableRows .summary-table-row {
+      grid-template-columns: .9fr 1.5fr minmax(124px, 1fr);
+    }
     #summaryTabView .summary-table-hdr {
-      grid-template-columns: 1.5fr 1.3fr 1fr;
       background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
       color: #ffffff;
       border-bottom-color: rgba(109, 40, 217, 0.45);
@@ -340,7 +357,6 @@
     .summary-table-row {
       display: grid;
       position: relative;
-      grid-template-columns: 1.5fr 1.3fr 1fr;
       padding: 0 14px;
       border-bottom: 1px solid var(--border-subtle);
       font-size: 12px;
@@ -392,6 +408,30 @@
     .ot-chart-before { color: #f59e0b; }
     .ot-chart-after { color: #7c3aed; }
     .ot-chart-rest { color: #3b82f6; }
+    #summaryChartCard { position: relative; }
+    .ot-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #summaryChartLink { font-size: 14px; font-weight: 800; color: var(--text-primary); text-decoration: none; }
+    #summaryChartLink::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+    #summaryChartInfoButton { position: relative; z-index: 2; cursor: pointer; }
+    #summaryChartInfoButton[aria-expanded="true"] { background: var(--purple-primary); color: #fff; }
+    #summaryChartLegend {
+      width: min(350px, calc(100% - 32px));
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      background: var(--bg-card);
+      box-shadow: 0 16px 48px rgba(15, 23, 42, .24);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    #summaryChartLegend::backdrop { background: rgba(15, 23, 42, .55); backdrop-filter: blur(3px); }
+    #summaryChartLegend ul { list-style: none; padding: 18px; }
+    #summaryChartLegend li { display: grid; align-items: center; grid-template-columns: 10px 1fr auto; gap: 8px; }
+    #summaryChartLegend li + li { margin-top: 16px; }
+    #summaryChartLegend .legend-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    #summaryChartLegend strong { font-variant-numeric: tabular-nums; }
     #summaryChartBeforeCircle,
     #summaryChartAfterCircle,
     #summaryChartRestCircle {
@@ -402,6 +442,11 @@
     #summaryChartCard.is-refreshing #summaryChartTitle,
     #summaryChartCard.is-refreshing #summaryChartTotal,
     #summaryChartCard.is-refreshing #summaryChartCenterLabel { animation: summaryChartTextRefresh 0.48s ease; }
+    @media (prefers-reduced-motion: no-preference) {
+      #summaryChartCard.is-refreshing ~ .summary-table-card .ot-hours-detail-trigger span {
+        animation: summaryChartTextRefresh 0.48s ease;
+      }
+    }
     @keyframes summaryChartSurfaceRefresh {
       0% { background: rgba(124, 58, 237, 0.2); border-color: rgba(124, 58, 237, 0.5); }
       100% { background: var(--bg-card); border-color: var(--border-subtle); }
@@ -547,30 +592,43 @@
           </span>
           <span class="enterprise-toast-btn filter-trigger-btn" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
         </button>
+        <div class="shift-mode-switcher" id="otSummarySwitcher" role="group" aria-label="OT summary hours" hidden>
+          <button type="button" class="shift-mode-btn active" value="planned" aria-pressed="true" aria-controls="summaryTabView" onclick="setOtSummaryMode(this.value)">Planned</button>
+          <button type="button" class="shift-mode-btn" value="actual" aria-pressed="false" aria-controls="summaryTabView" onclick="setOtSummaryMode(this.value)">Actual</button>
+        </div>
       </div>
 
       <div id="staffTabView">
         <section class="history-card-item ot-details-card" aria-labelledby="otDetailTypeLabel">
           <div class="ot-details-heading">
             <h2 id="otDetailTypeLabel"></h2>
-            <button type="button" class="ot-edit-link" onclick="openEditOtDetailsModal()" aria-label="Edit OT details" aria-haspopup="dialog" aria-controls="editOtDetailsModal" aria-expanded="false"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
+            <button type="button" class="ot-edit-link" onclick="openEditOtDetailsModal()" aria-label="Edit OT details" aria-haspopup="dialog" aria-controls="editOtDetailsModal" aria-expanded="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 21l5-1L21 7a2.8 2.8 0 0 0-4-4L4 16zM14.5 5.5l4 4"/>
+              </svg>
+              Edit
+            </button>
           </div>
-          <dl class="ot-time-summary">
-            <div><dt>Start</dt><dd><time class="ot-time-value" id="otDetailStartTime"></time><span class="ot-time-day" id="otDetailStartDay"></span></dd></div>
-            <div><dt>End</dt><dd><time class="ot-time-value" id="otDetailEndTime"></time><span class="ot-time-day" id="otDetailEndDay"></span></dd></div>
-            <div><dt>Hours</dt><dd class="ot-time-value" id="otDetailHoursLabel"></dd></div>
-          </dl>
+          <div class="ot-time-summary">
+            <i class="fa-regular fa-clock" aria-hidden="true"></i>
+            <div class="ot-time-range">
+              <span><time id="otDetailStartTime"></time><span class="ot-time-day" id="otDetailStartDay"></span></span>
+              <span>–</span>
+              <span><time id="otDetailEndTime"></time><span class="ot-time-day" id="otDetailEndDay"></span></span>
+            </div>
+            <strong id="otDetailHoursLabel"></strong>
+          </div>
           <dl class="ot-assignment">
             <div><dt>Shift</dt><dd id="otDetailShiftLabel"></dd></div>
             <div><dt>Supervisor</dt><dd id="otDetailSupervisor"></dd></div>
           </dl>
         </section>
 
-        <div class="list-header record-summary-card">
-          <div class="staff-record-counts" aria-live="polite" aria-atomic="true">
-            <strong class="staff-record-total"><span id="listCounterText" data-record-count>0</span> <span class="staff-record-label">Records</span></strong>
-            <span class="staff-selection-count"><span id="selectedRecordsText">0</span> selected</span>
-          </div>
+        <div class="planning-selection-row">
+          <p aria-live="polite" aria-atomic="true">
+            <strong><span id="selectedRecordsText">0</span> of <span id="listCounterText">0</span></strong>
+            <span id="selectionUnit">employees</span> selected
+          </p>
           <label class="select-all-control" id="selectAllControl"><input type="checkbox" id="selectAllCheckbox" onchange="handleSelectAllCheckbox(this.checked)"><span>Select all</span></label>
         </div>
 
@@ -611,34 +669,48 @@
       <div id="summaryTabView" style="display: none; padding-bottom: 24px;">
 
         <!-- SYNCHRONIZED DONUT CHART -->
-        <a class="history-card-item" id="summaryChartCard" data-history-link href="#history/headcount/all"
-           aria-label="View headcount details" aria-describedby="summaryChartTitle summaryChartTotal summaryChartCenterLabel summaryChartBeforeDescription summaryChartAfterDescription summaryChartRestDescription">
-          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-            <span id="summaryChartTitle" style="font-size: 14px; font-weight: 800; color: var(--text-primary);">Planned Hours by OT Type</span>
-            <span class="planning-chart-info-icon" id="summaryChartInfoButton" title="View headcount details" aria-hidden="true">
-              <i class="fa-solid fa-circle-info"></i>
-            </span>
-          </span>
-          <span class="summary-chart-visual" style="align-self: center; position: relative; width: 150px; height: 150px; transform-origin: center;">
-            <svg width="150" height="150" viewBox="0 0 160 160" style="transform: rotate(-90deg);" aria-hidden="true">
+        <section class="history-card-item" id="summaryChartCard" aria-labelledby="summaryChartTitle">
+          <div class="ot-chart-heading">
+            <a id="summaryChartLink" data-history-link href="#history/headcount/all" aria-label="View headcount details"
+               aria-describedby="summaryChartTitle summaryChartTotal summaryChartCenterLabel summaryChartBeforeDescription summaryChartAfterDescription summaryChartRestDescription">
+              <span id="summaryChartTitle">Planned Hours by OT Type</span>
+            </a>
+            <button type="button" class="planning-chart-info-icon" id="summaryChartInfoButton"
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="summaryChartLegend" aria-label="OT type legend" title="OT type legend">
+              <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="summary-chart-visual" style="align-self: center; position: relative; width: min(210px, 100%); aspect-ratio: 1; transform-origin: center;">
+            <svg width="100%" height="100%" viewBox="0 0 160 160" style="display: block; transform: rotate(-90deg);" aria-hidden="true">
               <circle cx="80" cy="80" r="58" fill="transparent" stroke="var(--border-subtle)" stroke-width="22" opacity="0.3"></circle>
               <circle class="ot-chart-before" id="summaryChartBeforeCircle" cx="80" cy="80" r="58" fill="transparent" stroke="currentColor" stroke-width="22" stroke-dasharray="0 364.4" stroke-dashoffset="0"><title id="summaryChartBeforeDescription"></title></circle>
               <circle class="ot-chart-after" id="summaryChartAfterCircle" cx="80" cy="80" r="58" fill="transparent" stroke="currentColor" stroke-width="22" stroke-dasharray="0 364.4" stroke-dashoffset="0"><title id="summaryChartAfterDescription"></title></circle>
               <circle class="ot-chart-rest" id="summaryChartRestCircle" cx="80" cy="80" r="58" fill="transparent" stroke="currentColor" stroke-width="22" stroke-dasharray="0 364.4" stroke-dashoffset="0"><title id="summaryChartRestDescription"></title></circle>
             </svg>
             <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-              <span id="summaryChartTotal" style="font-size: 20px; font-weight: 900; color: var(--text-primary);">5.0h</span>
+              <span id="summaryChartTotal" style="font-size: 20px; font-weight: 900; color: var(--text-primary);">5.00</span>
               <span id="summaryChartCenterLabel" style="font-size: 9.5px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Total Planned</span>
             </span>
           </span>
-        </a>
+        </section>
+        <dialog id="summaryChartLegend" aria-labelledby="summaryChartLegendTitle">
+          <form method="dialog">
+            <div class="sheet-header">
+              <h2 class="sheet-title" id="summaryChartLegendTitle">OT Type Legend</h2>
+              <button type="submit" class="sheet-close-btn" aria-label="Close legend">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+              </button>
+            </div>
+            <ul id="summaryLegendRows"></ul>
+          </form>
+        </dialog>
 
         <!-- OT SUMMARY TABLE -->
         <div class="summary-table-card">
           <div class="summary-table-hdr">
             <div>Shift</div>
             <div>Job Title</div>
-            <div style="text-align: right;">Hours</div>
+            <div id="summaryHoursHeading" aria-live="polite" style="text-align: right;">Planned Hours</div>
           </div>
           <div id="summaryOtTableRows"></div>
           <template id="otSummaryRowTemplate">
@@ -654,7 +726,7 @@
     </div> <!-- end main-content -->
 
     <!-- Sticky Bottom Action Bar (Staff Tab) -->
-    <div class="sticky-bottom-bar" id="stickySelectionBar">
+    <div class="sticky-bottom-bar" id="stickySelectionBar" hidden>
       <div class="bar-summary-row">
         <span>Estimated cost</span>
         <strong id="estimatedCostText">RM 0.00</strong>
@@ -922,31 +994,23 @@
           </select>
         </div>
 
-        <!-- Start Time & End Time (2 columns) -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div>
+        <!-- Start and end times -->
+        <div style="display: grid; gap: 14px;">
+          <div class="ot-time-row">
             <label class="ot-form-label" for="modalStartTime">Start time</label>
             <input type="time" id="modalStartTime" value="06:00" required style="width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 13px; font-weight: 700; outline: none;">
+            <div class="ot-day-options" role="group" aria-label="Start day">
+              <label><input type="checkbox" name="startDay" value="Prior Day">Prior Day</label>
+              <label><input type="checkbox" name="startDay" value="Next Day">Next Day</label>
+            </div>
           </div>
-          <div>
+          <div class="ot-time-row">
             <label class="ot-form-label" for="modalEndTime">End time</label>
             <input type="time" id="modalEndTime" value="08:30" required style="width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 13px; font-weight: 700; outline: none;">
-          </div>
-        </div>
-
-        <!-- Day Selection Dropdowns (2 columns) -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div>
-            <select id="modalStartDaySelect" aria-label="Start day" style="width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 12.5px; font-weight: 700; outline: none;">
-              <option value="Same day">Same day</option>
-              <option value="Next day">Next day</option>
-            </select>
-          </div>
-          <div>
-            <select id="modalEndDaySelect" aria-label="End day" style="width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); color: var(--text-primary); font-size: 12.5px; font-weight: 700; outline: none;">
-              <option value="Same day">Same day</option>
-              <option value="Next day">Next day</option>
-            </select>
+            <div class="ot-day-options" role="group" aria-label="End day">
+              <label><input type="checkbox" name="endDay" value="Prior Day">Prior Day</label>
+              <label><input type="checkbox" name="endDay" value="Next Day">Next Day</label>
+            </div>
           </div>
         </div>
 
@@ -955,13 +1019,12 @@
           <label for="modalDefaultHours" class="ot-form-label">Hours</label>
           <div style="display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 14px;">
             <input type="number" id="modalDefaultHours" value="2.5" min="0" step="any" required style="width: 100%; background: transparent; border: none; color: var(--text-primary); font-size: 13.5px; font-weight: 800; outline: none;">
-            <span style="font-size: 13px; font-weight: 800; color: var(--text-muted);">h</span>
+            <span style="font-size: 13px; font-weight: 800; color: var(--text-muted);">Hours</span>
           </div>
         </div>
 
       </div>
       <div class="sheet-footer">
-        <button type="button" class="btn-primary" onclick="closeModal('editOtDetailsModal')">Cancel</button>
         <button type="submit" class="btn-primary">Apply details</button>
       </div>
     </form>
@@ -1010,11 +1073,10 @@
           </select>
         </div>
         <div class="ot-filter-field">
-          <label for="staffFilterUnapprovedOt" style="font-size: 11px; font-weight: 800; color: #a78bfa; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px;">Unapproved OT</label>
           <div class="ot-filter-switch-row">
-            <span class="ot-filter-switch-copy">Only show unapproved OT</span>
-            <label class="ot-filter-switch-control" aria-label="Only show unapproved OT">
-              <input type="checkbox" id="staffFilterUnapprovedOt" role="switch">
+            <span class="ot-filter-switch-copy" id="staffFilterUnapprovedOtLabel">Unapproved OT</span>
+            <label class="ot-filter-switch-control">
+              <input type="checkbox" id="staffFilterUnapprovedOt" role="switch" aria-labelledby="staffFilterUnapprovedOtLabel">
               <span class="ot-filter-switch-track" aria-hidden="true"></span>
             </label>
           </div>
@@ -1072,12 +1134,12 @@
       </dl>
       <dl class="history-card-item record-summary-card planning-detail-facts ot-hours-totals" aria-label="OT hours totals">
         <div><dt>Records</dt><dd id="otHoursDetailRecords"></dd></div>
-        <div><dt>Planned OT</dt><dd id="otHoursDetailPlanned"></dd></div>
+        <div><dt id="otHoursDetailMetricLabel">Planned OT</dt><dd id="otHoursDetailMetric"></dd></div>
         <div><dt>Approved OT</dt><dd id="otHoursDetailApproved"></dd></div>
       </dl>
       <div class="summary-table-card">
         <table class="planning-detail-table ot-hours-schedule-table" id="otHoursScheduleTable" aria-label="Planned and approved OT hours by employee">
-          <thead><tr><th scope="col">Emp No.</th><th scope="col">Name</th><th scope="col">Planned</th><th scope="col">Approved</th></tr></thead>
+          <thead><tr><th scope="col">Emp No.</th><th scope="col">Name</th><th scope="col" id="otHoursMetricColumn">Planned</th><th scope="col">Approved</th></tr></thead>
           <tbody id="otHoursScheduleRows"></tbody>
         </table>
         <p class="planning-detail-empty" id="otHoursEmpty" hidden>No matching employees.</p>
@@ -1098,8 +1160,8 @@
       type: 'OT 1.5 · Before work',
       startTime: '06:00',
       endTime: '08:30',
-      startDay: 'Same day',
-      endDay: 'Same day',
+      startDay: 'Same Day',
+      endDay: 'Same Day',
       defaultHours: 2.5
     };
 
@@ -1108,8 +1170,8 @@
 
     // Employee Master Mock Data
     const staffDatabase = [
-      { id: '000008', name: 'Aqilah Antasha', dept: 'Admin Executive', section: 'Admin', jobTitle: 'Executive', branch: 'HQ', currentShift: 'W01', otType: 'OT 1.5 BEFORE WORK', otHours: 2.5, approvedOtHours: 2.0, actualOtHours: 1.5, requestedOtHours: 2.5, mtdOt: 0, hourlyRate: 17.28, unapprovedOt: true, selected: true },
-      { id: '000009', name: 'Chan Mee Ling', dept: 'Barista Operations', section: 'Barista', jobTitle: 'Senior Barista', branch: 'TS', currentShift: 'W01', otType: 'OT 1.5 AFTER WORK', otHours: 2.5, approvedOtHours: 2.0, actualOtHours: 2.0, requestedOtHours: 2.5, mtdOt: 0, hourlyRate: 17.28, unapprovedOt: false, selected: true },
+      { id: '000008', name: 'Aqilah Antasha', dept: 'Admin Executive', section: 'Admin', jobTitle: 'Executive', branch: 'HQ', currentShift: 'W01', otType: 'OT 1.5 BEFORE WORK', otHours: 2.5, approvedOtHours: 2.0, actualOtHours: 1.5, requestedOtHours: 2.5, mtdOt: 0, hourlyRate: 17.28, unapprovedOt: true, selected: false },
+      { id: '000009', name: 'Chan Mee Ling', dept: 'Barista Operations', section: 'Barista', jobTitle: 'Senior Barista', branch: 'TS', currentShift: 'W01', otType: 'OT 1.5 AFTER WORK', otHours: 2.5, approvedOtHours: 2.0, actualOtHours: 2.0, requestedOtHours: 2.5, mtdOt: 0, hourlyRate: 17.28, unapprovedOt: false, selected: false },
       { id: '000100', name: 'Loh Siew Hong', dept: 'Account Executive', section: 'Account', jobTitle: 'Executive', branch: 'MV', currentShift: 'W01', otType: 'OT 1.5 BEFORE WORK', otHours: 2.5, approvedOtHours: 2.5, actualOtHours: 2.0, requestedOtHours: 2.5, mtdOt: 0, hourlyRate: 17.28, unapprovedOt: true, selected: false },
       { id: '000101', name: 'Lee Soon Hock', dept: 'Account Manager', section: 'Account', jobTitle: 'Manager', branch: 'HQ', currentShift: 'W01', otType: 'OT 1.5 AFTER WORK', otHours: 2.5, approvedOtHours: 2.0, actualOtHours: 1.5, requestedOtHours: 2.5, mtdOt: 4.5, hourlyRate: 22.00, unapprovedOt: false, selected: false },
       { id: '000102', name: 'Muhammad Danial', dept: 'IT Support Engineer', section: 'IT', jobTitle: 'QA Engineer', branch: 'SP', currentShift: 'W02', otType: 'OT 2.0 REST DAY', otHours: 2.5, approvedOtHours: 1.5, actualOtHours: 1.0, requestedOtHours: 2.5, mtdOt: 2.0, hourlyRate: 19.50, unapprovedOt: true, selected: false },
@@ -1144,6 +1206,11 @@
         { date: '04 Sep 2026', shift: 'W03', hours: 2.0 }
       ]
     };
+    const otSummaryMetrics = {
+      planned: { label: 'Planned', field: 'otHours' },
+      actual: { label: 'Actual', field: 'actualOtHours' }
+    };
+    let otSummaryMetric = otSummaryMetrics.planned;
     let selectedOtSummaryJobTitle = 'all';
     const chartHoursFormat = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
     let otHoursEmployees = [];
@@ -1152,6 +1219,16 @@
 
     // Initialization on DOM Load
     document.addEventListener('DOMContentLoaded', () => {
+      const legendButton = document.getElementById('summaryChartInfoButton');
+      const legend = document.getElementById('summaryChartLegend');
+      legendButton.addEventListener('click', () => {
+        legend.showModal();
+        legendButton.setAttribute('aria-expanded', 'true');
+      });
+      legend.addEventListener('close', () => legendButton.setAttribute('aria-expanded', 'false'));
+      legend.addEventListener('click', event => {
+        if (event.target === legend) legend.close();
+      });
       updateDateDisplay();
       renderOtDetails();
       renderStaffCards();
@@ -1217,6 +1294,7 @@
     // Tab Switching
     function switchMainTab(tab) {
       currentMainTab = tab;
+      document.getElementById('otSummarySwitcher').hidden = tab !== 'summary';
       document.querySelectorAll('.tab-card-btn').forEach(button => {
         const panelId = button.getAttribute('aria-controls');
         const active = panelId === tab + 'TabView';
@@ -1224,7 +1302,7 @@
         button.setAttribute('aria-pressed', String(active));
         document.getElementById(panelId).style.display = active ? 'block' : 'none';
       });
-      document.getElementById('stickySelectionBar').hidden = tab !== 'staff';
+      updateSelectionSummary();
       refreshPlanningDate();
     }
 
@@ -1267,15 +1345,15 @@
           </div>
           <div class="ot-staff-summary-panel history-card-details">
             <div class="ot-staff-detail staff-card-detail ot-hours-detail">
-              <span>Planned OT</span>
+              <span>Planned OT Hours</span>
               <label class="ot-hours-field">
                 <input type="number" class="ot-hours-input" min="0" step="any" required inputmode="decimal" value="${emp.otHours}" aria-label="Planned OT hours for ${emp.name}">
-                <span aria-hidden="true">h</span><i class="fa-solid fa-pen" aria-hidden="true"></i>
+                <i class="fa-solid fa-pen" aria-hidden="true"></i>
               </label>
             </div>
             <div class="ot-staff-detail staff-card-detail">
-              <span>MTD OT</span>
-              <strong class="ot-mtd-value">${getStaffMtdOtHours(emp.id).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 2 })} h</strong>
+              <span>MTD OT Hours</span>
+              <strong class="ot-mtd-value">${getStaffMtdOtHours(emp.id).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}</strong>
             </div>
           </div>`;
         const checkbox = card.querySelector('.staff-verify-checkbox');
@@ -1312,7 +1390,6 @@
             <button type="button" class="ot-edit-link" onclick="resetFilterRoster()">Reset filter</button>
           </div>`;
       }
-      document.getElementById('listCounterText').textContent = String(staff.length);
       updateStickyBar();
     }
 
@@ -1374,8 +1451,18 @@
       renderStaffCards();
     }
 
+    function setOtSummaryMode(mode) {
+      otSummaryMetric = otSummaryMetrics[mode];
+      document.querySelectorAll('#otSummarySwitcher button').forEach(button => {
+        const active = button.value === mode;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      renderOtPlanningSummary({ animateChart: true });
+    }
+
     function getOtSummaryMetricValue(employee) {
-      return Number(employee.otHours) || 0;
+      return Number(employee[otSummaryMetric.field]) || 0;
     }
 
     function otSummaryGroupKey(employee) {
@@ -1386,13 +1473,19 @@
       return title === 'all' ? staff : staff.filter(employee => employee.dept === title);
     }
 
-    function renderOtPlanningSummary({ animateChart = false } = {}) {
+    function getOtSummaryStaff() {
       const selectedStaff = staffDatabase.filter(employee => employee.selected);
-      const metric = { label: 'Planned Hours' };
-      const plannedCost = selectedStaff.reduce((total, employee) => total + (employee.otHours * employee.hourlyRate), 0);
+      return selectedStaff.length ? selectedStaff : staffDatabase;
+    }
+
+    function renderOtPlanningSummary({ animateChart = false } = {}) {
+      const summaryStaff = getOtSummaryStaff();
+      const metricLabel = otSummaryMetric.label + ' Hours';
+      let plannedCost = 0;
       const groupedRowsMap = new Map();
 
-      selectedStaff.forEach(employee => {
+      summaryStaff.forEach(employee => {
+        if (employee.selected) plannedCost += employee.otHours * employee.hourlyRate;
         const groupKey = otSummaryGroupKey(employee);
         if (!groupedRowsMap.has(groupKey)) {
           groupedRowsMap.set(groupKey, {
@@ -1412,7 +1505,7 @@
       if (selectedOtSummaryJobTitle !== 'all' && !summaryRows.some(row => row.jobTitle === selectedOtSummaryJobTitle)) {
         selectedOtSummaryJobTitle = 'all';
       }
-      const chartStaff = otStaffForJobTitle(selectedStaff, selectedOtSummaryJobTitle);
+      const chartStaff = otStaffForJobTitle(summaryStaff, selectedOtSummaryJobTitle);
       const chartTotal = chartStaff.reduce((total, employee) => total + getOtSummaryMetricValue(employee), 0);
       const typeTotals = {
         before: 0,
@@ -1429,12 +1522,12 @@
 
       document.getElementById('estimatedCostText').textContent = 'RM ' + plannedCost.toFixed(2);
       document.getElementById('summaryChartTitle').textContent = selectedOtSummaryJobTitle === 'all'
-        ? metric.label + ' by OT Type'
-        : selectedOtSummaryJobTitle.toUpperCase() + ' · ' + metric.label;
-      const totalHoursText = chartHoursFormat.format(chartTotal);
-      document.getElementById('summaryChartTotal').textContent = totalHoursText + 'h';
+        ? metricLabel + ' by OT Type'
+        : selectedOtSummaryJobTitle.toUpperCase() + ' · ' + metricLabel;
+      document.getElementById('summaryChartTotal').textContent = chartTotal.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById('summaryChartCenterLabel').textContent =
-        (selectedOtSummaryJobTitle === 'all' ? 'Total ' : 'Selected ') + metric.label.replace(' Hours', '');
+        (selectedOtSummaryJobTitle === 'all' ? 'Total ' : 'Selected ') + otSummaryMetric.label;
+      document.getElementById('summaryHoursHeading').textContent = metricLabel;
       const rowsContainer = document.getElementById('summaryOtTableRows');
       const template = document.getElementById('otSummaryRowTemplate');
       rowsContainer.replaceChildren();
@@ -1453,10 +1546,10 @@
         const link = item.querySelector('a');
         link.href = HistoryRecordPage.href('ot-hours', row.key);
         link.firstElementChild.textContent = row.hours.toFixed(2) + ' (' + row.count + ')';
-        link.setAttribute('aria-label', row.jobTitle + ', ' + row.shift + ', ' + row.hours.toFixed(2) + ' hours. View OT Hours Details');
+        link.setAttribute('aria-label', row.jobTitle + ', ' + row.shift + ', ' + row.hours.toFixed(2) + ' ' + metricLabel.toLowerCase() + '. View OT Hours Details');
         rowsContainer.appendChild(item);
       }
-      if (!summaryRows.length) rowsContainer.innerHTML = '<p class="planning-detail-empty">No selected staff to summarize.</p>';
+      if (!summaryRows.length) rowsContainer.innerHTML = '<p class="planning-detail-empty">No OT records to summarize.</p>';
 
       const circumference = 364.4;
       const segments = [
@@ -1464,10 +1557,20 @@
         { hours: typeTotals.after, inlineId: 'summaryChartAfterCircle', label: 'OT 1.5 · After work' },
         { hours: typeTotals.rest, inlineId: 'summaryChartRestCircle', label: 'OT 2.0 · Rest day' }
       ];
+      const legendRows = document.getElementById('summaryLegendRows');
+      legendRows.replaceChildren();
       for (const segment of segments) {
         const percent = chartTotal ? segment.hours / chartTotal * 100 : 0;
-        document.getElementById(segment.inlineId).querySelector('title').textContent =
-          `${segment.label}, ${chartHoursFormat.format(segment.hours)} h (${percent.toFixed(1)}%)`;
+        const circle = document.getElementById(segment.inlineId);
+        const value = `${chartHoursFormat.format(segment.hours)} h (${percent.toFixed(1)}%)`;
+        circle.querySelector('title').textContent = `${segment.label}, ${value}`;
+        const row = document.createElement('li');
+        const dot = document.createElement('span');
+        dot.className = 'legend-dot ' + circle.getAttribute('class');
+        const hours = document.createElement('strong');
+        hours.textContent = value;
+        row.append(dot, segment.label, hours);
+        legendRows.appendChild(row);
       }
       const drawChart = () => {
         let offset = 0;
@@ -1482,7 +1585,7 @@
       };
 
       const chartCard = document.getElementById('summaryChartCard');
-      chartCard.href = HistoryRecordPage.href('headcount', selectedOtSummaryJobTitle);
+      document.getElementById('summaryChartLink').href = HistoryRecordPage.href('headcount', selectedOtSummaryJobTitle);
       if (animateChart && chartCard) {
         chartCard.classList.remove('is-refreshing');
         chartCard.dataset.refreshCount = String(Number(chartCard.dataset.refreshCount || 0) + 1);
@@ -1515,12 +1618,15 @@
     }
 
     function renderOtHoursDetail(groupKey) {
-      const group = staffDatabase.filter(employee => otSummaryGroupKey(employee) === groupKey);
+      const group = getOtSummaryStaff().filter(employee => otSummaryGroupKey(employee) === groupKey);
       if (!group.length) return null;
       if (currentMainTab !== 'summary') switchMainTab('summary');
       document.getElementById('otHoursDetailJobTitle').textContent = group[0].dept;
       document.getElementById('otHoursDetailShift').textContent = group[0].currentShift;
-      otHoursEmployees = group.filter(employee => employee.selected);
+      document.getElementById('otHoursDetailMetricLabel').textContent = otSummaryMetric.label + ' OT';
+      document.getElementById('otHoursMetricColumn').textContent = otSummaryMetric.label;
+      document.getElementById('otHoursScheduleTable').setAttribute('aria-label', otSummaryMetric.label + ' and approved OT hours by employee');
+      otHoursEmployees = group;
       renderOtHoursEmployees('');
       return document.getElementById('otHoursDetailPage');
     }
@@ -1530,20 +1636,20 @@
       const employees = otHoursEmployees.filter(employee => matchesPlanningEmployee(employee, otHoursKeyword));
       const body = document.getElementById('otHoursScheduleRows');
       body.replaceChildren();
-      let planned = 0;
+      let totalHours = 0;
       let approved = 0;
       for (const employee of employees) {
-        const plannedHours = getOtSummaryMetricValue(employee);
+        const hours = getOtSummaryMetricValue(employee);
         const approvedHours = Number(employee.approvedOtHours) || 0;
-        planned += plannedHours;
+        totalHours += hours;
         approved += approvedHours;
         const row = body.insertRow();
-        for (const value of [formatEmployeeNumber(employee.id), employee.name, plannedHours.toFixed(2), approvedHours.toFixed(2)]) {
+        for (const value of [formatEmployeeNumber(employee.id), employee.name, hours.toFixed(2), approvedHours.toFixed(2)]) {
           row.insertCell().textContent = value;
         }
       }
       document.getElementById('otHoursDetailRecords').textContent = employees.length;
-      document.getElementById('otHoursDetailPlanned').textContent = planned.toFixed(2);
+      document.getElementById('otHoursDetailMetric').textContent = totalHours.toFixed(2);
       document.getElementById('otHoursDetailApproved').textContent = approved.toFixed(2);
       document.getElementById('otHoursEmpty').hidden = employees.length > 0;
       const filterText = document.getElementById('otHoursFilterText');
@@ -1552,16 +1658,23 @@
       document.getElementById('otHoursFilterButton').classList.toggle('has-filters', Boolean(otHoursKeyword));
     }
 
-    function updateStickyBar() {
+    function updateSelectionSummary() {
       const count = staffDatabase.filter(employee => employee.selected).length;
+      document.getElementById('stickySelectionBar').hidden = currentMainTab !== 'staff' || count === 0;
+      document.getElementById('submitOtPlanButton').disabled = count === 0;
+    }
+
+    function updateStickyBar() {
       const visible = document.querySelectorAll('#staffCardsContainer .staff-verify-checkbox');
       const checked = document.querySelectorAll('#staffCardsContainer .staff-verify-checkbox:checked').length;
+      document.getElementById('selectedRecordsText').textContent = String(checked);
+      document.getElementById('listCounterText').textContent = String(visible.length);
+      document.getElementById('selectionUnit').textContent = visible.length === 1 ? 'employee' : 'employees';
       const all = document.getElementById('selectAllCheckbox');
       all.checked = visible.length > 0 && checked === visible.length;
       all.indeterminate = checked > 0 && checked < visible.length;
       all.disabled = visible.length === 0;
-      document.getElementById('selectedRecordsText').textContent = String(count);
-      document.getElementById('submitOtPlanButton').disabled = count === 0;
+      updateSelectionSummary();
       renderOtPlanningSummary();
     }
 
@@ -1577,7 +1690,7 @@
     function renderOtDetails() {
       document.getElementById('otDetailTypeLabel').textContent = otDetailsState.type;
       document.getElementById('otDetailShiftLabel').textContent = otDetailsState.shift;
-      document.getElementById('otDetailHoursLabel').textContent = `${otDetailsState.defaultHours} h`;
+      document.getElementById('otDetailHoursLabel').textContent = `${otDetailsState.defaultHours} Hours`;
       const supervisors = document.getElementById('modalSupervisorSelect').options;
       document.getElementById('otDetailSupervisor').textContent = Array.from(supervisors)
         .find(option => option.value === otDetailsState.supervisor).textContent;
@@ -1588,9 +1701,17 @@
         const time = document.getElementById('otDetail' + side + 'Time');
         time.dateTime = value;
         time.textContent = `${String(Number(hour) % 12 || 12).padStart(2, '0')}:${minute} ${Number(hour) < 12 ? 'AM' : 'PM'}`;
-        document.getElementById('otDetail' + side + 'Day').textContent = otDetailsState[key + 'Day'];
+        const day = otDetailsState[key + 'Day'];
+        document.getElementById('otDetail' + side + 'Day').textContent = day === 'Same Day' ? '' : day;
       }
     }
+
+    document.querySelectorAll('.ot-day-options').forEach(group => {
+      group.addEventListener('change', event => {
+        if (!event.target.checked) return;
+        group.querySelectorAll('input').forEach(box => { box.checked = box === event.target; });
+      });
+    });
 
     function openEditOtDetailsModal() {
       document.getElementById('modalSupervisorSelect').value = otDetailsState.supervisor;
@@ -1598,8 +1719,9 @@
       document.getElementById('modalOtTypeSelect').value = otDetailsState.type;
       document.getElementById('modalStartTime').value = otDetailsState.startTime;
       document.getElementById('modalEndTime').value = otDetailsState.endTime;
-      document.getElementById('modalStartDaySelect').value = otDetailsState.startDay;
-      document.getElementById('modalEndDaySelect').value = otDetailsState.endDay;
+      document.querySelectorAll('.ot-day-options input').forEach(box => {
+        box.checked = otDetailsState[box.name] === box.value;
+      });
       document.getElementById('modalDefaultHours').value = otDetailsState.defaultHours;
       openModal('editOtDetailsModal');
     }
@@ -1611,8 +1733,9 @@
       otDetailsState.type = document.getElementById('modalOtTypeSelect').value;
       otDetailsState.startTime = document.getElementById('modalStartTime').value;
       otDetailsState.endTime = document.getElementById('modalEndTime').value;
-      otDetailsState.startDay = document.getElementById('modalStartDaySelect').value;
-      otDetailsState.endDay = document.getElementById('modalEndDaySelect').value;
+      const details = new FormData(document.querySelector('#editOtDetailsModal form'));
+      otDetailsState.startDay = details.get('startDay') ?? 'Same Day';
+      otDetailsState.endDay = details.get('endDay') ?? 'Same Day';
       otDetailsState.defaultHours = document.getElementById('modalDefaultHours').valueAsNumber;
       staffDatabase.forEach(employee => {
         if (!employee.hasCustomOtHours && employee.otHours === previousHours) employee.otHours = otDetailsState.defaultHours;
@@ -1764,13 +1887,12 @@
     }
 
     function renderOtHeadcountDetails(title) {
-      const group = otStaffForJobTitle(staffDatabase, title);
-      if (title !== 'all' && !group.length) return null;
+      const employees = otStaffForJobTitle(getOtSummaryStaff(), title);
+      if (title !== 'all' && !employees.length) return null;
       if (currentMainTab !== 'summary') {
         selectedOtSummaryJobTitle = title;
         switchMainTab('summary');
       }
-      const employees = group.filter(employee => employee.selected);
       const titles = new Set(employees.map(employee => employee.dept));
       const shifts = new Set(employees.map(employee => employee.currentShift));
       return document.getElementById('headcountDetailPage').render({

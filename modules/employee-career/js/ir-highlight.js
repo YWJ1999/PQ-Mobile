@@ -75,6 +75,8 @@
     const totalCases = state.employees.reduce((sum, employee) => sum + employee.cases.length, 0);
     $('irHighlightTotalRecords').textContent = String(state.employees.length);
     $('irHighlightTotalCases').textContent = String(totalCases);
+    $('irHighlightExportPdf').disabled = !state.employees.length;
+    $('irHighlightExportExcel').disabled = !state.employees.length;
     $('irHighlightEmpty').hidden = state.employees.length > 0;
   }
 
@@ -328,6 +330,13 @@
   detailsOverlay.addEventListener('click', event => { if (event.target === detailsOverlay) closeDetails(); });
   detailsOverlay.addEventListener('keydown', event => trapFocus(event, detailsOverlay));
   $('irHighlightViewChart').addEventListener('click', () => showView('chart'));
+  $('irHighlightExportPdf').addEventListener('click', () => window.print());
+  $('irHighlightExportExcel').addEventListener('click', () => {
+    window.PeopleHcmHighlightExport.downloadCsv('ir-highlight.csv', [
+      ['Emp No.', 'Name', 'Cases'],
+      ...state.employees.map(employee => [formatEmployeeNumber(employee.empNo), employee.name, employee.cases.length])
+    ]);
+  });
   $('irHighlightChartMetric').addEventListener('change', event => { state.metric = event.target.value; renderChart(); });
   $('irHighlightViewTrend').addEventListener('click', () => showView('trend'));
   $('irHighlightTrendTotalCard').addEventListener('click', () => openAnalysis(filteredCases(), selectedRange()));

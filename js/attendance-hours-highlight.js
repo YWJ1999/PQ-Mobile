@@ -165,9 +165,15 @@
         card.querySelector('.attendance-detail-exception').hidden = false;
         card.querySelector('[data-field="exception"]').textContent = detail.exception;
       }
-      card.querySelector('[data-field="dayType"]').textContent = detail.dayType || '—';
-      card.querySelector('[data-field="shift"]').textContent = detail.shift || '—';
-      card.querySelector('[data-field="clockTimes"]').textContent = detail.clockTimes?.join(' ') || '—';
+      const schedule = [detail.dayType, detail.shift].filter(Boolean).join(' • ');
+      card.querySelector('[data-field="schedule"]').textContent = schedule;
+      card.querySelector('.attendance-detail-schedule').hidden = !schedule;
+      const clockTimes = card.querySelector('[data-field="clockTimes"]');
+      for (const time of detail.clockTimes || []) {
+        const formatted = String(time).replace(/^(\d{2})(\d{2})$/, '$1:$2');
+        clockTimes.append(textElement('span', '', formatted));
+      }
+      if (!clockTimes.childElementCount) clockTimes.textContent = '—';
       card.querySelector('[data-field="hours"]').textContent = hoursText(detail.hours);
       list.append(card);
     }
