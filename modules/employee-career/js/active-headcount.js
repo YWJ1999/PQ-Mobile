@@ -1,5 +1,18 @@
 (() => {
-  const report = window.EMPLOYEE_CAREER_ACTIVE_HEADCOUNT || { asAt: '2026-10-12', statuses: [], employees: [] };
+  const params = new URLSearchParams(location.search);
+  const tile = params.get('workforce');
+  const workforce = tile && window.AttendanceWorkforce.getReport(tile);
+  const report = workforce || window.EMPLOYEE_CAREER_ACTIVE_HEADCOUNT || { statuses: [], employees: [] };
+  const title = report.title || 'Active Headcount';
+  let groupLabel = report.groupLabel || 'Status';
+  let groups = report.statuses;
+  const staffLabel = workforce ? 'staff' : 'active staff';
+  const cardFields = workforce ? {
+    scheduled: [['Shift', 'shiftName'], ['Scheduled In / Out Time', 'scheduledTimes']],
+    ot: [['OT Type', 'otType'], ['Start Time / End Time', 'otTimes']],
+    present: [['Clock Times', 'clockTimes'], ['Present Hours', 'presentHours']],
+    noshow: [['Shift', 'shift'], ['Late Hours', 'lateHours']]
+  }[tile] : [['Grade', 'grade'], ['Position', 'position']];
   const $ = id => document.getElementById(id);
   const state = {
     view: 'chart',
@@ -8,7 +21,7 @@
     employeeTrigger: null,
     inertedElements: []
   };
-  const total = report.statuses.reduce((sum, status) => sum + status.count, 0);
+  let total = report.employees.length;
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -34,7 +47,7 @@
     $('activeHeadcountChartSegments').replaceChildren();
     $('activeHeadcountChartLegend').replaceChildren();
 
-    report.statuses.forEach(status => {
+    groups.forEach(status => {
       const length = total ? status.count / total * circumference : 0;
       const segment = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       Object.entries({
@@ -70,14 +83,14 @@
   }
 
   function renderSummary() {
-    $('activeHeadcountSummaryTotalRecords').textContent = String(report.statuses.length);
+    $('activeHeadcountSummaryTotalRecords').textContent = String(groups.length);
     const list = $('activeHeadcountSummaryList');
     list.replaceChildren();
-    report.statuses.forEach(status => {
+    groups.forEach(status => {
       const row = node('tr', 'active-headcount-summary-row');
       row.tabIndex = 0;
       row.dataset.headcountStatusSummary = status.id;
-      row.setAttribute('aria-label', `View ${status.count} ${status.label} active staff records`);
+      row.setAttribute('aria-label', `View ${status.count} ${status.label} ${staffLabel} records`);
       const label = node('th', 'active-headcount-status-label', status.label);
       label.scope = 'row';
       row.append(label, node('td', 'active-headcount-status-count', String(status.count)));
@@ -93,7 +106,8 @@
   }
 
   function renderStaff(status) {
-    const employees = report.employees.filter(employee => employee.status === status.id);
+    const employees = status.records;
+    const shiftDate = tile === 'present' ? formatDate(report.asAt) : null;
     $('activeHeadcountStaffTotalRecords').textContent = String(employees.length);
     const list = $('activeHeadcountStaffList');
     list.replaceChildren();
@@ -106,12 +120,17 @@
 
       const identity = node('span', 'manpower-employee-identity');
       identity.append(node('span', 'employee-name', employeeCardHeading.text(employee.empNo, employee.name)));
+      if (shiftDate) {
+        identity.append(node('span', 'present-shift', `${shiftDate} • ${employee.shift}`));
+      } else if (tile === 'noshow') {
+        identity.append(node('span', 'no-show-position', `${employee.grade} • ${employee.position}`));
+      }
       const details = node('span', 'manpower-employee-card-details');
-      const grade = node('span', 'manpower-employee-card-row');
-      grade.append(node('span', '', 'Grade'), node('strong', 'active-headcount-employee-grade', employee.grade));
-      const position = node('span', 'manpower-employee-card-row');
-      position.append(node('span', '', 'Position'), node('strong', 'active-headcount-employee-position', employee.position));
-      details.append(grade, position);
+      for (const [label, key] of cardFields) {
+        const row = node('span', 'manpower-employee-card-row');
+        row.append(node('span', '', label), node('strong', 'active-headcount-employee-' + key, employee[key]));
+        details.append(row);
+      }
       card.append(identity, details);
       card.addEventListener('click', () => openEmployeeDetails(employee, card));
       list.append(card);
@@ -151,7 +170,19 @@
     const values = [
       ['Employee No.', formatEmployeeNumber(employee.empNo)],
       ['Name', employee.name],
-      ['Position', employee.position],
+      ['Position', employee.position]
+    ];
+    if (workforce) {
+      values.push(
+        ['Department', employee.department],
+        ['Date', formatDate(report.asAt)],
+        ['Shift', employee.shift],
+        ['Attendance', employee.reason ? 'No Show' : 'Present'],
+        ['Clock In', employee.clocking]
+      );
+      if (employee.reason) values.push(['Reason', employee.reason]);
+      if (employee.otPlan) values.push(['OT Plan', employee.otPlan]);
+    } else values.push(
       ['Superior', employee.superior],
       ['Job', employee.job],
       ['Company', employee.company],
@@ -163,7 +194,7 @@
       ['Cost Center', employee.costCenter],
       ['Line', employee.line],
       ['Service Years', Number(employee.serviceYears).toFixed(2)]
-    ];
+    );
     const body = $('activeHeadcountEmployeeDetails').tBodies[0];
     body.replaceChildren();
     values.forEach(([label, value]) => {
@@ -217,11 +248,13 @@
     $('activeHeadcountSummaryView').hidden = view !== 'summary';
     $('activeHeadcountStaffView').hidden = view !== 'staff';
     $('activeHeadcountTitle').textContent = view === 'summary'
-      ? 'Staff Summary By Status'
+      ? 'Staff Summary By ' + groupLabel
       : view === 'staff'
-        ? `${state.selectedStatus.label} Active Staff Records`
-        : 'Active Headcount';
-    $('activeHeadcountBack').setAttribute('aria-label', view === 'chart' ? 'Back to Employee and Career' : 'Back to previous Active Headcount view');
+        ? state.selectedStatus.label + (workforce ? ' Staff Records' : ' Active Staff Records')
+        : title;
+    $('activeHeadcountBack').setAttribute('aria-label', view === 'chart'
+      ? (workforce ? 'Back to Attendance & OT' : 'Back to Employee and Career')
+      : 'Back to previous ' + title + ' view');
     document.querySelector('main').scrollTop = 0;
   }
 
@@ -230,7 +263,7 @@
     state.statusTrigger = trigger;
     renderStaff(status);
     showView('staff');
-    $('activeHeadcountStatus').textContent = `${status.count} ${status.label} active staff records shown.`;
+    $('activeHeadcountStatus').textContent = `${status.count} ${status.label} ${staffLabel} records shown.`;
   }
 
   function trapModalFocus(event) {
@@ -254,19 +287,72 @@
     }
   }
 
-  function init() {
+  function updateDashboardLink() {
+    const path = !workforce ? '../../index.html?scope=team'
+      : params.get('from') === 'attendance' ? '../../../../attendance.html?scope=team'
+      : '../../../attendance/options/team.html';
+    const dashboard = new URL(path, location.href);
+    dashboard.searchParams.set('theme', document.documentElement.dataset.theme);
+    if (workforce) dashboard.searchParams.set('returnTile', tile);
+    $('activeHeadcountBack').href = dashboard.href;
+  }
+
+  function renderReport() {
+    const chart = $('activeHeadcountChartView');
+    const heading = (workforce ? 'Headcount' : title) + ' by ' + groupLabel;
+    chart.setAttribute('aria-label', title + ' chart');
+    chart.querySelector('h2').textContent = heading;
+    $('activeHeadcountChartDonut').setAttribute('aria-label', heading);
+    const note = chart.querySelector('.staff-list-chart-note');
+    note.hidden = Boolean(workforce && total);
+    note.textContent = total ? groupLabel + ' distribution as at the selected date'
+      : 'No employees match the current filter.';
+    const legend = chart.querySelector('.staff-list-legend-card');
+    legend.hidden = !total;
+    legend.setAttribute('aria-label', heading + ' legend');
+    legend.querySelector('.staff-list-legend-head span').textContent = groupLabel;
+    $('activeHeadcountDetails').disabled = !total;
+    const summary = $('activeHeadcountSummaryView');
+    summary.setAttribute('aria-label', heading);
+    summary.querySelector('table').setAttribute('aria-label', heading);
+    summary.querySelector('th').textContent = groupLabel;
+    $('activeHeadcountStaffView').setAttribute('aria-label', title + ' staff records');
     renderChart();
     renderSummary();
+  }
+
+  function init() {
+    if (workforce) {
+      document.title = 'PeopleHCM - ' + title;
+      showView('chart');
+    }
+    initHeadcountFilter({
+      chart: $('activeHeadcountChartView'),
+      records: report.employees,
+      statuses: report.statuses,
+      statusLabel: report.groupLabel,
+      onApply(result) {
+        ({ groupLabel, groups, total } = result);
+        renderReport();
+      }
+    });
+    updateDashboardLink();
     $('activeHeadcountDetails').addEventListener('click', () => {
       showView('summary');
-      $('activeHeadcountStatus').textContent = 'Eight active staff status groups shown.';
+      $('activeHeadcountStatus').textContent = `${groups.length} groups shown by ${groupLabel}.`;
     });
     $('activeHeadcountBack').addEventListener('click', event => {
       if (state.view === 'chart') {
-        const dashboard = new URL('../../index.html', location.href);
-        dashboard.searchParams.set('scope', 'team');
-        dashboard.searchParams.set('theme', document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
-        $('activeHeadcountBack').href = dashboard.href;
+        updateDashboardLink();
+        if (workforce) {
+          // Return to the existing dashboard entry so its Back button doesn't reopen this report.
+          const nav = window.navigation;
+          const previous = nav?.entries()[nav.currentEntry.index - 1]?.url || document.referrer;
+          if (previous && new URL(previous).pathname === event.currentTarget.pathname) {
+            event.preventDefault();
+            history.back();
+          }
+        }
         return;
       }
       event.preventDefault();

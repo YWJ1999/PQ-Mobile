@@ -2,6 +2,7 @@
 window.EMPLOYEE_CAREER_VACANCIES = [
   {
     id: 'vac-account-01', job: 'ACCOUNT EXECUTIVE', company: 'PEOPLE QUEST SDN BHD', department: 'ACCOUNTS',
+    branch: 'HEADQUARTERS (HQ)', division: 'CORPORATE SERVICES', section: 'FINANCIAL REPORTING', costCenter: 'CC-FIN',
     accessCode: 'HQ', location: 'Kuala Lumpur', qualification: 'Degree', status: 'Open',
     openedOn: '2025-04-02', createdOn: '2025-04-02', vacancies: 1,
     grade: 'G2-EXECUTIVE', lastIncumbent: 'Lim Mei Ling', since: '2025-04-02',
@@ -13,6 +14,7 @@ window.EMPLOYEE_CAREER_VACANCIES = [
   },
   {
     id: 'vac-account-02', job: 'ACCOUNT EXECUTIVE', company: 'PEOPLE QUEST SDN BHD', department: 'ACCOUNTS',
+    branch: 'HEADQUARTERS (HQ)', division: 'CORPORATE SERVICES', section: 'ACCOUNTS', costCenter: 'MANAGEMENT',
     accessCode: 'HQ', location: 'Kuala Lumpur', qualification: 'Diploma', status: 'Open',
     openedOn: '2025-04-08', createdOn: '2025-04-08', vacancies: 1,
     grade: 'G2-EXECUTIVE', lastIncumbent: 'Tan Wei Hong', since: '2025-04-08',
@@ -25,6 +27,7 @@ window.EMPLOYEE_CAREER_VACANCIES = [
   },
   {
     id: 'vac-engineer-01', job: 'SOFTWARE ENGINEER', company: 'PEOPLE QUEST SDN BHD', department: 'TECHNOLOGY',
+    branch: 'PETALING JAYA BRANCH', division: 'TECHNOLOGY', section: 'TECHNOLOGY SERVICES', costCenter: 'CC-IT',
     accessCode: 'TECH', location: 'Petaling Jaya', qualification: 'Degree', status: 'Open',
     openedOn: '2026-09-12', createdOn: '2026-09-12', vacancies: 2,
     grade: 'G3-EXECUTIVE', lastIncumbent: 'Jason Ong', since: '2026-09-12',

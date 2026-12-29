@@ -62,6 +62,12 @@
 
 .active-headcount-details-button:active { transform: scale(.97); }
 
+.active-headcount-details-button:disabled { opacity: .5; cursor: default; }
+
+/* Keep all eight selects visible in the phone preview, with scrolling on shorter screens. */
+#headcountFilterOverlay .staff-list-filter-fields { gap: 10px; padding-bottom: 12px; }
+#headcountFilterOverlay label { margin-bottom: 4px !important; }
+
 .active-headcount-details-button:focus-visible {
   outline: 3px solid rgba(167, 139, 250, .45);
   outline-offset: 3px;
@@ -127,6 +133,22 @@
   gap: 12px;
   min-width: 0;
   width: 100%;
+}
+
+#activeHeadcountStaffList .manpower-employee-identity {
+  min-height: 0;
+}
+
+#activeHeadcountStaffList .manpower-employee-identity:has(.present-shift, .no-show-position) {
+  padding-block: 10px !important;
+}
+
+.active-headcount-employee-card :is(.present-shift, .no-show-position) {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .active-headcount-employee-card.history-card-item {

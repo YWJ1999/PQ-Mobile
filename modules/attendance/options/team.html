@@ -15,6 +15,8 @@
   <script src="../../../js/attendance/advice-fields.js"></script>
   <script src="../../../js/attendance/date-display.js" defer></script>
   <script src="../../../js/attendance/staff-attendance-records.js" defer></script>
+  <script src="../../../js/attendance/workforce-data.js" defer></script>
+  <script src="../../../js/attendance/workforce-tiles.js" defer></script>
     <script src="../../../js/components.js"></script>
 <script>
       // ATTENDANCE PENDING APPROVAL THREE-DOTS & MODAL HANDLERS
@@ -1089,8 +1091,9 @@
 
           <div style="display: flex; gap: 12px">
             <!-- 1. Scheduled to Work Today -->
-            <div
+            <a data-workforce="scheduled"
               style="
+                text-decoration: none;
                 flex: 1;
                 background: var(--bg-input);
                 border: 1px solid var(--border-subtle);
@@ -1100,9 +1103,6 @@
                 transition:
                   transform 0.15s,
                   border-color 0.15s;
-              "
-              onclick="
-                openStaffListModal('Scheduled to Work Today', 'scheduled')
               "
               onmousedown="this.style.transform = 'scale(0.97)'"
               onmouseup="this.style.transform = 'scale(1)'"
@@ -1120,11 +1120,11 @@
                     width: 26px;
                     height: 26px;
                     border-radius: 8px;
-                    background: rgba(139, 92, 246, 0.15);
+                    background: var(--purple-subtle);
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    color: #a78bfa;
+                    color: var(--purple-text);
                     flex-shrink: 0;
                   "
                 >
@@ -1148,21 +1148,20 @@
                   justify-content: space-between;
                 "
               >
-                <span
+                <span data-workforce-count
                   style="
                     font-size: 28px;
                     font-weight: 800;
                     color: var(--text-primary);
                     line-height: 1;
                   "
-                  >135</span
-                >
+                ></span>
                 <span
                   style="
                     font-size: 11.5px;
                     font-weight: 700;
-                    color: #a78bfa;
-                    background: rgba(139, 92, 246, 0.12);
+                    color: var(--purple-text);
+                    background: var(--purple-subtle);
                     padding: 3px 8px;
                     border-radius: 10px;
                     display: flex;
@@ -1177,11 +1176,12 @@
                   ></i>
                 </span>
               </div>
-            </div>
+            </a>
 
             <!-- 2. OT Planned Today -->
-            <div
+            <a data-workforce="ot"
               style="
+                text-decoration: none;
                 flex: 1;
                 background: var(--bg-input);
                 border: 1px solid var(--border-subtle);
@@ -1192,7 +1192,6 @@
                   transform 0.15s,
                   border-color 0.15s;
               "
-              onclick="openStaffListModal('OT Planned Today', 'ot')"
               onmousedown="this.style.transform = 'scale(0.97)'"
               onmouseup="this.style.transform = 'scale(1)'"
             >
@@ -1209,11 +1208,11 @@
                     width: 26px;
                     height: 26px;
                     border-radius: 8px;
-                    background: rgba(139, 92, 246, 0.15);
+                    background: var(--purple-subtle);
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    color: #a78bfa;
+                    color: var(--purple-text);
                     flex-shrink: 0;
                   "
                 >
@@ -1240,21 +1239,20 @@
                   justify-content: space-between;
                 "
               >
-                <span
+                <span data-workforce-count
                   style="
                     font-size: 28px;
                     font-weight: 800;
                     color: var(--text-primary);
                     line-height: 1;
                   "
-                  >12</span
-                >
+                ></span>
                 <span
                   style="
                     font-size: 11.5px;
                     font-weight: 700;
-                    color: #a78bfa;
-                    background: rgba(139, 92, 246, 0.12);
+                    color: var(--purple-text);
+                    background: var(--purple-subtle);
                     padding: 3px 8px;
                     border-radius: 10px;
                     display: flex;
@@ -1269,7 +1267,7 @@
                   ></i>
                 </span>
               </div>
-            </div>
+            </a>
           </div>
         </div>
 
@@ -1325,9 +1323,9 @@
 
           <div style="display: flex; gap: 12px; margin-bottom: 0">
             <!-- Present Box -->
-            <div
-              onclick="openStaffListModal('Present Today', 'present')"
+            <a data-workforce="present"
               style="
+                text-decoration: none;
                 flex: 1;
                 background: var(--bg-input);
                 border: 1px solid var(--border-subtle);
@@ -1375,7 +1373,7 @@
                   Present
                 </div>
               </div>
-              <div
+              <div data-workforce-count
                 style="
                   font-size: 36px;
                   font-weight: 800;
@@ -1385,9 +1383,7 @@
                   position: relative;
                   z-index: 2;
                 "
-              >
-                128
-              </div>
+              ></div>
               <div
                 style="
                   font-size: 11px;
@@ -1397,14 +1393,14 @@
                   z-index: 2;
                 "
               >
-                <span style="color: #10b981">94.8%</span> of scheduled
+                <span data-workforce-share style="color: #10b981"></span> of scheduled
               </div>
-            </div>
+            </a>
 
             <!-- No Show Box -->
-            <div
-              onclick="openStaffListModal('No Show Today', 'noshow')"
+            <a data-workforce="noshow"
               style="
+                text-decoration: none;
                 flex: 1;
                 background: rgba(244, 63, 94, 0.1);
                 border: 1px solid rgba(244, 63, 94, 0.2);
@@ -1452,7 +1448,7 @@
                   No Show
                 </div>
               </div>
-              <div
+              <div data-workforce-count
                 style="
                   font-size: 36px;
                   font-weight: 800;
@@ -1462,9 +1458,7 @@
                   position: relative;
                   z-index: 2;
                 "
-              >
-                7
-              </div>
+              ></div>
               <div
                 style="
                   font-size: 11px;
@@ -1475,9 +1469,9 @@
                   z-index: 2;
                 "
               >
-                5.2% <span style="color: var(--text-muted)">of scheduled</span>
+                <span data-workforce-share></span> <span style="color: var(--text-muted)">of scheduled</span>
               </div>
-            </div>
+            </a>
           </div>
         </div>
       </div><!-- End viewMainDashboard -->
@@ -3242,302 +3236,6 @@
       const planSampleFields = { ...otSampleFields, shift: '8.00AM-5.30PM', clocking: '0733,1759' };
       const finalSampleFields = { ...otSampleFields, otTimes: '0000 ,0500' };
       const staffDatabase = {
-        scheduled: [
-          {
-            name: "Alex Tan",
-            id: "EMP-1002",
-            dept: "Operations",
-            statusText: "Day Shift (08:00 – 17:00)",
-            badge: "D",
-            color: "#4f46e5",
-          },
-          {
-            name: "Sarah Lim",
-            id: "EMP-1015",
-            dept: "Production A",
-            statusText: "Day Shift (08:00 – 17:00)",
-            badge: "D",
-            color: "#0891b2",
-          },
-          {
-            name: "Jason Lee",
-            id: "EMP-1024",
-            dept: "Logistics",
-            statusText: "Day Shift (08:00 – 17:00)",
-            badge: "D",
-            color: "#059669",
-          },
-          {
-            name: "Kevin Wong",
-            id: "EMP-1031",
-            dept: "Quality Control",
-            statusText: "Night Shift (20:00 – 05:00)",
-            badge: "N",
-            color: "#7c3aed",
-          },
-          {
-            name: "Michelle Chen",
-            id: "EMP-1048",
-            dept: "Engineering",
-            statusText: "Day Shift (08:00 – 17:00)",
-            badge: "D",
-            color: "#db2777",
-          },
-          {
-            name: "David Miller",
-            id: "EMP-1052",
-            dept: "Assembly Line",
-            statusText: "Day Shift (08:00 – 17:00)",
-            badge: "D",
-            color: "#d97706",
-          },
-          {
-            name: "Amanda Lee",
-            id: "EMP-1066",
-            dept: "Warehouse",
-            statusText: "Night Shift (20:00 – 05:00)",
-            badge: "N",
-            color: "#2563eb",
-          },
-          {
-            name: "Kenji Sato",
-            id: "EMP-1073",
-            dept: "Maintenance",
-            statusText: "Day Shift (08:00 – 17:00)",
-            badge: "D",
-            color: "#059669",
-          },
-          {
-            name: "Maria Garcia",
-            id: "EMP-1089",
-            dept: "Packaging",
-            statusText: "Day Shift (08:00 – 17:00)",
-            badge: "D",
-            color: "#9333ea",
-          },
-          {
-            name: "Daniel Park",
-            id: "EMP-1094",
-            dept: "IT Support",
-            statusText: "Day Shift (08:00 – 17:00)",
-            badge: "D",
-            color: "#0284c7",
-          },
-        ],
-        present: [
-          {
-            name: "Alex Tan",
-            id: "EMP-1002",
-            dept: "Operations",
-            statusText: "Clocked In: 07:55 AM (HQ Main Gate)",
-            badge: "Present",
-            color: "#10b981",
-          },
-          {
-            name: "Sarah Lim",
-            id: "EMP-1015",
-            dept: "Production A",
-            statusText: "Clocked In: 08:02 AM (Turnstile #2)",
-            badge: "Present",
-            color: "#10b981",
-          },
-          {
-            name: "Jason Lee",
-            id: "EMP-1024",
-            dept: "Logistics",
-            statusText: "Clocked In: 07:48 AM (Warehouse South)",
-            badge: "Present",
-            color: "#10b981",
-          },
-          {
-            name: "Kevin Wong",
-            id: "EMP-1031",
-            dept: "Quality Control",
-            statusText: "Clocked In: 07:58 AM (Lab A)",
-            badge: "Present",
-            color: "#10b981",
-          },
-          {
-            name: "Michelle Chen",
-            id: "EMP-1048",
-            dept: "Engineering",
-            statusText: "Clocked In: 08:10 AM (Office Block)",
-            badge: "Present",
-            color: "#10b981",
-          },
-          {
-            name: "David Miller",
-            id: "EMP-1052",
-            dept: "Assembly Line",
-            statusText: "Clocked In: 07:50 AM (Line 1 Gate)",
-            badge: "Present",
-            color: "#10b981",
-          },
-          {
-            name: "Kenji Sato",
-            id: "EMP-1073",
-            dept: "Maintenance",
-            statusText: "Clocked In: 07:42 AM (Workshop Main)",
-            badge: "Present",
-            color: "#10b981",
-          },
-          {
-            name: "Maria Garcia",
-            id: "EMP-1089",
-            dept: "Packaging",
-            statusText: "Clocked In: 08:05 AM (Pack Station)",
-            badge: "Present",
-            color: "#10b981",
-          },
-          {
-            name: "Daniel Park",
-            id: "EMP-1094",
-            dept: "IT Support",
-            statusText: "Clocked In: 08:00 AM (HQ IT Hub)",
-            badge: "Present",
-            color: "#10b981",
-          },
-        ],
-        noshow: [
-          {
-            name: "Amanda Lee",
-            id: "EMP-1066",
-            dept: "Warehouse",
-            statusText: "Unexcused Absence • Shift started 08:00 AM",
-            badge: "No Show",
-            color: "#f43f5e",
-          },
-          {
-            name: "Robert Taylor",
-            id: "EMP-1142",
-            dept: "Logistics",
-            statusText: "No Clock In Recorded",
-            badge: "No Show",
-            color: "#f43f5e",
-          },
-          {
-            name: "Chung Wei",
-            id: "EMP-1158",
-            dept: "Production B",
-            statusText: "Pending Emergency Leave Verification",
-            badge: "No Show",
-            color: "#f43f5e",
-          },
-          {
-            name: "Siti Nur",
-            id: "EMP-1167",
-            dept: "Assembly Line",
-            statusText: "Unexcused Absence",
-            badge: "No Show",
-            color: "#f43f5e",
-          },
-          {
-            name: "John Smith",
-            id: "EMP-1175",
-            dept: "Quality Control",
-            statusText: "No Clock In Recorded",
-            badge: "No Show",
-            color: "#f43f5e",
-          },
-        ],
-        ot: [
-          {
-            name: "Alex Tan",
-            id: "EMP-1002",
-            dept: "Operations",
-            statusText: "OT Plan: 17:00 – 19:00 (2h)",
-            badge: "OT 2h",
-            color: "#4f46e5",
-          },
-          {
-            name: "Sarah Lim",
-            id: "EMP-1015",
-            dept: "Production A",
-            statusText: "OT Plan: 17:00 – 18:30 (1.5h)",
-            badge: "OT 1.5h",
-            color: "#0891b2",
-          },
-          {
-            name: "Jason Lee",
-            id: "EMP-1024",
-            dept: "Logistics",
-            statusText: "OT Plan: 17:00 – 19:00 (2h)",
-            badge: "OT 2h",
-            color: "#059669",
-          },
-          {
-            name: "Michelle Chen",
-            id: "EMP-1048",
-            dept: "Engineering",
-            statusText: "OT Plan: 17:00 – 19:00 (2h)",
-            badge: "OT 2h",
-            color: "#db2777",
-          },
-          {
-            name: "David Miller",
-            id: "EMP-1052",
-            dept: "Assembly Line",
-            statusText: "OT Plan: 17:00 – 18:00 (1h)",
-            badge: "OT 1h",
-            color: "#d97706",
-          },
-          {
-            name: "Kenji Sato",
-            id: "EMP-1073",
-            dept: "Maintenance",
-            statusText: "OT Plan: 17:00 – 19:00 (2h)",
-            badge: "OT 2h",
-            color: "#059669",
-          },
-          {
-            name: "Maria Garcia",
-            id: "EMP-1089",
-            dept: "Packaging",
-            statusText: "OT Plan: 17:00 – 19:00 (2h)",
-            badge: "OT 2h",
-            color: "#9333ea",
-          },
-          {
-            name: "Daniel Park",
-            id: "EMP-1094",
-            dept: "IT Support",
-            statusText: "OT Plan: 17:00 – 18:30 (1.5h)",
-            badge: "OT 1.5h",
-            color: "#0284c7",
-          },
-          {
-            name: "Rachel Adams",
-            id: "EMP-1102",
-            dept: "QA Testing",
-            statusText: "OT Plan: 17:00 – 19:00 (2h)",
-            badge: "OT 2h",
-            color: "#e11d48",
-          },
-          {
-            name: "Victor Hugo",
-            id: "EMP-1115",
-            dept: "Safety",
-            statusText: "OT Plan: 17:00 – 19:00 (2h)",
-            badge: "OT 2h",
-            color: "#059669",
-          },
-          {
-            name: "Emily Watson",
-            id: "EMP-1120",
-            dept: "Procurement",
-            statusText: "OT Plan: 17:00 – 18:00 (1h)",
-            badge: "OT 1h",
-            color: "#7c3aed",
-          },
-          {
-            name: "Brian Schmidt",
-            id: "EMP-1134",
-            dept: "Facilities",
-            statusText: "OT Plan: 17:00 – 19:00 (2h)",
-            badge: "OT 2h",
-            color: "#d97706",
-          },
-        ],
         attention: [
           {
             name: "Amanda Lee",
@@ -3622,7 +3320,7 @@
         if (totalEl) totalEl.textContent = `${pending + verification} Tasks`;
       }
 
-      let currentStaffType = "scheduled";
+      let currentStaffType = "attention";
       let currentStaffApprovalCategory = 'final_ot';
       let currentViewSection = 'main';
       let visiblePendingRequests = [];
@@ -3886,10 +3584,6 @@
 
         const list = staffDatabase[type] || staffDatabase["attention"] || [];
         const countMap = {
-          scheduled: 135,
-          present: 128,
-          noshow: 7,
-          ot: 12,
           attention: 43,
           pending_approval: staffDatabase.pending_approval.length,
           attendance_verification: 8,
@@ -3918,8 +3612,8 @@
           return;
         }
 
-        if (['scheduled', 'ot', 'present', 'noshow', 'attendance_verification'].includes(currentStaffType)) {
-          const statusLabel = { scheduled: 'Shift', ot: 'OT Plan', present: 'Clocking', noshow: 'Attendance', attendance_verification: 'Verification' }[currentStaffType];
+        if (currentStaffType === 'attendance_verification') {
+          const statusLabel = 'Verification';
           container.replaceChildren();
           for (const item of list) {
             const card = document.createElement('article');
@@ -4119,10 +3813,6 @@
         }
 
         const countMap = {
-          scheduled: 135,
-          present: 128,
-          noshow: 7,
-          ot: 12,
           attention: 43,
           pending_approval: staffDatabase.pending_approval.length,
           attendance_verification: 8,

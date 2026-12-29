@@ -2,8 +2,9 @@
 .vacant-position-page main > section { min-width: 0; max-width: 100%; }
 .vacant-position-page .staff-list-legend-name { align-items: flex-start; overflow-wrap: anywhere; }
 .vacant-position-page .staff-list-legend-name i { margin-top: 4px; }
+#vacantPositionRecords .manpower-employee-identity { min-height: 0; padding-block: 10px !important; }
 .vacant-position-page .manpower-employee-identity .employee-name { font-size: 14px; }
-.vacant-position-page .manpower-employee-card-row:last-child { grid-column: 1 / -1; }
+.vacant-position-page .vacancy-grade { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .vacant-position-empty { margin-top: 14px; padding: 24px 18px; border: 1px solid var(--border-subtle); border-radius: 18px; background: var(--bg-card); text-align: center; }
 .vacant-position-empty i { color: var(--purple-text); font-size: 24px; }
 .vacant-position-empty h2 { margin: 12px 0 6px; color: var(--text-primary); font-size: 16px; }
