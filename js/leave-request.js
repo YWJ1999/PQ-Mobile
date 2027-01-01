@@ -58,8 +58,6 @@ const LeaveRequest = (() => {
       if (medical(data.type) || [...medicalGroup.querySelectorAll('[data-leave-field]')].some(el => data[el.dataset.leaveField])) {
         medicalGroup.style.display = 'flex';
       } else medicalGroup.remove();
-      const total = form.querySelector('#mainTotalDaysBanner');
-      total.textContent = data.leaveDays != null && data.leaveDays !== '' ? 'Total: ' + data.leaveDays + (Number(data.leaveDays) === 1 ? ' Day' : ' Days') : '';
     } else if (category === 'credit' && data.effectiveDateLabel) {
       form.querySelector('[data-leave-field="effectiveDate"]').parentElement.querySelector('label').textContent = data.effectiveDateLabel;
     }

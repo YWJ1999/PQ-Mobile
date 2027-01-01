@@ -10,7 +10,7 @@
   <script src="js/pending-approval-page.js"></script>
   <link rel="stylesheet" href="css/workflow-view.css">
   <script src="js/workflow-view.js"></script>
-  <script src="js/leave-request.js?v=leave-history-forms"></script>
+  <script src="js/leave-request.js?v=leave-approval-total"></script>
   <link rel="stylesheet" href="css/leave-request-review.css">
   <link rel="stylesheet" href="css/history-record-page.css">
   <script src="js/history-record-page.js"></script>
@@ -1108,16 +1108,29 @@
         color: var(--purple-text);
       }
 
+      :is(#indivCalEventDetail, #myPersonalCalEventDetail) {
+        padding: 16px;
+        gap: 16px;
+      }
+
+      :is(#indivCalEventDetail, #myPersonalCalEventDetail) .cal-detail-icon-title {
+        gap: 12px;
+      }
+
       :is(#indivCalEventDetail, #myPersonalCalEventDetail) .cal-detail-icon {
-        width: 38px;
-        height: 38px;
-        border: 1px solid var(--purple-border);
         border-radius: 50%;
       }
 
-      .leave-day-description {
-        padding-inline-start: 8px;
-        border-inline-start: 2px solid var(--purple-border);
+      :is(#indivCalEventDetail, #myPersonalCalEventDetail) .cal-agenda-date-title,
+      .leave-day-description .cal-detail-name {
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .leave-day-description .cal-detail-time {
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 500;
       }
 
       .leave-expiring-credits {
@@ -1763,6 +1776,16 @@
         color: var(--purple-text);
       }
 
+      #leaveTeamCalendarFilter.has-filters {
+        background: var(--purple-primary);
+        color: #fff;
+      }
+
+      #teamCalendarFilterOverlay {
+        position: absolute;
+        inset: 0;
+      }
+
       .leave-team-calendar-weekdays,
       .leave-team-calendar-grid {
         display: grid;
@@ -1849,14 +1872,13 @@
 
       .leave-team-calendar-controls button:focus-visible,
       .team-leave-calendar-day:focus-visible,
-      .team-date-employee:focus-visible,
-      .team-date-actions button:focus-visible {
+      .team-date-employee:focus-visible {
         outline: 2px solid var(--purple-text);
         outline-offset: 2px;
       }
 
       .team-date-details {
-        padding: 18px;
+        padding: 16px;
         border: 1px solid var(--border-subtle);
         border-radius: 22px;
         background: var(--bg-card);
@@ -1867,32 +1889,45 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 12px;
-        padding-bottom: 10px;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        margin: 0;
+        padding-bottom: 16px;
         border-bottom: 1px solid var(--border-subtle);
       }
 
-      .team-date-details-heading h3 {
+      .team-date-details-heading strong {
         color: var(--text-primary);
         font-size: 15px;
-        font-weight: 800;
+        font-weight: 700;
       }
 
-      .team-date-details-heading p,
+      .team-date-details-heading span {
+        margin-inline-start: auto;
+      }
+
+      .team-date-details-heading,
       .team-date-empty {
         color: var(--text-muted);
-        font-size: 11.5px;
-        font-weight: 600;
+        font-size: 12.5px;
+        font-weight: 500;
+      }
+
+      .team-date-empty {
+        margin-top: 12px;
       }
 
       .team-date-employee {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 12px 4px;
+        padding: 16px 0;
         color: var(--text-primary);
         text-decoration: none;
+      }
+
+      .team-date-employee:last-child {
+        padding-bottom: 0;
       }
 
       .team-date-employee + .team-date-employee {
@@ -1927,7 +1962,7 @@
         display: block;
         margin-top: 2px;
         color: var(--text-muted);
-        font-size: 11px;
+        font-size: 12px;
       }
 
       .team-date-leave-type {
@@ -1941,12 +1976,6 @@
       .team-date-employee > i {
         color: var(--text-caption);
         font-size: 12px;
-      }
-
-      .team-date-actions {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 10px;
       }
 
       /* Entitlement Card */
@@ -2397,7 +2426,7 @@
           <i class="fa-solid fa-chevron-left"></i>
         </button>
         <div class="leave-dashboard-header-title">
-          <h1 style="font-size: 17px; font-weight: 800; color: #ffffff; margin: 0; line-height: 1.2;" id="headerTitleText">Leave Dashboard</h1>
+          <h1 style="font-size: 17px; font-weight: 800; color: #ffffff; margin: 0; line-height: 1.2;" id="headerTitleText">Leave</h1>
         </div>
         <span class="leave-dashboard-header-spacer" aria-hidden="true"></span>
       </div>
@@ -2557,7 +2586,6 @@
                 <div class="leave-day-description">
                   <p id="indivCalSelectedDateName" class="cal-detail-name"></p>
                   <p id="indivCalSelectedDateSub" class="cal-detail-time"></p>
-                  <div class="leave-day-record"></div>
                 </div>
               </div>
             </section>
@@ -2665,7 +2693,7 @@
               <div id="teamCalMonthText" class="leave-team-calendar-month">September 2026</div>
               <div class="leave-team-calendar-controls">
                 <button type="button" id="leaveTeamCalendarInfo" class="attendance-schedule-info-trigger" data-schedule-info-trigger data-calendar-info-scope="team" aria-haspopup="dialog" aria-controls="leaveCalendarInfo"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Info</span></button>
-                <button type="button" id="leaveTeamCalendarFilter" onclick="openHistoryFilterModal()" title="Filter Options" aria-label="Open Team Leave Calendar filter"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
+                <button type="button" id="leaveTeamCalendarFilter" aria-haspopup="dialog" aria-controls="teamCalendarFilterOverlay" aria-expanded="false" title="Filter Options" aria-label="Open Team Leave Calendar filter"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
                 <button type="button" onclick="shiftTeamCalMonth(-1)" aria-label="Previous month"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                 <button type="button" onclick="shiftTeamCalMonth(1)" aria-label="Next month"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
               </div>
@@ -2674,16 +2702,13 @@
             <div id="hubTeamCalDaysGridContainer" class="leave-team-calendar-grid" role="group" aria-label="Team leave calendar dates"></div>
           </div>
 
-          <section id="teamSelectedDateDetails" class="team-date-details" aria-labelledby="teamSelectedDateTitle">
-            <div class="team-date-details-heading">
-              <h3 id="teamSelectedDateTitle">Selected Date Details</h3>
-              <p id="teamSelectedDateSummary" aria-live="polite" aria-atomic="true"></p>
-            </div>
+          <section id="teamSelectedDateDetails" class="team-date-details" aria-labelledby="teamSelectedDateSummary">
+            <p id="teamSelectedDateSummary" class="team-date-details-heading" aria-live="polite" aria-atomic="true">
+              <strong id="teamSelectedDateLabel"></strong>
+              <span id="teamSelectedDateCount"></span>
+            </p>
             <div id="teamSelectedDateStaff"></div>
             <p id="teamSelectedDateEmpty" class="team-date-empty" hidden></p>
-            <div class="team-date-actions">
-              <button type="button" id="teamSelectedDateApply" class="filter-pill" onclick="applyLeaveForDate(this.value)">Apply Leave</button>
-            </div>
             <template id="teamDateEmployeeRow">
               <a class="team-date-employee" data-history-link>
                 <span class="team-date-avatar" aria-hidden="true"></span>
@@ -3063,37 +3088,20 @@
                   style="width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 800; color: var(--text-primary); outline: none;" />
               </div>
 
-              <!-- 6. Total Days Banner (Matching Screenshot 1 & 2 Center Text) -->
-              <div style="text-align: center; padding: 12px 0 4px 0;">
-                <div id="mainTotalDaysBanner"
-                  style="font-size: 18px; font-weight: 800; color: var(--purple-primary); letter-spacing: -0.2px;">
-                  Total: 1 Day
-                </div>
-              </div>
-
             </div>
           </div>
 
           <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 20px 0;" />
 
-          <!-- SECTION 2: ADDITIONAL INFORMATION (Matching Screenshot 1 & 2) -->
-          <div>
+          <!-- SECTION 2: MEDICAL & HOSPITALIZATION INFO -->
+          <section id="mainMedicalFieldsGroup"
+            style="display: none; flex-direction: column; padding-bottom: 20px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 20px;">
             <h2 class="form-section-heading"
               style="font-size: 20px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.3px; margin-bottom: 16px;">
-              Additional Information
+              Medical &amp; Hospitalization Info
             </h2>
 
             <div style="display: flex; flex-direction: column; gap: 16px;">
-
-              <!-- MEDICAL FIELDS GROUP (Shown dynamically for Hospitalization Leave / Medical Leave) -->
-              <div id="mainMedicalFieldsGroup"
-                style="display: none; flex-direction: column; gap: 16px; background: rgba(124, 58, 237, 0.04); border: 1px dashed rgba(124, 58, 237, 0.2); border-radius: 18px; padding: 16px; margin-bottom: 4px;">
-
-                <div
-                  style="font-size: 13.5px; font-weight: 800; color: var(--purple-primary); display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-                  <span class="form-section-heading">🏥 Medical & Hospitalization Info</span>
-                </div>
-
                 <!-- Nature Illness -->
                 <div>
                   <label
@@ -3166,8 +3174,17 @@
                     style="width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 700; color: var(--text-primary); outline: none;" />
                 </div>
 
-              </div>
+            </div>
+          </section>
 
+          <!-- SECTION 3: ADDITIONAL INFORMATION -->
+          <div>
+            <h2 class="form-section-heading"
+              style="font-size: 20px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.3px; margin-bottom: 16px;">
+              Additional Information
+            </h2>
+
+            <div style="display: flex; flex-direction: column; gap: 16px;">
               <!-- Reason Dropdown -->
               <div>
                 <label
@@ -4135,7 +4152,6 @@
             <div class="leave-day-description">
               <p class="cal-detail-name"></p>
               <p class="cal-detail-time"></p>
-              <div class="leave-day-record"></div>
             </div>
           </div>
         </section>
@@ -5892,16 +5908,10 @@
         <phone-status-bar time="9:41"></phone-status-bar>
         <div class="approval-page-heading">
           <button type="button" data-history-back aria-label="Back to team leave calendar"></button>
-          <h1 id="teamCalendarLeaveTitle" tabindex="-1">Leave Application</h1>
+          <h1 id="teamCalendarLeaveTitle" tabindex="-1">Leave Detail</h1>
         </div>
       </header>
-      <div class="history-record-content">
-        <header class="team-leave-record-header">
-          <h2 id="teamCalendarLeaveEmployee"></h2>
-          <div class="team-leave-record-meta">
-            <span id="teamCalendarLeaveStatus"></span>
-          </div>
-        </header>
+      <div class="history-record-content" style="padding: 12px 12px 24px;">
         <div id="teamCalendarLeaveForm"></div>
       </div>
     </main>
@@ -5918,20 +5928,21 @@
       #historyDetailsModalOverlay .history-details-body:has(> .history-details-table:not([hidden])) {
         background: var(--bg-card);
       }
-      .leave-history-form-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 16px;
+      #leaveHistoryFormView > #historyDetailsActions {
+        padding: 16px 0 0 !important;
+        border-top: 0 !important;
+        background: transparent !important;
       }
-      .leave-history-form-heading > [data-leave-heading] {
-        min-width: 0;
-        margin-bottom: 0 !important;
-        overflow-wrap: anywhere;
+      #leaveHistoryFormView > #historyDetailsActions > .record-primary-action:only-child {
+        max-width: 132px;
       }
-      .leave-history-form-heading > .record-detail-status {
-        flex-shrink: 0;
+      .leave-history-section .leave-review-field + .leave-review-field {
+        margin-top: 16px;
+      }
+      .leave-history-section + hr {
+        border: 0;
+        border-top: 1px solid var(--border-subtle);
+        margin: 20px 0;
       }
       #historyDetailsModalOverlay .history-details-table {
         table-layout: fixed;
@@ -5967,10 +5978,8 @@
         </header>
         <div class="history-record-content history-details-body" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 12px 24px;">
         <div id="leaveHistoryFormView" hidden>
-          <header class="team-leave-record-header">
-            <h2 id="leaveHistoryEmployee"></h2>
-          </header>
           <div id="leaveHistoryForm"></div>
+          <footer id="historyDetailsActions" class="history-detail-actions" hidden></footer>
         </div>
         <table id="leaveHistoryDetailsTable" class="history-details-table" style="width: 100%; border-collapse: collapse; font-size: 11.5px; text-align: left;">
           <tbody><tr id="leaveHistorySubmitDate" class="record-submit-date" hidden></tr></tbody>
@@ -5979,7 +5988,6 @@
           </tbody>
         </table>
       </div>
-        <footer id="historyDetailsActions" class="history-detail-actions" hidden></footer>
       </section>
     </main>
     <main id="approvalDetailsModalOverlay" class="approval-record-page" data-approval-view="details" aria-labelledby="approvalDetailsModalHeaderTitle" hidden>
@@ -7058,6 +7066,46 @@
         </div>
       </div>
     </div>
+    <div id="teamCalendarFilterOverlay" class="standard-filter-sheet" hidden>
+      <form class="standard-filter-panel" role="dialog" aria-modal="true" aria-labelledby="teamCalendarFilterTitle">
+        <div class="standard-filter-handle" aria-hidden="true"></div>
+        <div class="standard-filter-header">
+          <h2 id="teamCalendarFilterTitle">Filter</h2>
+          <button type="reset" data-standard-reset-ready="true">Reset</button>
+          <button type="button" aria-label="Close filter" data-close></button>
+        </div>
+        <div class="standard-filter-inline-body">
+          <div>
+            <label for="teamCalendarKeyword">Search Keyword</label>
+            <input id="teamCalendarKeyword" name="keyword" type="search" placeholder="Employee name, ID or leave type">
+          </div>
+          <div>
+            <label for="teamCalendarBranch">Branch</label>
+            <select id="teamCalendarBranch" name="branch"><option value="">All Branches</option></select>
+          </div>
+          <div>
+            <label for="teamCalendarDepartment">Department</label>
+            <select id="teamCalendarDepartment" name="dept"><option value="">All Departments</option></select>
+          </div>
+          <div>
+            <label for="teamCalendarCostCenter">Cost Center</label>
+            <select id="teamCalendarCostCenter" name="costCenter"><option value="">All Cost Centers</option></select>
+          </div>
+          <div>
+            <label for="teamCalendarJob">Job</label>
+            <select id="teamCalendarJob" name="position"><option value="">All Jobs</option></select>
+          </div>
+          <div>
+            <label for="teamCalendarStatus">Status</label>
+            <select id="teamCalendarStatus" name="status"><option value="">All Statuses</option></select>
+          </div>
+        </div>
+        <div class="standard-filter-footer">
+          <button type="submit" class="standard-filter-apply">Apply Filter</button>
+        </div>
+      </form>
+    </div>
+
     <dialog id="leaveCalendarInfo" class="attendance-schedule-info-dialog" aria-labelledby="leaveCalendarInfoTitle">
       <div class="attendance-schedule-info-panel">
         <div class="attendance-schedule-info-handle" aria-hidden="true"></div>
@@ -7155,7 +7203,7 @@
         filterExpiringCredits();
         const headerTitle = document.getElementById('headerTitleText');
         const headerRight = document.getElementById('headerRightControlArea');
-        if (headerTitle) headerTitle.innerText = 'Leave Dashboard';
+        if (headerTitle) headerTitle.innerText = 'Leave';
         if (headerRight) headerRight.style.display = 'none';
       } else {
         if (tabTeam) tabTeam.classList.add('active');
@@ -7165,7 +7213,7 @@
         if (typeof renderHubTeamCalendar === 'function') renderHubTeamCalendar();
         const headerTitle = document.getElementById('headerTitleText');
         const headerRight = document.getElementById('headerRightControlArea');
-        if (headerTitle) headerTitle.innerText = 'Leave Dashboard';
+        if (headerTitle) headerTitle.innerText = 'Leave';
         if (headerRight) headerRight.style.display = 'block';
       }
     }
@@ -7408,22 +7456,15 @@
       const weekday = date.toLocaleDateString('en-GB', { weekday: 'short' });
       summary.querySelector('h3').textContent = weekday + ', ' + formatDateShort(date);
       summary.querySelector('.cal-detail-name').textContent =
-        item?.phName || item?.leaveType?.replace(/ Leave$/, ' leave') || 'No leave scheduled';
-      const isLeave = item?.type === 'al' || item?.type === 'mc';
+        item?.phName || item?.leaveType || 'No leave scheduled';
       const duration = item?.duration?.replace(/ Day$/, ' day');
-      const status = isLeave ? recordReviewStatusLabel(item.status || 'Approved') : '';
+      const submitted = item?.submittedDate?.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      const submittedLabel = submitted
+        ? 'Submitted ' + formatDateShort(new Date(+submitted[3], submitted[2] - 1, +submitted[1]))
+        : '';
       const subtitle = summary.querySelector('.cal-detail-time');
-      subtitle.textContent = [duration, item?.durationHours, status].filter(Boolean).join(' · ');
+      subtitle.textContent = [duration, item?.durationHours, submittedLabel].filter(Boolean).join(' · ');
       subtitle.hidden = !subtitle.textContent;
-      const record = summary.querySelector('.leave-day-record');
-      record.replaceChildren();
-      if (item?.ref) {
-        const reference = document.createElement('p');
-        reference.className = 'cal-detail-time';
-        reference.textContent = 'Ref: ' + item.ref;
-        record.append(reference);
-      }
-      if (isLeave) record.append(recordSubmitDate.cardLine(item.submittedDate));
     }
 
     function renderMyPersonalCalendar() {
@@ -7533,8 +7574,95 @@
       return { staff: staff ?? [], count: staff?.length ?? teamLeaveBadges[month][day] ?? 0 };
     }
 
-    function teamCalendarDateLabel(date, count) {
-      return formatDateShort(date) + ' · ' + count + (count === 1 ? ' employee' : ' employees') + ' on leave';
+    let teamCalendarFilters = null;
+    // The calendar sample records only specify departments. Prefer an explicit cost center when available.
+    const teamCalendarCostCenters = {
+      'ADMINISTRATION': 'CC-101', 'HUMAN RESOURCES': 'CC-101',
+      'OPERATION': 'CC-202', 'TECH & IT': 'CC-202',
+      'FINANCE & BANKING': 'CC-303'
+    };
+
+    function teamCalendarField(person, key) {
+      if (key === 'costCenter') return person.costCenter || teamCalendarCostCenters[person.dept] || 'Unassigned';
+      return person[key];
+    }
+
+    function filteredTeamLeaveForDate(date) {
+      const leave = teamLeaveForDate(date);
+      if (!teamCalendarFilters) return leave;
+      const { keyword, ...filters } = teamCalendarFilters;
+      const query = keyword.toLowerCase();
+      const staff = leave.staff.filter(person => {
+        if (query && ![person.name, person.empNo, teamCalendarLeaveType(person)].join(' ').toLowerCase().includes(query)) return false;
+        return Object.entries(filters).every(([key, value]) => !value || teamCalendarField(person, key) === value);
+      });
+      return { staff, count: staff.length };
+    }
+
+    function initTeamCalendarFilter() {
+      const trigger = document.getElementById('leaveTeamCalendarFilter');
+      const overlay = document.getElementById('teamCalendarFilterOverlay');
+      const form = overlay.querySelector('form');
+      const staff = Object.values(dateLeaveData).flatMap(day => day.staff);
+      for (const select of form.querySelectorAll('select')) {
+        const values = new Set(staff.map(person => teamCalendarField(person, select.name)).filter(Boolean));
+        for (const value of [...values].sort()) select.add(new Option(value, value));
+      }
+
+      function close() {
+        overlay.classList.remove('is-open');
+        overlay.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus({ preventScroll: true });
+      }
+
+      function apply(filters) {
+        teamCalendarFilters = filters;
+        trigger.classList.toggle('has-filters', !!filters);
+        renderHubTeamCalendar();
+      }
+
+      trigger.addEventListener('click', () => {
+        for (const field of form.querySelectorAll('input, select')) {
+          field.value = teamCalendarFilters?.[field.name] || '';
+        }
+        overlay.hidden = false;
+        overlay.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        form.querySelector('.standard-filter-inline-body').scrollTop = 0;
+        form.elements.keyword.focus({ preventScroll: true });
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const filters = Object.fromEntries(new FormData(form));
+        filters.keyword = filters.keyword.trim();
+        apply(Object.values(filters).some(Boolean) ? filters : null);
+        close();
+      });
+      form.addEventListener('reset', () => apply(null));
+      form.querySelector('[data-close]').addEventListener('click', close);
+      overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+      overlay.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          close();
+        }
+        if (event.key !== 'Tab') return;
+        const first = form.querySelector('[type="reset"]');
+        const last = form.querySelector('[type="submit"]');
+        if (event.shiftKey ? event.target === first : event.target === last) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      });
+    }
+
+    function teamCalendarDateLabel(date) {
+      return date.toLocaleDateString('en-US', { weekday: 'short' }) + ', ' + formatDateShort(date);
+    }
+
+    function teamCalendarLeaveCount(count) {
+      return count + (count === 1 ? ' employee' : ' employees') + ' on leave';
     }
 
     function teamCalendarLeaveType(person) {
@@ -7542,9 +7670,9 @@
     }
 
     function renderTeamSelectedDate(date) {
-      const { staff, count } = teamLeaveForDate(date);
-      document.getElementById('teamSelectedDateSummary').textContent = teamCalendarDateLabel(date, count);
-      document.getElementById('teamSelectedDateApply').value = calendarDateKey(date);
+      const { staff, count } = filteredTeamLeaveForDate(date);
+      document.getElementById('teamSelectedDateLabel').textContent = teamCalendarDateLabel(date);
+      document.getElementById('teamSelectedDateCount').textContent = teamCalendarLeaveCount(count);
       const template = document.getElementById('teamDateEmployeeRow');
       const rows = staff.map(person => {
         const row = template.content.firstElementChild.cloneNode(true);
@@ -7558,7 +7686,8 @@
       document.getElementById('teamSelectedDateStaff').replaceChildren(...rows);
       const empty = document.getElementById('teamSelectedDateEmpty');
       empty.hidden = staff.length > 0;
-      empty.textContent = count ? 'Employee details are unavailable for this date.' : 'No leave scheduled for this date.';
+      empty.textContent = count ? 'Employee details are unavailable for this date.'
+        : teamCalendarFilters ? 'No matching leave for this date.' : 'No leave scheduled for this date.';
     }
 
     function renderTeamCalendarLeaveForm(id) {
@@ -7585,19 +7714,24 @@
         showLeaveSection('viewLeaveHub', 'team');
       }
 
-      document.getElementById('teamCalendarLeaveEmployee').textContent = employeeCardHeading.text(empNo, person.name);
-      document.getElementById('teamCalendarLeaveStatus').replaceChildren(recordDetailStatus.create(person.status));
-      document.getElementById('teamCalendarLeaveForm').replaceChildren(LeaveRequest.review({
-        reference: request?.ref,
+      const data = {
+        ...request,
+        reference: request?.ref ?? person.ref,
+        submitDate: request?.submittedDate ?? person.submittedDate,
+        submitter: request?.submitter ?? person.submitter,
+        empNo,
+        applicant: person.name,
+        branch: person.branch,
+        department: person.dept,
         type: teamCalendarLeaveType(person),
         leaveYear: from.getFullYear(),
-        fromDate: formatDateShort(from),
-        toDate: formatDateShort(to),
-        duration: leaveDays === 0.5 ? 'Half Day' : 'Full Day',
+        fromDate: recordSubmitDate.format(calendarDateKey(from), true),
+        toDate: recordSubmitDate.format(calendarDateKey(to), true),
+        duration: request?.duration ?? person.duration ?? (leaveDays === 0.5 ? 'Half Day' : 'Full Day'),
         leaveDays,
-        reason: person.remark,
-        submitDate: request?.submittedDate
-      }));
+        reason: request?.reason ?? person.remark
+      };
+      document.getElementById('teamCalendarLeaveForm').replaceChildren(buildLeaveDetailForm(data, 'leave', person.status));
       return document.getElementById('teamCalendarLeavePage');
     }
 
@@ -7609,13 +7743,13 @@
       for (let index = 0; index < cells; index++) {
         const day = index + 1 - teamMonth.mondayOffset;
         const date = teamMonth.date(day);
-        const { count } = teamLeaveForDate(date);
+        const { count } = filteredTeamLeaveForDate(date);
         const otherMonth = date.getMonth() !== teamMonth.index;
         const stateClass = otherMonth ? 'other-month' : count ? 'has-leave' : '';
         html += `
           <button type="button" class="team-leave-calendar-day ${stateClass}" data-day="${date.getDate()}"
             data-date="${calendarDateKey(date)}" aria-pressed="${day === teamSelectedDay}"
-            aria-label="${teamCalendarDateLabel(date, count)}" aria-controls="teamSelectedDateDetails">
+            aria-label="${teamCalendarDateLabel(date)} · ${teamCalendarLeaveCount(count)}" aria-controls="teamSelectedDateDetails">
             <span class="team-leave-calendar-date">${date.getDate()}</span>
             ${count
               ? `<span class="team-leave-calendar-count">${count}</span>`
@@ -7993,7 +8127,7 @@
       if (item.status === 'draft') {
         buttons.push(`<button type="button" class="${applyClass}" onclick="event.stopPropagation(); cancelHistoryItem('${item.ref}', 'submitted')">Apply</button>`);
       }
-      const cancelLabel = tab === 'credit' && buttons.length === 0
+      const cancelLabel = (tab === 'leave' && isDetail) || (tab === 'credit' && buttons.length === 0)
         ? 'Cancel'
         : recordCancelButtonHTML(buttons.length + 1, isDetail);
       buttons.push(`<button type="button" class="${cancelClass}" onclick="event.stopPropagation(); cancelHistoryItem('${item.ref}', 'cancelled')">${cancelLabel}</button>`);
@@ -8385,6 +8519,124 @@
       };
     }
 
+    function addLeaveHistorySections(form, data, status, employeeHeading, kind) {
+      const heading = form.querySelector('[data-leave-heading]');
+      const divider = form.querySelector('hr') || document.createElement('hr');
+      const submitter = data.submitter || data.submittedBy;
+      const submitterName = submitter && submitter !== data.applicant
+        ? workflowActorName(submitter, data.submitterEmpNo)
+        : employeeHeading;
+      const employeeFields = [
+        LeaveRequest.reviewField('Submitter', submitterName, 'submitter'),
+        LeaveRequest.reviewField('Employee', employeeHeading, 'employee')
+      ];
+      if (kind === 'leave') {
+        const owner = formatEmployeeNumber(data.empNo) === LeaveRequest.employee.empNo ? LeaveRequest.employee : {};
+        employeeFields.push(
+          LeaveRequest.reviewField('Branch', data.branch ?? owner.branch, 'branch'),
+          LeaveRequest.reviewField('Department', data.department ?? owner.department, 'department')
+        );
+      }
+
+      function section(title, fields) {
+        const group = document.createElement('section');
+        group.className = 'leave-history-section';
+        const label = heading.cloneNode(false);
+        label.removeAttribute('data-leave-heading');
+        label.textContent = title;
+        group.append(label, ...fields);
+        return group;
+      }
+
+      form.querySelector('.form-submit-date').remove();
+      form.querySelector('.leave-review-reference')?.remove();
+      form.prepend(
+        section(kind === 'leave' ? 'Document Information' : 'Document Details', [
+          LeaveRequest.reviewField('Document Reference', data.reference, 'reference'),
+          LeaveRequest.reviewField('Document Status', status, 'docStatus'),
+          LeaveRequest.reviewField('Submit Date', recordSubmitDate.format(data.submitDate, true) || (data.status === 'draft' ? 'Not Submitted' : ''), 'submitDate')
+        ]),
+        divider.cloneNode(false),
+        section('Employee Detail', employeeFields),
+        divider.cloneNode(false)
+      );
+    }
+
+    function renderLeaveHistoryDuration(form) {
+      const field = form.querySelector('[data-review-field="duration"]');
+      const value = field.textContent.trim();
+      const selected = [
+        /^(?:full day|\d+(?:\.0+)? days?)$/i,
+        /\b(?:1st half|first half|am)\b/i,
+        /\b(?:2nd half|second half|pm)\b/i
+      ].findIndex(pattern => pattern.test(value));
+      if (selected < 0) return;
+
+      const bar = document.querySelector('#viewApplyLeaveForm [data-leave-field="duration"]').cloneNode(true);
+      bar.removeAttribute('data-leave-field');
+      bar.dataset.reviewField = 'duration';
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', 'Duration');
+      const buttons = bar.querySelectorAll('.duration-tab-btn');
+      styleLeaveDurationPill(buttons[selected]);
+      buttons.forEach((button, index) => {
+        button.removeAttribute('onclick');
+        button.disabled = true;
+        button.style.cursor = 'default';
+        button.setAttribute('aria-pressed', String(index === selected));
+      });
+      field.replaceWith(bar);
+    }
+
+    function buildLeaveDetailForm(data, kind, status) {
+      const employeeHeading = employeeCardHeading.text(data.empNo, data.applicant ?? data.employeeName ?? data.name);
+      const form = LeaveRequest.review(data, kind);
+      addLeaveHistorySections(form, data, status, employeeHeading, kind);
+
+      const remarks = form.querySelector('[data-review-field="remark"]');
+      const sourceForms = { leave: 'viewApplyLeaveForm', credit: 'viewCreditLeaveForm', offtime: 'viewApplyOffTimeForm' };
+      const textbox = document.getElementById(sourceForms[kind]).querySelector('textarea[data-leave-field="remark"]').cloneNode(false);
+      textbox.removeAttribute('id');
+      textbox.removeAttribute('data-leave-field');
+      textbox.dataset.reviewField = 'remark';
+      textbox.setAttribute('aria-label', 'Remarks');
+      textbox.readOnly = true;
+      textbox.value = remarks.textContent;
+      remarks.replaceWith(textbox);
+
+      if (kind === 'leave') {
+        renderLeaveHistoryDuration(form);
+        for (const flag of form.querySelectorAll('.leave-review-flag')) {
+          const key = flag.dataset.reviewField;
+          const toggle = document.querySelector(`#viewApplyLeaveForm .custom-toggle[data-leave-field="${key}"]`).cloneNode(true);
+          toggle.removeAttribute('data-leave-field');
+          toggle.dataset.reviewField = key;
+          toggle.style.cursor = 'default';
+          const input = toggle.querySelector('input');
+          input.removeAttribute('id');
+          input.setAttribute('role', 'switch');
+          input.setAttribute('aria-label', flag.previousElementSibling.textContent);
+          input.checked = flag.textContent.trim().toLowerCase() === 'yes';
+          input.disabled = true;
+          flag.replaceWith(toggle);
+        }
+      }
+      if (kind === 'credit' && data.expiryDate) {
+        const effectiveDate = form.querySelector('[data-review-field="effectiveDate"]');
+        effectiveDate.parentElement.after(LeaveRequest.reviewField('Expiry Date', data.expiryDate, 'expiryDate'));
+      }
+      if (kind === 'offtime') {
+        const dates = form.querySelector('[data-review-field="date"]').parentElement;
+        if (data.offType) dates.before(LeaveRequest.reviewField('Time Off Type', data.offType, 'offType'));
+        dates.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 12px;';
+        dates.replaceChildren(
+          LeaveRequest.reviewField('Event Date', data.eventDate || data.date, 'eventDate'),
+          LeaveRequest.reviewField('Replacement Date', data.replacementDate, 'replacementDate')
+        );
+      }
+      return form;
+    }
+
     function renderLeaveHistoryDetail(kind, ref) {
       if (kind === 'team-leave') return renderTeamCalendarLeaveForm(ref);
       if (kind === 'calendar') return renderCalendarLeaveDetail(ref);
@@ -8394,32 +8646,16 @@
       if (document.getElementById('viewMyLeaveHistory').style.display === 'none') showLeaveSection('viewMyLeaveHistory');
       if (currentHistoryTab !== kind) switchHistoryTab(kind);
 
-      const titles = { leave: 'Leave Detail', credit: 'Leave Credit History', offtime: 'Time Off Detail' };
+      const titles = { leave: 'Leave Detail', credit: 'Leave Credit Detail', offtime: 'Time Off Detail' };
       document.getElementById('historyDetailsModalTitle').textContent = titles[kind];
       const data = leaveHistoryFormData(item, kind);
-      const employee = document.getElementById('leaveHistoryEmployee');
-      const employeeHeading = employeeCardHeading.text(data.empNo, data.applicant ?? data.employeeName ?? data.name);
-      employee.textContent = employeeHeading === '—' ? '' : employeeHeading;
-      employee.parentElement.hidden = !employee.textContent;
       const status = leaveHistoryStatuses[item.status]?.label || item.status;
-
-      const form = LeaveRequest.review(data, kind);
-      const heading = form.querySelector('[data-leave-heading]');
-      const headingRow = document.createElement('div');
-      headingRow.className = 'leave-history-form-heading';
-      heading.before(headingRow);
-      headingRow.append(heading, recordDetailStatus.create(status));
-      if (kind === 'credit' && data.expiryDate) {
-        const effectiveDate = form.querySelector('[data-review-field="effectiveDate"]');
-        effectiveDate.parentElement.after(LeaveRequest.reviewField('Expiry Date', data.expiryDate, 'expiryDate'));
-      }
+      const form = buildLeaveDetailForm(data, kind, status);
 
       const attachment = form.querySelector('[data-leave-attachments]');
       const leaveHours = kind === 'leave' ? String(item.daysHours || '').match(/(\d+(?:\.\d+)?)\s*hours?\b/i)?.[1] : null;
       const extraFields = [
         ['Leave Hours', Number(leaveHours) > 0 ? leaveHours : null],
-        ['Credit Year', kind === 'credit' ? data.creditYear : null],
-        ['Time Off Type', kind === 'offtime' ? data.offType : null],
         ['Approver Comment', item.comment || data.approverComment],
         ['Rejection Reason', data.rejectReason],
         ['Cancellation Remark', data.cancellationRemark ?? data.cancelRemark]
@@ -8432,10 +8668,10 @@
       document.getElementById('leaveHistoryDetailsTable').hidden = true;
       document.getElementById('leaveHistoryFormView').hidden = false;
 
-      const actions = document.getElementById('historyDetailsActions');
-      actions.innerHTML = kind === 'offtime' ? '' : buildHistoryActionsHTML(item, kind, 'detail');
-      actions.hidden = !actions.innerHTML;
       const overlay = document.getElementById('historyDetailsModalOverlay');
+      const actions = document.getElementById('historyDetailsActions');
+      actions.innerHTML = buildHistoryActionsHTML(item, kind, 'detail');
+      actions.hidden = !actions.innerHTML;
       overlay.dataset.ref = ref;
       return overlay;
     }
@@ -8888,6 +9124,8 @@
         ]
       }
     };
+
+    initTeamCalendarFilter();
 
     function openCalDateDetailsModal(dayNum, count = 0, filteredStaff) {
       const overlay = document.getElementById('calDateDetailsDrawerOverlay');
@@ -9896,7 +10134,14 @@
       const titles = { leave: 'Leave Approval', credit: 'Leave Credit Approval', offtime: 'Time Off Approval' };
       document.getElementById('approvalDetailsModalHeaderTitle').textContent = titles[category];
       const reference = category === 'leave' ? undefined : data.docRef;
-      document.getElementById('leaveApprovalForm').replaceChildren(LeaveRequest.review({ ...data, reference }, category));
+      const approvalForm = LeaveRequest.review({ ...data, reference }, category);
+      if (category === 'leave' && data.leaveDays != null && data.leaveDays !== '') {
+        const total = document.createElement('div');
+        total.style.cssText = 'text-align: center; padding: 12px 0 4px; font-size: 18px; font-weight: 800; color: var(--purple-primary); letter-spacing: -0.2px;';
+        total.textContent = 'Total: ' + data.leaveDays + (Number(data.leaveDays) === 1 ? ' Day' : ' Days');
+        approvalForm.querySelector('[data-review-field="leaveDays"]').parentElement.after(total);
+      }
+      document.getElementById('leaveApprovalForm').replaceChildren(approvalForm);
 
       const header = document.getElementById('leaveApprovalRecordHeader');
       header.hidden = category === 'leave';
@@ -10334,6 +10579,11 @@
 
     function setLeaveDurationPill(mode, btnEl) {
       currentLeaveDurationMode = mode;
+      styleLeaveDurationPill(btnEl);
+      updateFormDaysCount();
+    }
+
+    function styleLeaveDurationPill(btnEl) {
       const parent = btnEl.parentElement;
       if (parent) {
         const btns = parent.querySelectorAll('.duration-tab-btn');
@@ -10350,8 +10600,6 @@
       btnEl.style.color = '#ffffff';
       btnEl.style.fontWeight = '800';
       btnEl.style.boxShadow = '0 4px 14px rgba(124, 58, 237, 0.4)';
-
-      updateFormDaysCount();
     }
 
     function syncMainLeaveDateRange(source) {
@@ -10374,7 +10622,6 @@
 
     function updateFormDaysCount() {
       const daysInput = document.getElementById('mainLeaveDaysInput');
-      const totalBanner = document.getElementById('mainTotalDaysBanner');
       const fromInput = document.getElementById('mainFromDateInput');
       const toInput = document.getElementById('mainToDateInput');
       let val = 1;
@@ -10394,9 +10641,6 @@
       }
 
       if (daysInput) daysInput.value = val;
-      if (totalBanner) {
-        totalBanner.innerText = `Total: ${val} ${val === 1 ? 'Day' : 'Days'}`;
-      }
     }
 
     let pendingLeaveAttachmentTargetId = 'uploadedFilesChipsList';
