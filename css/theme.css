@@ -375,6 +375,21 @@ table th[scope="col"] *,
   border-radius: 8px 8px 0 0;
 }
 
+/* Match Leave Approval section titles without resizing fields or sheet titles.
+   Some forms set the heading size inline. */
+:is(h1, h2, h3, h4, h5, h6, [role="heading"]).form-section-heading,
+.section-title-accent + .section-title-text,
+.claim-section-title,
+.ot-form-heading > h2,
+.employee-career-form-heading > h2,
+.prior-form-title > h3,
+.ot-history-section > :is(h2, legend),
+.attendance-history-form-section-title,
+.project-approval-detail-section-title,
+.workplace-history-page .history-detail-section-title {
+  font-size: 20px !important;
+}
+
 /* Record totals share one surface, whether standalone or grouped with actions
    and secondary statistics. Existing layout, data bindings and actions remain. */
 .record-summary-card {

@@ -140,21 +140,43 @@ const LeaveRequest = (() => {
     }));
   }
 
-  function queueCard(request) {
+  function approvalPeriod(request) {
+    const { fromDate, toDate, startTime, endTime } = request;
+    const singleDay = !toDate || toDate === fromDate;
+    const days = Number(request.leaveDays);
+    let duration = days > 0 ? days + (days === 1 ? ' Day' : ' Days') : request.duration;
+    let period = recordSubmitDate.format(fromDate, true);
+    if (!singleDay) period += ' – ' + recordSubmitDate.format(toDate, true);
+    if (startTime && endTime) {
+      const timeLabel = value => {
+        const minutes = leaveTimeMinutes(value);
+        if (!Number.isFinite(minutes)) return value;
+        return String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+      };
+      period += '\n' + timeLabel(startTime) + ' – ' + timeLabel(endTime);
+      const hours = Number(calculateTimeOffHours(startTime, endTime));
+      if (singleDay && hours > 0) duration = hours + (hours === 1 ? ' hour' : ' hours');
+    }
+    return [['Leave Period', period], ['Duration', duration]];
+  }
+
+  function approvalCard(request) {
     const card = document.getElementById('approvalCard1').cloneNode(true);
     const ref = request.docRef;
     card.id = 'approval-' + ref;
-    Object.assign(card.dataset, { localLeave: '', approvalId: ref, request: JSON.stringify(request), handled: 'false',
+    Object.assign(card.dataset, { approvalId: ref, request: JSON.stringify(request), handled: 'false',
       name: request.applicant, empno: request.empNo, type: request.type, submitDate: request.submitDate,
       start: toHistoryISO(request.fromDate), end: toHistoryISO(request.toDate), days: request.leaveDays });
     card.querySelector('.approval-card-checkbox').checked = false;
     const heading = card.querySelector('.approval-employee-heading');
     heading.textContent = employeeCardHeading.text(request.empNo, request.applicant);
-    heading.nextElementSibling.textContent = request.department;
+    heading.nextElementSibling.textContent = request.position || request.department;
     const link = card.querySelector('.approval-record-link');
     link.href = PendingApprovalPage.href('details', ref);
-    link.replaceChildren(createApprovalCardDetails([['Submit Date', request.submitDate], ['Type', request.type], ['Reason', request.reason],
-      ['Date Start', request.fromDate], ['Date End', request.toDate], ['Duration', request.duration], ['Remark', request.remark]]));
+    link.replaceChildren(createApprovalCardDetails([
+      ['Submit Date', request.submitDate], ['Type', request.type], ['Reason', request.reason],
+      ...approvalPeriod(request)
+    ]));
     card.querySelector('.action-btn-approve').onclick = () => singleApproveCard(card.id, request.applicant);
     card.querySelector('.action-btn-reject').onclick = () => singleRejectCard(card.id);
     card.querySelector('.action-btn-resubmit').onclick = () => singleResubmitCard(card.id, request.applicant);
@@ -169,11 +191,15 @@ const LeaveRequest = (() => {
       if (!pending.has(card.dataset.approvalId)) card.remove();
     });
     for (const item of items.slice().reverse()) {
-      if (pending.has(item.request.docRef) && !document.getElementById('approval-' + item.request.docRef)) list.prepend(queueCard(item.request));
+      if (pending.has(item.request.docRef) && !document.getElementById('approval-' + item.request.docRef)) {
+        const card = approvalCard(item.request);
+        card.dataset.localLeave = '';
+        list.prepend(card);
+      }
     }
     submitTeamApprovalsFilterModal(false);
     updateCategoryTabCounts();
   }
 
-  return { employee, storageKey, review, reviewField, submit, setStatus, history, syncQueue, medical, files };
+  return { employee, storageKey, review, reviewField, submit, setStatus, history, approvalCard, syncQueue, medical, files };
 })();
